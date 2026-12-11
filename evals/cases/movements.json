@@ -77,6 +77,7 @@
         "tool": "addNewExpense",
         "amount": 1500,
         "nameOneOf": [
+          "manzana",
           "manzanas",
           "tres manzanas"
         ]
