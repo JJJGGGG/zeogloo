@@ -53,7 +53,8 @@
         "tool": "addNewExpense",
         "amount": 25990,
         "nameOneOf": [
-          "cine"
+          "cine",
+          "gastos del cine"
         ]
       }
     },
