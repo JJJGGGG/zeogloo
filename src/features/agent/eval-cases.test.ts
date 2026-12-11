@@ -49,9 +49,9 @@ function expectMatchesCase(r: Awaited<ReturnType<typeof run>>) {
 
 describe('eval cases, app side', () => {
   it.each([
-    ['digits-dotted', { name: 'Almuerzo', amount: '4.500' }],
+    ['words-mid', { name: 'Almuerzo', amount: '3.500' }],
     ['words-large', { name: 'Cine', amount: '25990' }],
-    ['entity-ubereats', { name: 'Uber Eats', amount: '12000' }],
+    ['entity-papajohns', { name: 'Pizza Papa Johns', amount: '19000' }],
   ])('%s: one addNewExpense call stages the expected draft and ends the run', async (caseId, args) => {
     const r = await run(caseId, [addNewExpenseTurn(args)]);
 
@@ -61,8 +61,8 @@ describe('eval cases, app side', () => {
     expect(r.requests).toHaveLength(1);
   });
 
-  it('digits-mil: a spoken amount is sent back as an error, and the retry stages the draft', async () => {
-    const r = await run('digits-mil', [addNewExpenseTurn({ name: 'Gimnasio', amount: '9 mil' }), addNewExpenseTurn({ name: 'Gimnasio', amount: '9000' })]);
+  it('hybrid-mil: a spoken amount is sent back as an error, and the retry stages the draft', async () => {
+    const r = await run('hybrid-mil', [addNewExpenseTurn({ name: 'Gimnasio', amount: '9 mil' }), addNewExpenseTurn({ name: 'Gimnasio', amount: '9000' })]);
 
     expect(JSON.parse(requestAt(r.requests, 1).messages.at(-1)!.content)).toEqual({
       status: 'error',

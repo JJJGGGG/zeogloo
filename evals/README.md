@@ -49,7 +49,7 @@ In another terminal, run the eval:
 
 ```sh
 npm run eval:agent                          # every case, 3 runs each
-npm run eval:agent -- --runs 5 --only digits-mil,entity-papajohns
+npm run eval:agent -- --runs 5 --only hybrid-mil,entity-papajohns
 npm run eval:agent -- --url http://127.0.0.1:9000   # or LLAMA_SERVER_URL=...
 npm run eval:agent -- --thinking            # let a thinking model (e.g. Qwen3) think
 npm run eval:agent -- --no-penalties        # experiment: repeat/frequency/presence penalties set to neutral
@@ -93,6 +93,8 @@ Each `expect` can set:
 - `nameOneOf`: the whole staged name must equal one of these (case, accents, spaces and punctuation ignored), so "McDonald's" matches `mcdonalds`, but "4 manzanas" doesn't match `manzanas`. Several reasonable names can be listed (`["papa johns", "pizza papa johns", "pizza"]`).
 - `noDraft`: the model must not stage anything.
 - `noTools`: the model must not call any tool.
+
+The cases fall in three groups: stage an expense (`tool`, `amount`, `nameOneOf`), missing information (`noDraft` only, so calling the tool and getting a rejection and not calling it both pass), and not an expense (`noTools` and `noDraft`). Most amounts are written as words because that is what Whisper returns; `hybrid-mil` keeps the mixed "9 mil" form.
 
 Every run also checks that it finished and that the visible reply isn't empty.
 

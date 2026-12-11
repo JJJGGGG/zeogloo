@@ -13,19 +13,19 @@
       }
     },
     {
-      "id": "digits-dotted",
-      "input": "Gasté 4.500 en un almuerzo",
+      "id": "words-mid",
+      "input": "Gasté tres mil quinientos en un almuerzo",
       "expect": {
         "tool": "addNewExpense",
-        "amount": 4500,
+        "amount": 3500,
         "nameOneOf": [
           "almuerzo"
         ]
       }
     },
     {
-      "id": "digits-plain",
-      "input": "anota 12000 pesos de farmacia en salud",
+      "id": "words-plain",
+      "input": "anota doce mil pesos de farmacia",
       "expect": {
         "tool": "addNewExpense",
         "amount": 12000,
@@ -35,7 +35,7 @@
       }
     },
     {
-      "id": "digits-mil",
+      "id": "hybrid-mil",
       "input": "Gasté 9 mil en el gimnasio",
       "expect": {
         "tool": "addNewExpense",
@@ -48,24 +48,12 @@
     },
     {
       "id": "words-large",
-      "input": "Registra un gasto de veinticinco mil novecientos noventa pesos en el cine, categoría entretención",
+      "input": "Registra un gasto de veinticinco mil novecientos noventa pesos en el cine",
       "expect": {
         "tool": "addNewExpense",
         "amount": 25990,
         "nameOneOf": [
           "cine"
-        ]
-      }
-    },
-    {
-      "id": "entity-ubereats",
-      "input": "Registra un gasto de doce mil pesos en Uber Eats",
-      "expect": {
-        "tool": "addNewExpense",
-        "amount": 12000,
-        "nameOneOf": [
-          "uber eats",
-          "ubereats"
         ]
       }
     },
@@ -76,35 +64,72 @@
         "tool": "addNewExpense",
         "amount": 19000,
         "nameOneOf": [
-          "papa johns", "pizza papa johns",
+          "papa johns",
+          "pizza papa johns",
           "pizza"
         ]
       }
     },
     {
-      "id": "infer-category",
-      "input": "Compré paracetamol por dos mil quinientos",
+      "id": "quantity-vs-amount",
+      "input": "Compré tres manzanas por mil quinientos",
       "expect": {
         "tool": "addNewExpense",
-        "amount": 2500,
+        "amount": 1500,
         "nameOneOf": [
-          "paracetamol"
+          "manzanas",
+          "tres manzanas"
         ]
       }
     },
     {
-      "id": "whisper-garbled",
-      "input": "regis tra un pato por cuatro mil momentos peros en comida",
+      "id": "date-word",
+      "input": "Ayer pagué siete mil en el McDonald's",
       "expect": {
         "tool": "addNewExpense",
-        "amount": 4500
+        "amount": 7000,
+        "nameOneOf": [
+          "mcdonalds",
+          "mcdonald"
+        ]
+      }
+    },
+    {
+      "id": "greeting-then-expense",
+      "input": "Hola, gasté cinco mil en pan",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 5000,
+        "nameOneOf": [
+          "pan"
+        ]
       }
     },
     {
       "id": "missing-amount",
       "input": "Registra un gasto en comida",
       "expect": {
-        "tool": "addNewExpense",
+        "noDraft": true
+      }
+    },
+    {
+      "id": "missing-amount-verb",
+      "input": "Compré pan en la panadería",
+      "expect": {
+        "noDraft": true
+      }
+    },
+    {
+      "id": "missing-item",
+      "input": "Gasté cinco mil pesos",
+      "expect": {
+        "noDraft": true
+      }
+    },
+    {
+      "id": "zero-amount",
+      "input": "Gasté cero pesos en pan",
+      "expect": {
         "noDraft": true
       }
     },
@@ -112,13 +137,44 @@
       "id": "missing-everything",
       "input": "Quiero anotar un gasto",
       "expect": {
-        "tool": "addNewExpense",
         "noDraft": true
       }
     },
     {
       "id": "not-an-expense",
       "input": "Hola, ¿qué puedes hacer?",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "question",
+      "input": "¿Cuánto gasté este mes?",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "delete-last",
+      "input": "Elimina mi último gasto",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "income",
+      "input": "Recibí trescientos mil de sueldo",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "savings",
+      "input": "Quiero ahorrar cincuenta mil para un viaje",
       "expect": {
         "noTools": true,
         "noDraft": true
