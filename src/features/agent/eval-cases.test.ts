@@ -35,15 +35,31 @@ async function run(caseId: string, turns: ScriptedTurn[]) {
 
 const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
 
-// The case's own `expect`, as assertions. Mirrors checkRun() in evals/movements-agent.eval.ts,
-// which Phase 4 may not edit beyond import paths, so the two are kept in sync by hand.
-function expectMatchesCase(r: Awaited<ReturnType<typeof run>>) {
+type Run = Awaited<ReturnType<typeof run>>;
+
+function expectToolCallsMatch(r: Run) {
   const e = r.expect;
   if (e.tool) expect(r.toolsCalled).toContain(e.tool);
   if (e.noTools) expect(r.toolsCalled).toEqual([]);
+}
+
+function expectSingleToolCall(r: Run) {
+  if (r.expect.amount !== undefined) expect(r.toolsCalled).toHaveLength(1);
+}
+
+function expectDraftMatches(r: Run) {
+  const e = r.expect;
   if (e.noDraft) expect(r.staged).toBeUndefined();
   if (e.amount !== undefined) expect(r.staged?.amount).toBe(e.amount);
   if (e.nameOneOf) expect(e.nameOneOf.some((n) => norm(r.staged?.name ?? '') === norm(n))).toBe(true);
+}
+
+// The case's own `expect`, as assertions. Mirrors checkRun() in evals/movements-agent.eval.ts;
+// the two are kept in sync by hand.
+function expectMatchesCase(r: Run) {
+  expectToolCallsMatch(r);
+  expectSingleToolCall(r);
+  expectDraftMatches(r);
   expect(r.reply.length).toBeGreaterThan(0);
 }
 
@@ -68,7 +84,10 @@ describe('eval cases, app side', () => {
       status: 'error',
       errors: { amount: 'needs digits, got "9 mil"' },
     });
-    expectMatchesCase(r);
+    // The scripted first call is rejected on purpose, so this case makes two calls.
+    expect(r.toolsCalled).toHaveLength(2);
+    expectToolCallsMatch(r);
+    expectDraftMatches(r);
     expect(r.reply).toBe(STAGED_REPLY.es);
   });
 

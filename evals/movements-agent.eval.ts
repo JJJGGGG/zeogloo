@@ -83,6 +83,8 @@ function checkRun(e: Expect, r: { error?: string; toolsCalled: string[]; staged?
 
   if (e.tool)
     checks.push({ name: `calls ${e.tool}`, pass: toolsCalled.includes(e.tool), why: `should call ${e.tool}, but called ${called}` });
+  if (e.amount !== undefined)
+    checks.push({ name: 'one tool call', pass: toolsCalled.length === 1, why: `should make exactly one tool call, but made ${toolsCalled.length} (${called})` });
   if (e.noTools) checks.push({ name: 'no tools', pass: toolsCalled.length === 0, why: `should call no tool, but called ${called}` });
   if (e.noDraft)
     checks.push({ name: 'no draft', pass: !staged, why: `should not stage anything, but staged ${JSON.stringify(staged)}` });

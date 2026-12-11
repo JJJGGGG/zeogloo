@@ -89,7 +89,7 @@ The cases are in `cases/movements.json`. Each one is a single user message (`inp
 Each `expect` can set:
 
 - `tool`: a tool the model must call.
-- `amount`: checked against the staged draft. Amounts are positive; the draft's type says it's an expense.
+- `amount`: checked against the staged draft. Amounts are positive; the draft's type says it's an expense. A case with an `amount` also requires exactly one tool call: a second call fails the run even if the first draft was right, and so does a retry after a rejected call.
 - `nameOneOf`: the whole staged name must equal one of these (case, accents, spaces and punctuation ignored), so "McDonald's" matches `mcdonalds`, but "4 manzanas" doesn't match `manzanas`. Several reasonable names can be listed (`["papa johns", "pizza papa johns", "pizza"]`).
 - `noDraft`: the model must not stage anything.
 - `noTools`: the model must not call any tool.
