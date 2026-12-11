@@ -1,6 +1,6 @@
 # Agent benchmark
 
-How well the movements agent turns one user message into the right `addNewExpense` call, and how to repeat the measure after a change. Setup, running and the case format are in `evals/README.md`. The plan is in `docs/plans/agent-improvement-plan.md`. Runs before the slimmed agent (2026-11-27) are in `docs/benchmarks/legacy/agent-benchmark.md`.
+How well the movements agent turns one user message into the right `addNewExpense` call, and how to repeat the measure after a change. Setup, running and the case format are in `evals/README.md`. The plan is in `docs/plans/agent-improvement-plan.md`. Runs before the slimmed agent (2026-11-27), and the first slimmed-agent runs on the earlier 12 cases (2026-11-29), are in `docs/benchmarks/legacy/agent-benchmark.md`.
 
 ## When to rerun it
 
@@ -33,7 +33,7 @@ Same prompt, cases and seeds; 18 single-turn cases × 3 runs; desktop CPU timing
 
 With the rewritten examples (reasons, run examples), Qwen3 1.7B at budget 256 reached 38/54, at 35.9 s per turn.
 
-## Results (slimmed agent, B1 onward)
+## Results (slimmed agent, updated cases)
 
 | Date | Model | Feature | Change | Score | Time per turn (median) | Report |
 |---|---|---|---|---|---|---|

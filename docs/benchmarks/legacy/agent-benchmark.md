@@ -309,3 +309,18 @@ Ideas that move a step from the model into code. They are left out for now becau
 - **Resolve relative dates in code** ("ayer", "anteayer", "el 3 de noviembre") and attach the resolved date to that turn's user message. It is computed per turn, so it can't go stale, but the "no date in the prompt" rule (`agent-prompts.md`) would need adjusting. Targets the date cases (0/9 through fixes 4–6, and 5a/5b showed the model can't chain the date tool).
 - **Default a missing category to Otros** in addNewExpense instead of returning an error. After the error the model asks the user instead of retrying (`clean-food`, `lucas-mil`), and the user can change the category in the ConfirmationCard.
 - **Drop the repetition penalties** (`frequency_penalty` 0.5, `presence_penalty` 0.4, `repeat_penalty` 1.1 in `agent-context.tsx` and `SAMPLING`). They push the model away from tokens it has already seen, which works against copying amounts and names from the user's sentence. On Qwen3 1.7B (thinking off), turning them off changed nothing on the first cases (see above); untested on Qwen2.5 1.5B.
+
+## Slimmed agent on the first 12 cases (2026-11-29)
+
+The slimmed agent (B1: one tool, `addNewExpense`) on `evals/cases/movements.json` as it was before SCRUM-8: 12 single-turn cases × 3 runs, same prompt and seeds, desktop CPU. Each model was run twice with the same score. The table lists the latest run of each.
+
+| Date | Model | Score | Time per turn (median) | Report |
+|---|---|---|---|---|
+| 2026-11-29 | Qwen2.5 1.5B | 12/36 (33%) | 1.1 s | `movements-2026-11-29T18-09-40-102Z.json` |
+| 2026-11-29 | Qwen2.5 3B | 27/36 (75%) | 2.5 s | `movements-2026-11-29T22-09-52-802Z.json` |
+
+Analysis (mine, from the reports):
+
+- **The 1.5B reversed against the legacy runs.** It passed every run in only 3 cases (`clean-food`, `entity-ubereats`, `not-an-expense`). Most failures are no tool call at all (`digits-dotted`, `digits-plain`, `entity-papajohns`, `infer-category`, `whisper-garbled`, and one or two runs of `digits-mil`). `words-large` lost the tail of the amount (25900 instead of 25990).
+- **The 3B passed 9 of 12 cases every run.** Its failures are `words-large` (21500), `whisper-garbled` and `missing-everything`.
+- **The `missing-*` cases are partly a model finding, partly a strict expectation.** Both expect an `addNewExpense` call and no draft, and the prompt says to call the tool even when something is missing. The 1.5B never called it on either case: it asked the user in plain text, which is the right outcome for the user but not what the prompt says. The 3B called the tool on `missing-amount` and passed, but asked without calling on `missing-everything`. The expectation of a call on `missing-everything` is too strict, and this is one reason for SCRUM-8.
