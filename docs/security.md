@@ -30,7 +30,7 @@ Check it with `gitleaks version`. `go install` puts the binary in `$(go env GOPA
 - `git commit --no-verify` and `HUSKY=0` skip the pre-commit hook, and a `gitleaks:allow` comment makes gitleaks ignore its line. Don't use them to get past a finding; a `gitleaks:allow` comment needs a security review. CI catches a commit that skipped the hook, but only after it is pushed, so treat that secret as leaked (see below).
 - Git doesn't run the pre-commit hook for a clean merge, and generally not for a rebase or cherry-pick.
 - The CI job scans commits that skipped the hook or that git created without running it. It runs on pull requests, so a secret is caught only after the branch is pushed.
-- GitHub secret scanning with push protection is a proposed repository setting; the repo owner turns it on.
+- GitHub secret scanning with push protection is on for the repository (a repository setting, not in the code). It blocks a push that contains a known token format, so it covers commits that skipped the hook before they reach the repo. If it is turned off, this layer is gone.
 - gitleaks finds known token formats, and high-entropy values assigned to secret-looking names (key, token, secret, password…). A random string without that context, or a short or low-entropy password, can get through, so the first protection is still not putting secrets in the repo.
 
 ## False positives
