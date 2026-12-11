@@ -13,7 +13,8 @@ The rules themselves are in `.claude/rules/security.md`. This page explains how 
 1. **`.gitignore`:** `.env`, `.env.*` except `.env.example`, `.envrc`, signing keys and certificates (`*.pem`, `*.key`, `*.p8`, `*.p12`, `*.jks`, `*.keystore`, `*.mobileprovision`) and credentials files.
 2. **gitleaks pre-commit hook (`.husky/pre-commit`):** scans the staged changes on `git commit` and rejects the commit if it finds a secret. If gitleaks isn't installed, or resolves to a copy inside `node_modules`, the hook blocks the commit.
 3. **gitleaks config (`.gitleaks.toml`):** the default gitleaks rules, with no extra rules or allowlists.
-4. **Claude Code guardrails:** the env-file hook and the deny rules in `.claude/settings.json` (see `.claude/rules/security.md`).
+4. **gitleaks in CI (`.github/workflows/ci.yml`):** the `checks` job scans the full history of every pull request with a pinned gitleaks version, verified against a hardcoded SHA-256, using `.gitleaks.toml`. It catches commits that skipped the hook.
+5. **Claude Code guardrails:** the env-file hook and the deny rules in `.claude/settings.json` (see `.claude/rules/security.md`).
 
 ## Installing gitleaks
 
@@ -26,9 +27,9 @@ Check it with `gitleaks version`. `go install` puts the binary in `$(go env GOPA
 
 ## Limits
 
-- `git commit --no-verify` and `HUSKY=0` skip the hook, and a `gitleaks:allow` comment makes gitleaks ignore its line. Don't use them to get past a finding; a `gitleaks:allow` comment needs a security review.
+- `git commit --no-verify` and `HUSKY=0` skip the pre-commit hook, and a `gitleaks:allow` comment makes gitleaks ignore its line. Don't use them to get past a finding; a `gitleaks:allow` comment needs a security review. CI catches a commit that skipped the hook, but only after it is pushed, so treat that secret as leaked (see below).
 - Git doesn't run the pre-commit hook for a clean merge, and generally not for a rebase or cherry-pick.
-- A gitleaks job in CI is planned to scan commits that skipped the hook or that git created without running it; until it exists, nothing else scans them.
+- The CI job scans commits that skipped the hook or that git created without running it. It runs on pull requests, so a secret is caught only after the branch is pushed.
 - GitHub secret scanning with push protection is a proposed repository setting; the repo owner turns it on.
 - gitleaks finds known token formats, and high-entropy values assigned to secret-looking names (key, token, secret, password…). A random string without that context, or a short or low-entropy password, can get through, so the first protection is still not putting secrets in the repo.
 

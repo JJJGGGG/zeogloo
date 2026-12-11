@@ -8,7 +8,7 @@ The `security-reviewer` agent checks these rules. How to work with secrets is in
   - **Why:** A secret that reaches a commit counts as leaked.
   - **Implications:**
     - Four layers guard this: the `PreToolUse` hook `.claude/hooks/block-env-files.mjs` (blocks file tools on any `.env*` file except `.env.example`), the deny rules in `.claude/settings.json` (env files, signing keys, credentials files, `~/.aws`, `~/.ssh`), `.gitignore` (`.env`, `.env.*` except `.env.example`, `.envrc`, signing keys, credentials files) and the gitleaks pre-commit hook `.husky/pre-commit` with `.gitleaks.toml`.
-    - The pre-commit hook can be skipped with `--no-verify` and doesn't run for every way of creating a commit, so a gitleaks job in CI and GitHub push protection (a proposed repository setting) are planned.
+    - The pre-commit hook can be skipped with `--no-verify` and doesn't run for every way of creating a commit, so the `checks` job in CI also scans the full history with gitleaks, which closes that gap; GitHub push protection is a proposed repository setting.
     - The deny rules list env file names explicitly; for file tools they are a second layer behind the hook, and for Bash they are the only one, so a new env file name must be added to the Bash, Read and Edit patterns and to `SAMPLE_ENV_NAMES` in the hook, which its Grep `glob` check relies on.
     - Never read env files through the shell, even where the deny patterns don't catch the command.
     - Restart Claude Code after changing `.claude/settings.json` or `.claude/agents/`, so the change is sure to be loaded.
