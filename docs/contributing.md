@@ -28,7 +28,7 @@ A GitHub ruleset on `main` and `release`, set by the repo owner, enforces:
 
 ## Checks
 
-- **CI:** `.github/workflows/ci.yml` runs on every pull request to `main` and `release`, as one job named `checks`: `npm ci`, `npm run lint`, `npx tsc --noEmit` and `npm test -- --silent`.
+- **CI:** `.github/workflows/ci.yml` runs on every pull request to `main` and `release`, as one job named `checks`: `npm ci`, `npm run lint`, `npx tsc --noEmit`, `npm test -- --silent` and the gitleaks scan (see "Secret scan in CI" below).
 - **CodeQL:** `.github/workflows/codeql.yml` analyzes JavaScript and TypeScript on every pull request to `main` and `release` and weekly, as the job `Analyze (javascript-typescript)`. GitHub's CodeQL "default setup" must stay off, or this workflow won't run.
 - **Dependabot:** `.github/dependabot.yml` opens weekly pull requests for npm (minor and patch updates grouped) and for GitHub Actions.
 - **Secret scan in CI:** the `checks` job also installs a pinned gitleaks and scans the full history with `.gitleaks.toml`. To bump gitleaks, change `GITLEAKS_VERSION` and `GITLEAKS_SHA256` in `ci.yml`; the hash is the `linux_x64` tarball's SHA-256 from `gitleaks_<version>_checksums.txt` on the gitleaks releases page.
