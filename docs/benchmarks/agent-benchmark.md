@@ -8,6 +8,12 @@ How well the movements agent turns one user message into the right `addNewExpens
 - After changing the model (`QWEN_MODEL_NAME` in `src/config/app-config.ts`) or the sampling settings (`src/utils/llama/llama-language-model.ts`, mirrored in `evals/llama-server-ask-llm.ts`).
 - After adding cases for a phrasing that failed in real use.
 
+## Adding a feature
+
+- Rerun the existing cases and compare them with the metrics already recorded, to check the new feature broke nothing.
+- Add the new feature's cases and record their first results as that feature's baseline. Later changes to the feature are compared against it.
+- Don't mix the two: the old cases keep their own baseline, and the new cases get theirs.
+
 ## Reading the results
 
 - Each case runs 3 times (seeds 1000–1002). A run passes only if every check passes.
