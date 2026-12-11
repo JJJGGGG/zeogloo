@@ -91,10 +91,12 @@ Each `expect` can set:
 - `tool`: a tool the model must call.
 - `amount`: checked against the staged draft. Amounts are positive; the draft's type says it's an expense. A case with an `amount` also requires exactly one tool call: a second call fails the run even if the first draft was right, and so does a retry after a rejected call.
 - `nameOneOf`: names that don't raise a warning. The whole staged name must equal one of these (case, accents, spaces and punctuation ignored). A name outside the list prints a `⚠` line and is saved in the report as a warning, but it never fails a run, because names vary too much to judge by code; read them when interpreting a run.
+- `amountSent`: the amount the model's first call must send, whatever the tool then does with it (so it also works when the tool rejects the call). Used where a field is missing: the model must pass on what the user said.
+- `noAmountSent`: the first call should send no amount (empty or 0 is fine). A made-up amount only raises a `⚠` warning, like a name outside `nameOneOf`.
 - `noDraft`: the model must not stage anything.
 - `noTools`: the model must not call any tool.
 
-The cases fall in three groups: stage an expense (`tool`, `amount`, `nameOneOf`), missing information (`noDraft` only, so calling the tool and getting a rejection and not calling it both pass), and not an expense (`noTools` and `noDraft`). Most amounts are written as words because that is what Whisper returns; `hybrid-mil` keeps the mixed "9 mil" form.
+The cases fall in three groups: stage an expense (`tool`, `amount`, `nameOneOf`), missing information (the model should still call the tool with what the user said and make nothing up, so these check the call's arguments, not the draft; `amountSent` fails the run, while a made-up amount or an unexpected name only raises a warning; `missing-everything` doesn't require a call, so its warnings apply only if the model makes one), and not an expense (`noTools` and `noDraft`). Most amounts are written as words because that is what Whisper returns; `hybrid-mil` keeps the mixed "9 mil" form.
 
 Every run also checks that it finished and that the visible reply isn't empty.
 

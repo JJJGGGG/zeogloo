@@ -10,6 +10,7 @@ import {
   buildMovementsSystemPrompt,
   createMovementsToolFunctions,
   DraftValues,
+  normalizeModelAmount,
   visibleContent,
 } from '@/features/agent/model';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -20,7 +21,12 @@ import { llamaServerAskLLM } from './llama-server-ask-llm';
 type Expect = {
   tool?: string;
   amount?: number;
-  // The whole staged name must equal one of these (case, accents, spaces and punctuation ignored).
+  // The amount the model's first call must send, whatever the tool then did with it.
+  amountSent?: number;
+  // The model's first call should send no amount (empty or 0 is fine); a made-up one only raises a warning.
+  noAmountSent?: boolean;
+  // The name the model sent (or, without a call, the staged one) should equal one of these (case, accents,
+  // spaces and punctuation ignored); anything else only raises a warning.
   nameOneOf?: string[];
   noDraft?: boolean;
   noTools?: boolean;
@@ -68,8 +74,21 @@ const short = (text: string, max = 90) => {
   return oneLine.length > max ? `${oneLine.slice(0, max)}…` : oneLine;
 };
 
+// The name the model's first call sent, as written ('' when it sent none).
+function firstCallName(toolCalls: ToolCall[]): string {
+  const value = (toolCalls[0]?.args as Record<string, unknown> | undefined)?.name;
+  return typeof value === 'string' ? value.trim() : '';
+}
+
+// The amount the model's first call sent, read the way the app reads it ("4.500", "$ 4500" or a number).
+// Undefined when it sent none, or one the app would reject (empty, 0, decimals, letters).
+function sentAmount(toolCalls: ToolCall[]): number | undefined {
+  const result = normalizeModelAmount((toolCalls[0]?.args as Record<string, unknown> | undefined)?.amount);
+  return result.ok ? result.value : undefined;
+}
+
 /** Checks one run. `staged` is what this run staged. */
-function checkRun(e: Expect, r: { error?: string; toolsCalled: string[]; staged?: DraftValues; reply: string }): Check[] {
+function checkRun(e: Expect, r: { error?: string; toolsCalled: string[]; toolCalls: ToolCall[]; staged?: DraftValues; reply: string }): Check[] {
   const { staged, reply, toolsCalled } = r;
   const called = toolsCalled.join(', ') || 'no tools';
   const checks: Check[] = [{ name: 'finished', pass: !r.error, why: `the run crashed: ${r.error}` }];
@@ -78,6 +97,10 @@ function checkRun(e: Expect, r: { error?: string; toolsCalled: string[]; staged?
     checks.push({ name: `calls ${e.tool}`, pass: toolsCalled.includes(e.tool), why: `should call ${e.tool}, but called ${called}` });
   if (e.amount !== undefined)
     checks.push({ name: 'one tool call', pass: toolsCalled.length === 1, why: `should make exactly one tool call, but made ${toolsCalled.length} (${called})` });
+  if (e.amountSent !== undefined) {
+    const sent = sentAmount(r.toolCalls);
+    checks.push({ name: 'amount sent', pass: sent === e.amountSent, why: `the call sent amount ${sent ?? 'none'}, expected ${e.amountSent}` });
+  }
   if (e.noTools) checks.push({ name: 'no tools', pass: toolsCalled.length === 0, why: `should call no tool, but called ${called}` });
   if (e.noDraft)
     checks.push({ name: 'no draft', pass: !staged, why: `should not stage anything, but staged ${JSON.stringify(staged)}` });
@@ -94,12 +117,16 @@ function checkRun(e: Expect, r: { error?: string; toolsCalled: string[]; staged?
   return checks;
 }
 
-// Staged names vary too much to fail a run on, so a name outside the list is only a warning
-// that the person reading the results judges.
-function nameWarning(e: Expect, staged: DraftValues | undefined): string[] {
-  if (!e.nameOneOf || !staged) return [];
-  if (e.nameOneOf.some((n) => norm(staged.name) === norm(n))) return [];
-  return [`name is "${staged.name}", not one of ${e.nameOneOf.map((n) => `"${n}"`).join(', ')}`];
+// Values the model sent that the user never said, or names outside the list, only raise warnings: names vary
+// too much to fail a run on, and the person reading the results judges them.
+function runWarnings(e: Expect, r: { toolCalls: ToolCall[]; staged?: DraftValues }): string[] {
+  const warnings: string[] = [];
+  const name = firstCallName(r.toolCalls) || r.staged?.name || '';
+  if (e.nameOneOf && name && !e.nameOneOf.some((n) => norm(name) === norm(n)))
+    warnings.push(`name is "${name}", not one of ${e.nameOneOf.map((n) => `"${n}"`).join(', ')}`);
+  const amount = sentAmount(r.toolCalls);
+  if (e.noAmountSent && amount !== undefined) warnings.push(`amount ${amount} was sent, but the user said none`);
+  return warnings;
 }
 
 // One tool call in plain words: "addNewExpense staged a draft", "addNewExpense REJECTED (amount missing)".
@@ -197,8 +224,8 @@ async function runCase(c: Case, seed: number) {
 
   const staged = stagedThisRun.at(-1);
   const reply = visibleContent(text);
-  const checks = checkRun(c.expect, { error, toolsCalled, staged, reply });
-  const warnings = nameWarning(c.expect, staged);
+  const checks = checkRun(c.expect, { error, toolsCalled, toolCalls, staged, reply });
+  const warnings = runWarnings(c.expect, { toolCalls, staged });
   return { pass: checks.every((ch) => ch.pass), checks, warnings, toolsCalled, toolCalls, staged, reply, rawAnswer: text, promptTokens, turns, ms: Date.now() - started };
 }
 

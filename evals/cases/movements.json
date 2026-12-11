@@ -111,35 +111,58 @@
       "id": "missing-amount",
       "input": "Registra un gasto en comida",
       "expect": {
-        "noDraft": true
+        "tool": "addNewExpense",
+        "noAmountSent": true,
+        "nameOneOf": [
+          "comida"
+        ]
       }
     },
     {
       "id": "missing-amount-verb",
       "input": "Compré pan en la panadería",
       "expect": {
-        "noDraft": true
+        "tool": "addNewExpense",
+        "noAmountSent": true,
+        "nameOneOf": [
+          "pan",
+          "pan de panaderia",
+          "pan de la panaderia",
+          "pan panaderia"
+        ]
       }
     },
     {
       "id": "missing-item",
       "input": "Gasté cinco mil pesos",
       "expect": {
-        "noDraft": true
+        "tool": "addNewExpense",
+        "amountSent": 5000,
+        "nameOneOf": [
+          "gasto"
+        ]
       }
     },
     {
       "id": "zero-amount",
       "input": "Gasté cero pesos en pan",
       "expect": {
-        "noDraft": true
+        "tool": "addNewExpense",
+        "noAmountSent": true,
+        "nameOneOf": [
+          "pan"
+        ]
       }
     },
     {
       "id": "missing-everything",
       "input": "Quiero anotar un gasto",
       "expect": {
-        "noDraft": true
+        "noAmountSent": true,
+        "noDraft": true,
+        "nameOneOf": [
+          "gasto"
+        ]
       }
     },
     {
