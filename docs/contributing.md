@@ -21,14 +21,17 @@
 A GitHub ruleset on `main` and `release`, set by the repo owner, enforces:
 
 - A pull request is required, with 0 required approvals.
-- The `checks` job must pass. A CodeQL check is added in a later step.
+- The `checks` job and the `Analyze (javascript-typescript)` job (CodeQL) must pass.
 - No force push.
 - No branch deletion.
 - Nobody can bypass these rules.
 
 ## Checks
 
-- **CI:** `.github/workflows/ci.yml` runs on every pull request to `main` and `release`, as one job named `checks`: `npm ci`, `npm run lint`, `npx tsc --noEmit` and `npm test -- --silent`.
+- **CI:** `.github/workflows/ci.yml` runs on every pull request to `main` and `release`, as one job named `checks`: `npm ci`, `npm run lint`, `npx tsc --noEmit`, `npm test -- --silent` and the gitleaks scan (see "Secret scan in CI" below).
+- **CodeQL:** `.github/workflows/codeql.yml` analyzes JavaScript and TypeScript on every pull request to `main` and `release` and weekly, as the job `Analyze (javascript-typescript)`. GitHub's CodeQL "default setup" must stay off, or this workflow won't run.
+- **Dependabot:** `.github/dependabot.yml` opens weekly pull requests for npm (minor and patch updates grouped) and for GitHub Actions.
+- **Secret scan in CI:** the `checks` job also installs a pinned gitleaks and scans the full history with `.gitleaks.toml`. To bump gitleaks, change `GITLEAKS_VERSION` and `GITLEAKS_SHA256` in `ci.yml`; the hash is the `linux_x64` tarball's SHA-256 from `gitleaks_<version>_checksums.txt` on the gitleaks releases page.
 - **Pre-commit hook:** husky (`.husky/pre-commit`) runs gitleaks on the staged changes and rejects commits in which gitleaks detects a secret. It needs the gitleaks binary; see `docs/security.md`.
 - **Pre-push hook:** husky (`.husky/pre-push`) runs lint, the type check and the tests before every `git push`. `npm install` sets it up.
 - **Bypassing the pre-push hook:** in an emergency, `git push --no-verify` skips it. CI still runs the same checks on the pull request, so a broken push still can't merge. Never bypass the pre-commit hook to get past a gitleaks finding.
