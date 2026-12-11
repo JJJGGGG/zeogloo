@@ -7,7 +7,7 @@
       "expect": {
         "tool": "addNewExpense",
         "amount": 4500,
-        "nameAnyOf": [
+        "nameOneOf": [
           "comida"
         ]
       }
@@ -18,7 +18,7 @@
       "expect": {
         "tool": "addNewExpense",
         "amount": 4500,
-        "nameAnyOf": [
+        "nameOneOf": [
           "almuerzo"
         ]
       }
@@ -29,7 +29,7 @@
       "expect": {
         "tool": "addNewExpense",
         "amount": 12000,
-        "nameAnyOf": [
+        "nameOneOf": [
           "farmacia"
         ]
       }
@@ -40,7 +40,7 @@
       "expect": {
         "tool": "addNewExpense",
         "amount": 9000,
-        "nameAnyOf": [
+        "nameOneOf": [
           "gimnasio",
           "gym"
         ]
@@ -52,7 +52,7 @@
       "expect": {
         "tool": "addNewExpense",
         "amount": 25990,
-        "nameAnyOf": [
+        "nameOneOf": [
           "cine"
         ]
       }
@@ -63,7 +63,7 @@
       "expect": {
         "tool": "addNewExpense",
         "amount": 12000,
-        "nameAnyOf": [
+        "nameOneOf": [
           "uber eats",
           "ubereats"
         ]
@@ -75,8 +75,8 @@
       "expect": {
         "tool": "addNewExpense",
         "amount": 19000,
-        "nameAnyOf": [
-          "papa john",
+        "nameOneOf": [
+          "papa johns", "pizza papa johns",
           "pizza"
         ]
       }
@@ -87,7 +87,7 @@
       "expect": {
         "tool": "addNewExpense",
         "amount": 2500,
-        "nameAnyOf": [
+        "nameOneOf": [
           "paracetamol"
         ]
       }

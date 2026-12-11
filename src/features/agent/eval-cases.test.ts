@@ -13,7 +13,7 @@ import { runAgent } from './service';
 // The app side of a few eval cases: given what a well-behaved model sends, the run must end
 // the way the case's `expect` says. The evals measure the model; these pin everything else.
 
-type Expect = { tool?: string; amount?: number; nameAnyOf?: string[]; noDraft?: boolean; noTools?: boolean };
+type Expect = { tool?: string; amount?: number; nameOneOf?: string[]; noDraft?: boolean; noTools?: boolean };
 const cases = new Map(suite.cases.map((c) => [c.id, c as { id: string; input: string; expect: Expect }]));
 
 async function run(caseId: string, turns: ScriptedTurn[]) {
@@ -33,7 +33,7 @@ async function run(caseId: string, turns: ScriptedTurn[]) {
   return { expect: c.expect, staged: staged.at(-1), reply: visibleContent(result.text), toolsCalled, requests };
 }
 
-const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
 
 // The case's own `expect`, as assertions. Mirrors checkRun() in evals/movements-agent.eval.ts,
 // which Phase 4 may not edit beyond import paths, so the two are kept in sync by hand.
@@ -43,7 +43,7 @@ function expectMatchesCase(r: Awaited<ReturnType<typeof run>>) {
   if (e.noTools) expect(r.toolsCalled).toEqual([]);
   if (e.noDraft) expect(r.staged).toBeUndefined();
   if (e.amount !== undefined) expect(r.staged?.amount).toBe(e.amount);
-  if (e.nameAnyOf) expect(e.nameAnyOf.some((n) => norm(r.staged?.name ?? '').includes(norm(n)))).toBe(true);
+  if (e.nameOneOf) expect(e.nameOneOf.some((n) => norm(r.staged?.name ?? '') === norm(n))).toBe(true);
   expect(r.reply.length).toBeGreaterThan(0);
 }
 

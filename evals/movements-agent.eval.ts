@@ -20,8 +20,8 @@ import { llamaServerAskLLM } from './llama-server-ask-llm';
 type Expect = {
   tool?: string;
   amount?: number;
-  // The staged name passes if it contains any of these (accents and case ignored).
-  nameAnyOf?: string[];
+  // The whole staged name must equal one of these (case, accents, spaces and punctuation ignored).
+  nameOneOf?: string[];
   noDraft?: boolean;
   noTools?: boolean;
 };
@@ -50,7 +50,7 @@ const cases = suite.cases.filter((c) => !only || only.includes(c.id));
 
 for (const c of suite.cases) if (!c.input || !c.expect) throw new Error(`${c.id}: needs input + expect`);
 
-const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
 
 // Same estimate as the budget test in src/features/agent/model.test.ts.
 const estimateTokens = (chars: number) => Math.round(chars / 4);
@@ -71,7 +71,7 @@ const short = (text: string, max = 90) => {
 function describeExpectedDraft(e: Expect): string {
   return [
     e.amount !== undefined && `amount ${e.amount}`,
-    e.nameAnyOf && `name with one of ${e.nameAnyOf.map((n) => `"${n}"`).join(', ')}`,
+    e.nameOneOf && `name with one of ${e.nameOneOf.map((n) => `"${n}"`).join(', ')}`,
   ].filter(Boolean).join(', ');
 }
 
@@ -87,17 +87,17 @@ function checkRun(e: Expect, r: { error?: string; toolsCalled: string[]; staged?
   if (e.noDraft)
     checks.push({ name: 'no draft', pass: !staged, why: `should not stage anything, but staged ${JSON.stringify(staged)}` });
 
-  const expectsValues = e.amount !== undefined || !!e.nameAnyOf?.length;
+  const expectsValues = e.amount !== undefined || !!e.nameOneOf?.length;
   if (expectsValues && !staged) {
     checks.push({ name: 'draft', pass: false, why: `nothing was staged (expected ${describeExpectedDraft(e)})` });
   } else if (staged) {
     if (e.amount !== undefined)
       checks.push({ name: 'amount', pass: staged.amount === e.amount, why: `amount is ${staged.amount}, expected ${e.amount}` });
-    if (e.nameAnyOf)
+    if (e.nameOneOf)
       checks.push({
         name: 'name',
-        pass: e.nameAnyOf.some((n) => norm(staged.name).includes(norm(n))),
-        why: `name is "${staged.name}", expected one of ${e.nameAnyOf.map((n) => `"${n}"`).join(', ')}`,
+        pass: e.nameOneOf.some((n) => norm(staged.name) === norm(n)),
+        why: `name is "${staged.name}", expected one of ${e.nameOneOf.map((n) => `"${n}"`).join(', ')}`,
       });
   }
 
