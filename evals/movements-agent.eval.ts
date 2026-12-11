@@ -139,6 +139,14 @@ function recordToolCalls<F extends Record<string, (args: any) => Promise<string>
   return wrapped as F;
 }
 
+// Counts every request the agent loop sends to the model.
+function countingAsk<F extends (...a: any[]) => Promise<any>>(ask: F, onAsk: () => void): F {
+  return ((...a: Parameters<F>) => {
+    onAsk();
+    return ask(...a);
+  }) as F;
+}
+
 // One model run for the case's single user message.
 async function runCase(c: Case, seed: number) {
   const systemPrompt = buildMovementsSystemPrompt('es');
@@ -160,6 +168,7 @@ async function runCase(c: Case, seed: number) {
   );
 
   const started = Date.now();
+  let turns = 0; // times the model was asked in this run
   let text = '';
   let error: string | undefined;
   try {
@@ -167,13 +176,16 @@ async function runCase(c: Case, seed: number) {
       { systemPrompt, tools, toolFunctions },
       c.input,
       {
-        askLLM: llamaServerAskLLM(args.url!, {
-          seed,
-          thinking: args.thinking,
-          penalties: !args['no-penalties'],
-          stripThink: args['strip-think'],
-          thinkAfterStage: !args['no-think-after-stage'],
-        }),
+        askLLM: countingAsk(
+          llamaServerAskLLM(args.url!, {
+            seed,
+            thinking: args.thinking,
+            penalties: !args['no-penalties'],
+            stripThink: args['strip-think'],
+            thinkAfterStage: !args['no-think-after-stage'],
+          }),
+          () => turns++,
+        ),
       },
     );
     text = result.text;
@@ -187,7 +199,7 @@ async function runCase(c: Case, seed: number) {
   const reply = visibleContent(text);
   const checks = checkRun(c.expect, { error, toolsCalled, staged, reply });
   const warnings = nameWarning(c.expect, staged);
-  return { pass: checks.every((ch) => ch.pass), checks, warnings, toolsCalled, toolCalls, staged, reply, rawAnswer: text, promptTokens, ms: Date.now() - started };
+  return { pass: checks.every((ch) => ch.pass), checks, warnings, toolsCalled, toolCalls, staged, reply, rawAnswer: text, promptTokens, turns, ms: Date.now() - started };
 }
 
 // The GGUF file llama-server loaded, so reports from different models can't be mixed up.
@@ -226,7 +238,9 @@ async function main() {
     const maxTokens = Math.max(...results.map((r) => r.promptTokens));
 
     const mark = ok === runs ? '✓ PASS ' : ok === 0 ? '✗ FAIL ' : '~ FLAKY';
-    console.log(`${mark} ${c.id}: ${ok} of ${runs} runs passed`);
+    const avgSeconds = results.reduce((sum, res) => sum + res.ms, 0) / runs / 1000;
+    const avgTurns = results.reduce((sum, res) => sum + res.turns, 0) / runs;
+    console.log(`${mark} ${c.id}: ${ok} of ${runs} runs passed (avg ${avgSeconds.toFixed(1)} s, ${avgTurns.toFixed(1)} turns per run)`);
     results.forEach((res, r) => res.warnings.forEach((w) => console.log(`    ⚠ run ${r + 1}: ${w}`)));
     if (ok < runs) {
       console.log(`    user: "${c.input}"`);
@@ -247,7 +261,10 @@ async function main() {
   console.log('\nSummary');
   line('Model:', settings);
   line('Score:', `${tally.passed} of ${tally.total} runs passed (${pct})`);
-  line('Runs with a name warning:', `${report.flatMap((c) => c.results).filter((res) => res.warnings.length).length}`);
+  const allResults = report.flatMap((c) => c.results);
+  line('Runs with a name warning:', `${allResults.filter((res) => res.warnings.length).length}`);
+  line('Time per run (average, desktop):', `${(times.reduce((a, b) => a + b, 0) / Math.max(1, times.length) / 1000).toFixed(1)} s`);
+  line('Turns per run (average):', `${(allResults.reduce((a, res) => a + res.turns, 0) / Math.max(1, allResults.length)).toFixed(1)}`);
   line('Time per run (median, desktop):', `${(median(times) / 1000).toFixed(1)} s`);
   line('Prompt:', `~${Math.max(0, ...report.map((r) => r.maxPromptTokens))} tokens (system prompt + tools)`);
 

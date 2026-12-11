@@ -74,13 +74,13 @@ Two eval-only experiments change how much the model thinks (the phone does neith
 
 The loaded model (`/props` → `model_path`) and the thinking setting are printed at the start and in the summary, and saved in the report as `model` and `thinking`.
 
-Each case runs several times (`--runs`, 3 by default), and a run passes only if every check passes. The console prints one line per case (`✓ PASS`, `~ FLAKY` or `✗ FAIL`, and how many runs passed). Under a case that didn't pass every run, each failed run shows:
+Each case runs several times (`--runs`, 3 by default), and a run passes only if every check passes. The console prints one line per case (`✓ PASS`, `~ FLAKY` or `✗ FAIL`, how many runs passed, and the average time and number of model turns per run). A turn is one request to the model: a plain tool call takes 1, a retry after an error takes 2. Under a case that didn't pass every run, each failed run shows:
 
 - `tools`: what the model called, in order, and what happened (`addNewExpense staged a draft`, `addNewExpense REJECTED (amount missing)`).
 - `✗ …`: each failed check in plain words (`nothing was staged (expected amount 4500, …)`, `amount is 4000, expected 4500`).
 - `reply`: the start of the visible reply. After a successful stage it's the fixed sentence the tool returns (`end_in_tool_use`), not the model's.
 
-The summary gives the score, the median time per run (desktop; only to compare runs with each other) and the prompt size. A full JSON report is written to `evals/results/` (gitignored), with every check, tool call (arguments and result), staged draft, visible reply and raw model answer.
+The summary gives the score, the average and median time per run (desktop; only to compare runs with each other), the average turns per run, the number of runs with a name warning, and the prompt size. A full JSON report is written to `evals/results/` (gitignored), with every check, tool call (arguments and result), staged draft, visible reply and raw model answer.
 
 ## Cases
 
