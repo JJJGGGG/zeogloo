@@ -53,6 +53,7 @@ With the rewritten examples (reasons, run examples), Qwen3 1.7B at budget 256 re
 | 2026-12-11 | NVIDIA Nemotron 3 Nano 4B (`NVIDIA-Nemotron3-Nano-4B-Q4_K_M.gguf`, 2.84 GB) | Add an expense | Thinking off | 33/57 (58%) | 2.9 s | 3.3 s | `movements-2026-12-11T22-19-45-801Z.json` |
 | 2026-12-11 | NVIDIA Nemotron 3 Nano 4B | Add an expense | Thinking, budget 256 | 47/57 (82%) | 19.3 s | 22.5 s | `movements-2026-12-11T22-42-56-927Z.json` |
 | — | NVIDIA Nemotron 3.5 Bolt E4B | Add an expense | Thinking, budget 256 | not tested | not tested | not tested | — |
+| — | TurinTech Nemotron 3.5 Bolt E4B "Artemis" Q3_K_XL (`turintech/Nemotron-3.5-Bolt-E4B-Artemis-GGUF`, `Nemotron-3.5-Bolt-E4B-Artemis-Q3_K_XL.gguf`, 4.22 GB, a third-party quantization of Bolt) | Add an expense | Thinking, budget 256 | not tested | not tested | not tested | — |
 
 - Scores follow the final rules: a staged name never fails a run (it only raises a warning), stage cases need exactly one tool call, and the five missing-information cases check the arguments of the model's first call. The first seven runs were recomputed from their saved reports with these rules, so their own summary lines are older; the script isn't in the repo.
 - The Bolt row without a cap is to be rerun with a budget of 256. Both Nemotron models load in the desktop `llama-server` (build 12800). `llama.rn` support on the phone is not checked.
