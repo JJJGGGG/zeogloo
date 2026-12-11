@@ -25,6 +25,8 @@ export function createMovementRepository(db: Db): MovementRepository {
     // Only the movement's own columns are written, so an id or extra field in the input never reaches the db.
     async insert({ name, category, amount, type, date }) {
       const [row] = await db.insert(movements).values({ name, category, amount, type, date }).returning();
+      // An insert always returns the row it wrote; this guard only narrows the type.
+      if (!row) throw new Error('Insert returned no row');
       return toMovement(row);
     },
   };

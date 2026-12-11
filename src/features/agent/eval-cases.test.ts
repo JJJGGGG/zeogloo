@@ -1,4 +1,4 @@
-import { addNewExpenseTurn, scriptedLLM, type ScriptedTurn } from '@/test/fake-llm';
+import { addNewExpenseTurn, requestAt, scriptedLLM, type ScriptedTurn } from '@/test/fake-llm';
 import suite from '../../../evals/cases/movements.json';
 import {
   buildMovementsAgentTools,
@@ -64,7 +64,7 @@ describe('eval cases, app side', () => {
   it('digits-mil: a spoken amount is sent back as an error, and the retry stages the draft', async () => {
     const r = await run('digits-mil', [addNewExpenseTurn({ name: 'Gimnasio', amount: '9 mil' }), addNewExpenseTurn({ name: 'Gimnasio', amount: '9000' })]);
 
-    expect(JSON.parse(r.requests[1].messages.at(-1)!.content)).toEqual({
+    expect(JSON.parse(requestAt(r.requests, 1).messages.at(-1)!.content)).toEqual({
       status: 'error',
       errors: { amount: 'needs digits, got "9 mil"' },
     });
@@ -75,7 +75,7 @@ describe('eval cases, app side', () => {
   it('missing-amount: the error goes back to the model and its reply is shown, with no draft', async () => {
     const r = await run('missing-amount', [addNewExpenseTurn({ name: 'Comida' }), { text: 'Falta el monto. Dime el gasto completo.' }]);
 
-    expect(JSON.parse(r.requests[1].messages.at(-1)!.content)).toEqual({
+    expect(JSON.parse(requestAt(r.requests, 1).messages.at(-1)!.content)).toEqual({
       status: 'error',
       errors: { amount: 'missing; needs digits' },
     });
@@ -86,7 +86,7 @@ describe('eval cases, app side', () => {
   it('missing-everything: both fields are reported missing', async () => {
     const r = await run('missing-everything', [addNewExpenseTurn({}), { text: '¿Qué compraste y cuánto fue?' }]);
 
-    expect(JSON.parse(r.requests[1].messages.at(-1)!.content)).toEqual({
+    expect(JSON.parse(requestAt(r.requests, 1).messages.at(-1)!.content)).toEqual({
       status: 'error',
       errors: { name: 'missing; needs 2+ chars', amount: 'missing; needs digits' },
     });

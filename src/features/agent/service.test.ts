@@ -1,5 +1,5 @@
 import type { Language } from '@/domain/language';
-import { addNewExpenseTurn, scriptedLLM, type ScriptedTurn } from '@/test/fake-llm';
+import { addNewExpenseTurn, requestAt, scriptedLLM, type ScriptedTurn } from '@/test/fake-llm';
 import { createLlamaLanguageModel } from '@/utils/llama/llama-language-model';
 import { createWhisperSpeechToText, type Transcription } from '@/utils/whisper/whisper-speech-to-text';
 import {
@@ -44,11 +44,11 @@ describe('runAgent', () => {
 
     expect(result.text).toBe('Hola');
     expect(requests).toHaveLength(1);
-    expect(requests[0].messages).toEqual([
+    expect(requestAt(requests, 0).messages).toEqual([
       { role: 'system', content: 'SYSTEM' },
       { role: 'user', content: 'hola' },
     ]);
-    expect(requests[0].toolNames).toEqual(['echo']);
+    expect(requestAt(requests, 0).toolNames).toEqual(['echo']);
   });
 
   describe('end_in_tool_use', () => {
@@ -76,7 +76,7 @@ describe('runAgent', () => {
       const result = await runAgent(def, 'x', { askLLM });
 
       expect(result.text).toBe('Falta el valor.');
-      expect(requests[1].messages.at(-1)!.content).toBe('{"status":"error","errors":{"value":"missing"}}');
+      expect(requestAt(requests, 1).messages.at(-1)!.content).toBe('{"status":"error","errors":{"value":"missing"}}');
     });
 
     it('never sends end_in_tool_use to the model', async () => {
@@ -89,7 +89,7 @@ describe('runAgent', () => {
 
       await runAgent(def, 'x', { askLLM });
 
-      expect(askLLM.mock.calls[0][1][0]).not.toHaveProperty('end_in_tool_use');
+      expect(askLLM.mock.calls[0]?.[1][0]).not.toHaveProperty('end_in_tool_use');
     });
   });
 
@@ -104,7 +104,7 @@ describe('runAgent', () => {
 
     expect(echo).toHaveBeenCalledWith({ value: 'a' });
     expect(result.text).toBe('listo');
-    expect(requests[1].messages.at(-1)).toEqual({ role: 'tool', tool_call_id: 'c1', content: 'eco:a' });
+    expect(requestAt(requests, 1).messages.at(-1)).toEqual({ role: 'tool', tool_call_id: 'c1', content: 'eco:a' });
   });
 
   it('accepts arguments already parsed as an object, and empty arguments', async () => {
@@ -126,10 +126,10 @@ describe('runAgent', () => {
 
     await runAgent(def, 'x', { askLLM });
 
-    const [assistant, tool] = requests[1].messages.slice(-2);
-    const id = assistant.tool_calls![0].id;
+    const [assistant, tool] = requestAt(requests, 1).messages.slice(-2);
+    const id = assistant?.tool_calls?.[0]?.id;
     expect(id).toMatch(/^call_echo_/);
-    expect(tool.tool_call_id).toBe(id);
+    expect(tool?.tool_call_id).toBe(id);
   });
 
   it.each([
@@ -145,7 +145,7 @@ describe('runAgent', () => {
 
     expect(result.text).toBe('ok');
     expect(echo).not.toHaveBeenCalled();
-    const toolMsg = requests[1].messages.at(-1)!;
+    const toolMsg = requestAt(requests, 1).messages.at(-1)!;
     expect(toolMsg.role).toBe('tool');
     expect(toolMsg.content).toMatch(/^Error al ejecutar la herramienta/);
     expect(toolMsg.content).toMatch(pattern);
@@ -160,7 +160,7 @@ describe('runAgent', () => {
 
     await runAgent(def, 'x', { askLLM });
 
-    expect(requests[1].messages.at(-1)!.content).toMatch(/db caída/);
+    expect(requestAt(requests, 1).messages.at(-1)!.content).toMatch(/db caída/);
   });
 
   it('answers every call in a multi-call turn', async () => {
@@ -172,7 +172,7 @@ describe('runAgent', () => {
 
     await runAgent(def, 'x', { askLLM });
 
-    const toolMsgs = requests[1].messages.filter((m) => m.role === 'tool');
+    const toolMsgs = requestAt(requests, 1).messages.filter((m) => m.role === 'tool');
     expect(toolMsgs.map((m) => m.tool_call_id)).toEqual(['1', '2']);
   });
 
@@ -226,7 +226,7 @@ describe('agent writes need confirmation', () => {
     );
 
     expect(deps.stageDraft).not.toHaveBeenCalled();
-    expect(JSON.parse(requests[1].messages.at(-1)!.content).status).toBe('error');
+    expect(JSON.parse(requestAt(requests, 1).messages.at(-1)!.content).status).toBe('error');
     expect(result.text).toBe('Falta el monto. Dime el gasto completo.');
   });
 });
@@ -274,11 +274,11 @@ describe('createAgentService', () => {
 
     await agent.interpret(audio);
 
-    expect(requests[0].messages).toEqual([
+    expect(requestAt(requests, 0).messages).toEqual([
       { role: 'system', content: buildMovementsSystemPrompt('es') },
       { role: 'user', content: 'hola' },
     ]);
-    expect(requests[0].toolNames).toEqual(['addNewExpense']);
+    expect(requestAt(requests, 0).toolNames).toEqual(['addNewExpense']);
   });
 
   it('interpret reads the language and the date on every call', async () => {
@@ -293,7 +293,7 @@ describe('createAgentService', () => {
     const second = await agent.interpret(audio);
 
     expect(transcribe).toHaveBeenLastCalledWith(audio, 'en');
-    expect(requests[1].messages[0].content).toBe(buildMovementsSystemPrompt('en'));
+    expect(requestAt(requests, 1).messages[0]?.content).toBe(buildMovementsSystemPrompt('en'));
     expect(second.reply).toBe(STAGED_REPLY.en);
     expect(second.draft?.date).toBe('2026-11-26');
   });

@@ -10,6 +10,9 @@ export function toIsoDate(date: Date): string {
 // A YYYY-MM-DD string as a local Date (midnight), for date pickers.
 export function fromIsoDate(iso: string): Date {
   const [year, month, day] = iso.split('-').map(Number);
+  if (year === undefined || month === undefined || day === undefined) {
+    throw new Error(`Invalid ISO date: ${iso}`);
+  }
   return new Date(year, month - 1, day);
 }
 

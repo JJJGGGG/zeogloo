@@ -57,7 +57,10 @@ const estimateTokens = (chars: number) => Math.round(chars / 4);
 
 const median = (xs: number[]) => {
   const s = [...xs].sort((a, b) => a - b);
-  return s.length ? (s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2) : 0;
+  const upper = s[Math.floor(s.length / 2)];
+  if (upper === undefined) return 0; // empty list
+  const lower = s[Math.ceil(s.length / 2) - 1] ?? upper; // same element for odd lengths
+  return (lower + upper) / 2;
 };
 
 const short = (text: string, max = 90) => {
