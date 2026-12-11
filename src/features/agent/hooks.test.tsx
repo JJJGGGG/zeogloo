@@ -1,7 +1,7 @@
 import { parseNewMovement } from '@/features/movements/model';
 import { queryKeys } from '@/hooks/queryKeys';
 import type { ServicesContext } from '@/hooks/services';
-import { addNewExpenseTurn, scriptedLLM, type ScriptedTurn } from '@/test/fake-llm';
+import { addNewExpenseTurn, requestAt, scriptedLLM, type ScriptedTurn } from '@/test/fake-llm';
 import { agentWrapper, fakeSpeechToText } from '@/test/agent-providers';
 import { QueryClient } from '@tanstack/react-query';
 import { act, renderHook } from '@testing-library/react-native';
@@ -90,8 +90,8 @@ describe('useVoiceAgent', () => {
     });
     expect(hook.result.current.draftOpen).toBe(false);
     await record();
-    expect(requests[1].messages).toHaveLength(2);
-    expect(requests[1].messages[0].content).not.toMatch(/Almuerzo/);
+    expect(requestAt(requests, 1).messages).toHaveLength(2);
+    expect(requestAt(requests, 1).messages[0]?.content).not.toMatch(/Almuerzo/);
   });
 
   it('uses the language setting at the moment of each recording', async () => {
@@ -102,7 +102,7 @@ describe('useVoiceAgent', () => {
     await record();
 
     expect(speechToText.transcribe).toHaveBeenLastCalledWith(expect.any(ArrayBuffer), 'en');
-    expect(requests[1].messages[0].content).toBe(buildMovementsSystemPrompt('en'));
+    expect(requestAt(requests, 1).messages[0]?.content).toBe(buildMovementsSystemPrompt('en'));
   });
 
   it('confirmDraft saves and refreshes the movement list', async () => {

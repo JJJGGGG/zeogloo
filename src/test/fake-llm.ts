@@ -1,5 +1,12 @@
 import type { AskLLM, Message } from '@/features/agent/model';
 
+/** The nth request the fake model received; fails the test with a clear message when there was none. */
+export function requestAt<T>(requests: T[], n: number): T {
+  const request = requests[n];
+  if (request === undefined) throw new Error(`Expected request #${n}, but only ${requests.length} were sent`);
+  return request;
+}
+
 type ScriptedCall = { name: string; arguments: unknown; id?: string };
 export type ScriptedTurn = { text?: string; toolCalls?: ScriptedCall[] };
 
@@ -17,6 +24,7 @@ export function scriptedLLM(turns: ScriptedTurn[]) {
       toolNames: tools.map((t) => t.function.name),
     });
     const turn = turns[Math.min(i++, turns.length - 1)];
+    if (!turn) throw new Error('scriptedLLM needs at least one turn');
     return {
       text: turn.text ?? '',
       tool_calls: turn.toolCalls?.map((c) => ({

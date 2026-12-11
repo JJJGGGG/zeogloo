@@ -13,6 +13,9 @@ export function normalizeWords(text: string, { foldAccents = false }: WerOptions
     .filter(Boolean);
 }
 
+// Every row holds hyp.length + 1 cells and the loops stay inside that range, so the fallback never applies.
+const cell = (row: number[], k: number) => row[k] ?? 0;
+
 /**
  * Word error rate: (substitutions + deletions + insertions) / reference word count.
  * It can go above 1 when the hypothesis has many extra words. An empty reference gives
@@ -29,9 +32,9 @@ export function wordErrorRate(reference: string, hypothesis: string, options?: W
     const curr = [i];
     for (let j = 1; j <= hyp.length; j++) {
       const cost = ref[i - 1] === hyp[j - 1] ? 0 : 1;
-      curr[j] = Math.min(prev[j] + 1, curr[j - 1] + 1, prev[j - 1] + cost);
+      curr[j] = Math.min(cell(prev, j) + 1, cell(curr, j - 1) + 1, cell(prev, j - 1) + cost);
     }
     prev = curr;
   }
-  return prev[hyp.length] / ref.length;
+  return cell(prev, hyp.length) / ref.length;
 }
