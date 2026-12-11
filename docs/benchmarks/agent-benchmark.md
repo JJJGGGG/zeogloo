@@ -37,5 +37,9 @@ With the rewritten examples (reasons, run examples), Qwen3 1.7B at budget 256 re
 
 | Date | Model | Feature | Change | Score | Time per turn (median) | Report |
 |---|---|---|---|---|---|---|
+| — | NVIDIA Nemotron 3.5 Bolt E4B (`nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-4GB`, `Nemotron-3.5-Bolt-E4B-Q4_K_M.gguf`, 6.18 GB) | Add an expense | — | not tested | not tested | — |
+| — | NVIDIA Nemotron 3 Nano 4B (`nvidia/NVIDIA-Nemotron-3-Nano-4B-GGUF`, `NVIDIA-Nemotron3-Nano-4B-Q4_K_M.gguf`, 2.84 GB) | Add an expense | — | not tested | not tested | — |
+
+The two Nemotron rows are candidates added on 2026-12-11, not run yet. Before running them, check that the desktop `llama-server` loads their GGUFs (a newer build may be needed) and that `llama.rn` on the phone supports them.
 
 One short analysis per run goes below the table.
