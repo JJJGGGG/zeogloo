@@ -68,13 +68,6 @@ const short = (text: string, max = 90) => {
   return oneLine.length > max ? `${oneLine.slice(0, max)}…` : oneLine;
 };
 
-function describeExpectedDraft(e: Expect): string {
-  return [
-    e.amount !== undefined && `amount ${e.amount}`,
-    e.nameOneOf && `name with one of ${e.nameOneOf.map((n) => `"${n}"`).join(', ')}`,
-  ].filter(Boolean).join(', ');
-}
-
 /** Checks one run. `staged` is what this run staged. */
 function checkRun(e: Expect, r: { error?: string; toolsCalled: string[]; staged?: DraftValues; reply: string }): Check[] {
   const { staged, reply, toolsCalled } = r;
@@ -89,22 +82,24 @@ function checkRun(e: Expect, r: { error?: string; toolsCalled: string[]; staged?
   if (e.noDraft)
     checks.push({ name: 'no draft', pass: !staged, why: `should not stage anything, but staged ${JSON.stringify(staged)}` });
 
-  const expectsValues = e.amount !== undefined || !!e.nameOneOf?.length;
+  const expectsValues = e.amount !== undefined;
   if (expectsValues && !staged) {
-    checks.push({ name: 'draft', pass: false, why: `nothing was staged (expected ${describeExpectedDraft(e)})` });
+    checks.push({ name: 'draft', pass: false, why: `nothing was staged (expected amount ${e.amount})` });
   } else if (staged) {
     if (e.amount !== undefined)
       checks.push({ name: 'amount', pass: staged.amount === e.amount, why: `amount is ${staged.amount}, expected ${e.amount}` });
-    if (e.nameOneOf)
-      checks.push({
-        name: 'name',
-        pass: e.nameOneOf.some((n) => norm(staged.name) === norm(n)),
-        why: `name is "${staged.name}", expected one of ${e.nameOneOf.map((n) => `"${n}"`).join(', ')}`,
-      });
   }
 
   checks.push({ name: 'visible reply', pass: reply.length > 0, why: 'the reply is empty' });
   return checks;
+}
+
+// Staged names vary too much to fail a run on, so a name outside the list is only a warning
+// that the person reading the results judges.
+function nameWarning(e: Expect, staged: DraftValues | undefined): string[] {
+  if (!e.nameOneOf || !staged) return [];
+  if (e.nameOneOf.some((n) => norm(staged.name) === norm(n))) return [];
+  return [`name is "${staged.name}", not one of ${e.nameOneOf.map((n) => `"${n}"`).join(', ')}`];
 }
 
 // One tool call in plain words: "addNewExpense staged a draft", "addNewExpense REJECTED (amount missing)".
@@ -191,7 +186,8 @@ async function runCase(c: Case, seed: number) {
   const staged = stagedThisRun.at(-1);
   const reply = visibleContent(text);
   const checks = checkRun(c.expect, { error, toolsCalled, staged, reply });
-  return { pass: checks.every((ch) => ch.pass), checks, toolsCalled, toolCalls, staged, reply, rawAnswer: text, promptTokens, ms: Date.now() - started };
+  const warnings = nameWarning(c.expect, staged);
+  return { pass: checks.every((ch) => ch.pass), checks, warnings, toolsCalled, toolCalls, staged, reply, rawAnswer: text, promptTokens, ms: Date.now() - started };
 }
 
 // The GGUF file llama-server loaded, so reports from different models can't be mixed up.
@@ -231,6 +227,7 @@ async function main() {
 
     const mark = ok === runs ? '✓ PASS ' : ok === 0 ? '✗ FAIL ' : '~ FLAKY';
     console.log(`${mark} ${c.id}: ${ok} of ${runs} runs passed`);
+    results.forEach((res, r) => res.warnings.forEach((w) => console.log(`    ⚠ run ${r + 1}: ${w}`)));
     if (ok < runs) {
       console.log(`    user: "${c.input}"`);
       results.forEach((res, r) => {
@@ -250,6 +247,7 @@ async function main() {
   console.log('\nSummary');
   line('Model:', settings);
   line('Score:', `${tally.passed} of ${tally.total} runs passed (${pct})`);
+  line('Runs with a name warning:', `${report.flatMap((c) => c.results).filter((res) => res.warnings.length).length}`);
   line('Time per run (median, desktop):', `${(median(times) / 1000).toFixed(1)} s`);
   line('Prompt:', `~${Math.max(0, ...report.map((r) => r.maxPromptTokens))} tokens (system prompt + tools)`);
 

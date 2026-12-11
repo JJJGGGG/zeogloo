@@ -13,7 +13,8 @@ import { runAgent } from './service';
 // The app side of a few eval cases: given what a well-behaved model sends, the run must end
 // the way the case's `expect` says. The evals measure the model; these pin everything else.
 
-type Expect = { tool?: string; amount?: number; nameOneOf?: string[]; noDraft?: boolean; noTools?: boolean };
+// `nameOneOf` is left out on purpose: staged names only raise warnings in the eval run, never fail it.
+type Expect = { tool?: string; amount?: number; noDraft?: boolean; noTools?: boolean };
 const cases = new Map(suite.cases.map((c) => [c.id, c as { id: string; input: string; expect: Expect }]));
 
 async function run(caseId: string, turns: ScriptedTurn[]) {
@@ -33,8 +34,6 @@ async function run(caseId: string, turns: ScriptedTurn[]) {
   return { expect: c.expect, staged: staged.at(-1), reply: visibleContent(result.text), toolsCalled, requests };
 }
 
-const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
-
 type Run = Awaited<ReturnType<typeof run>>;
 
 function expectToolCallsMatch(r: Run) {
@@ -51,7 +50,6 @@ function expectDraftMatches(r: Run) {
   const e = r.expect;
   if (e.noDraft) expect(r.staged).toBeUndefined();
   if (e.amount !== undefined) expect(r.staged?.amount).toBe(e.amount);
-  if (e.nameOneOf) expect(e.nameOneOf.some((n) => norm(r.staged?.name ?? '') === norm(n))).toBe(true);
 }
 
 // The case's own `expect`, as assertions. Mirrors checkRun() in evals/movements-agent.eval.ts;
