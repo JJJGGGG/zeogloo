@@ -4,9 +4,12 @@
 /** SQLite database file name. Set with `EXPO_PUBLIC_DB_NAME`. */
 export const DB_NAME = process.env.EXPO_PUBLIC_DB_NAME || 'voice_ai.db';
 
-/** Downloads a ggml Whisper model from the official whisper.cpp Hugging Face repo. */
+// Commit of ggerganov/whisper.cpp the app downloads from, so a change to the repo's `main` can't replace the file.
+export const WHISPER_MODEL_REVISION = '5359861c739e955e79d9a303bcbc70fb988958b1';
+
+/** Downloads a ggml Whisper model from the official whisper.cpp Hugging Face repo, at a fixed commit. */
 export function whisperModelUrl(fileName: string): string {
-  return `https://huggingface.co/ggerganov/whisper.cpp/resolve/main/${fileName}?download=true`;
+  return `https://huggingface.co/ggerganov/whisper.cpp/resolve/${WHISPER_MODEL_REVISION}/${fileName}?download=true`;
 }
 
 /** Whisper model the app uses for transcription. */
