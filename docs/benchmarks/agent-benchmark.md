@@ -60,7 +60,7 @@ With the rewritten examples (reasons, run examples), Qwen3 1.7B at budget 256 re
 | 2026-12-12 | Qwen3.5 2B (`unsloth/Qwen3.5-2B-GGUF`, `Qwen3.5-2B-Q4_K_M.gguf`, 1.28 GB) | Add an expense | Thinking, budget 256 | 47/57 (82%) | 9.5 s | 11.4 s |
 | 2026-12-12 | Google Gemma 4 E2B (`unsloth/gemma-4-E2B-it-GGUF`, `gemma-4-E2B-it-Q4_K_M.gguf`, 3.11 GB) | Add an expense | Thinking off | 42/57 (74%) | 1.6 s | 1.5 s |
 |  | Google Gemma 4 E2B (`unsloth/gemma-4-E2B-it-GGUF`, `gemma-4-E2B-it-Q4_K_M.gguf`, 3.11 GB) | Add an expense | Thinking, budget 256 |  |  | |
-|  | Google Gemma 3 4B (`unsloth/gemma-3-4b-it-GGUF`, `gemma-3-4b-it-Q4_K_M.gguf`, 2.49 GB) | Add an expense | Thinking off |  |  |  |
+| 2026-12-12 | Google Gemma 3 4B (`unsloth/gemma-3-4b-it-GGUF`, `gemma-3-4b-it-Q4_K_M.gguf`, 2.49 GB) | Add an expense | Thinking off | 16/57 (28%) | 3.8 s | 4.0 s |
 |  | Liquid AI LFM2 2.6B Exp (`bartowski/LiquidAI_LFM2-2.6B-Exp-GGUF`, Q4_K_M about 1.64 GB, file to confirm) | Add an expense | Thinking off |  |  |  |
 |  | NVIDIA Llama-3.1-Nemotron-Nano-4B-v1.1 (`lmstudio-community/Llama-3.1-Nemotron-Nano-4B-v1.1-GGUF`, `Llama-3.1-Nemotron-Nano-4B-v1.1-Q4_K_M.gguf`, 2.78 GB, file to confirm) | Add an expense | Thinking off |  |  |  |
 
