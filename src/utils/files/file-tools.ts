@@ -50,3 +50,11 @@ export async function downloadFileIfNotExists(fileName: string, fileUrl: string,
 
   return modelFile  
 }
+
+/** Deletes the file and throws when its size differs, so a cut or swapped download is never loaded. */
+export function assertFileSize(file: File, expectedBytes: number) {
+  const actualBytes = file.size;
+  if (actualBytes === expectedBytes) return;
+  file.delete();
+  throw new Error(`${file.name} has ${actualBytes} bytes, expected ${expectedBytes}.`);
+}

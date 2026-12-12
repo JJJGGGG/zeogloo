@@ -37,7 +37,7 @@ The `security-reviewer` agent checks these rules. How to work with secrets is in
 ## Open items
 
 - iOS backup is not covered by the Android decision above: iCloud and computer backups may include the database; not checked on a build.
-- Model downloads follow Hugging Face's moving `main` branch, with no checksum (`src/config/app-config.ts`).
+- The Whisper download follows Hugging Face's moving `main` branch and is not checked. The Qwen download is pinned to a commit and the app checks its exact size every time it loads the model, but the SHA-256 is checked only by `npm run check:models`, not inside the app (`src/config/app-config.ts`). The `expo-crypto` page for SDK 58 documents only whole-buffer hashing (`digest`, `digestStringAsync`), with no file or chunked API, so hashing the 1.1 GB file in the app needs another approach (not checked on a phone). Both are tracked in Jira card SCRUM-71.
 
 ## Accepted risks
 
