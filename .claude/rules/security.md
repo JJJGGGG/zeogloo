@@ -28,6 +28,16 @@ The `security-reviewer` agent checks these rules. How to work with secrets is in
     - Not enforced yet: `app.json` doesn't set `allowBackup`, and the fix goes in a separate `fix/` branch.
     - That branch sets `allowBackup` to false and verifies on a build whether this alone blocks device-to-device transfer on Android 12+; the user believes it doesn't and that `dataExtractionRules` are needed.
 
+- **Decision:** Each model the app downloads is pinned to a Hugging Face commit, and the app checks the file's exact size every time it loads it.
+  - **Why:** A change to a repo's `main` must not replace a model the app loads, and the size check rejects a cut download.
+  - **Implications:**
+    - Commit, size and SHA-256 are in `src/config/app-config.ts`, and a change to a model or its commit needs `npm run check:models`, which compares all three with Hugging Face over the network, so it is not part of `npm test`.
+    - A file of another size is deleted before it is loaded, and it is downloaded again the next time.
+    - The app doesn't check the SHA-256, so a different file of the same size would load; that check is left to SCRUM-75 (priority Low) because it is too expensive for now. (user)
+    - The `expo-crypto` page for SDK 58 documents only whole-buffer hashing (`digest`, `digestStringAsync`), with no file or chunked API, so hashing a model in the app needs another approach (not checked on a phone).
+    - `evals/whisper/whisper.eval.ts` builds its URLs with `whisperModelUrl`, so the models it downloads come from the same commit; files already in `evals/models/` are not downloaded again or checked.
+    - The manual Qwen download in `evals/README.md` repeats the commit by hand, so a change to the Qwen commit needs that URL updated too.
+
 ## Known issues
 
 - `src/features/agent/hooks.ts:46` logs save errors in all builds, and those errors may include the query parameters (name, amount). Drizzle's `DrizzleQueryError` carries them, but in the installed version the `expo-sqlite` driver appears not to throw it (from reading the code, not run), and what the native error contains has not been checked. It is fixed in a separate `fix/` branch.
@@ -37,7 +47,6 @@ The `security-reviewer` agent checks these rules. How to work with secrets is in
 ## Open items
 
 - iOS backup is not covered by the Android decision above: iCloud and computer backups may include the database; not checked on a build.
-- The Whisper download follows Hugging Face's moving `main` branch and is not checked. The Qwen download is pinned to a commit and the app checks its exact size every time it loads the model, but the SHA-256 is checked only by `npm run check:models`, not inside the app (`src/config/app-config.ts`). The `expo-crypto` page for SDK 58 documents only whole-buffer hashing (`digest`, `digestStringAsync`), with no file or chunked API, so hashing the 1.1 GB file in the app needs another approach (not checked on a phone). Both are tracked in Jira card SCRUM-71.
 
 ## Accepted risks
 
