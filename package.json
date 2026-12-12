@@ -7,7 +7,7 @@
     "@expo/vector-icons": "^15.0.2",
     "@libsql/client": "^0.17.4",
     "@react-native-community/datetimepicker": "9.2.1",
-    "@siteed/audio-studio": "^3.2.1",
+    "@siteed/audio-studio": "^4.0.0",
     "@tanstack/react-query": "^5.108.4",
     "@types/jest": "30.0.0",
     "buffer": "^6.0.3",
