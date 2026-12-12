@@ -140,8 +140,10 @@ export function createAgentService({ speechToText, languageModel, today, languag
       progress.onTranscript?.(transcript);
 
       let draft: DraftValues | undefined;
+      // The first draft wins: a small model sometimes adds a second call that copies a prompt example,
+      // and that one must not replace the user's expense.
       const stageDraft = (values: DraftValues) => {
-        draft = values;
+        draft ??= values;
       };
       const def = {
         systemPrompt: buildMovementsSystemPrompt(lang),
