@@ -9,9 +9,10 @@ type ChatContext = Pick<LlamaContext, 'completion' | 'getFormattedChat'>;
 // Keep in sync with SAMPLING in evals/llama-server-ask-llm.ts, so the evals measure the phone's settings.
 const COMPLETION_SETTINGS = {
   tool_choice: 'auto',
-  enable_thinking: true,
+  // Off: Qwen3.5 2B scored higher and answered faster without it (docs/benchmarks/agent-benchmark.md).
+  // The budget settings below apply only if it is turned on again.
+  enable_thinking: false,
   reasoning_format: 'auto',
-  thinking_forced_open: true,
   thinking_budget_tokens: THINKING_BUDGET,
   thinking_budget_message: "thinking budget exceeded, let's answer now.",
   temperature: 0.2,

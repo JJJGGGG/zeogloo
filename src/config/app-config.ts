@@ -23,18 +23,19 @@ export const WHISPER_MODEL_URL = whisperModelUrl(WHISPER_MODEL_NAME);
 export const WHISPER_MODEL_SIZE_BYTES = 487601967;
 export const WHISPER_MODEL_SHA256 = '1be3a9b2063867b937e64e2ec7483364a79917e157fa98c5d94b5c1fffea987b';
 
-// Commit of Qwen/Qwen2.5-1.5B-Instruct-GGUF the app downloads from, so a change to the repo's `main` can't replace the file.
-export const QWEN_MODEL_REVISION = '91cad51170dc346986eccefdc2dd33a9da36ead9';
+// Commit of unsloth/Qwen3.5-2B-GGUF the app downloads from, so a change to the repo's `main` can't replace the file.
+export const QWEN_MODEL_REVISION = 'f6d5376be1edb4d416d56da11e5397a961aca8ae';
 
-/** Downloads a Qwen2.5 1.5B Instruct GGUF from the official Qwen Hugging Face repo, at a fixed commit. */
+/** Downloads a Qwen3.5 2B GGUF from Unsloth's Hugging Face repo (a third-party quantization), at a fixed commit. */
 export function qwenModelUrl(fileName: string): string {
-  return `https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/${QWEN_MODEL_REVISION}/${fileName}?download=true`;
+  return `https://huggingface.co/unsloth/Qwen3.5-2B-GGUF/resolve/${QWEN_MODEL_REVISION}/${fileName}?download=true`;
 }
 
 /** LLM the agent runs (llama.rn). Evals must use the same file (see `evals/README.md`). */
-export const QWEN_MODEL_NAME = 'qwen2.5-1.5b-instruct-q4_k_m.gguf';
+// Chosen 2026-12-12: see "Current decision" in docs/benchmarks/agent-benchmark.md.
+export const QWEN_MODEL_NAME = 'Qwen3.5-2B-Q4_K_M.gguf';
 export const QWEN_MODEL_URL = qwenModelUrl(QWEN_MODEL_NAME);
 
 // Size and SHA-256 of that file at QWEN_MODEL_REVISION, used like Whisper's above.
-export const QWEN_MODEL_SIZE_BYTES = 1117320736;
-export const QWEN_MODEL_SHA256 = '6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e';
+export const QWEN_MODEL_SIZE_BYTES = 1280835840;
+export const QWEN_MODEL_SHA256 = 'aaf42c8b7c3cab2bf3d69c355048d4a0ee9973d48f16c731c0520ee914699223';

@@ -167,7 +167,7 @@ Zeogloo downloads these models on first launch. The exact files are set in [src/
 | Model | File | Source | License |
 |---|---|---|---|
 | OpenAI Whisper, converted to ggml | `ggml-small.bin` | [ggerganov/whisper.cpp](https://huggingface.co/ggerganov/whisper.cpp) | MIT |
-| Qwen2.5 1.5B Instruct, GGUF | `qwen2.5-1.5b-instruct-q4_k_m.gguf` | [Qwen/Qwen2.5-1.5B-Instruct-GGUF](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF) | Apache 2.0 |
+| Qwen3.5 2B, GGUF (quantized by Unsloth) | `Qwen3.5-2B-Q4_K_M.gguf` | [unsloth/Qwen3.5-2B-GGUF](https://huggingface.co/unsloth/Qwen3.5-2B-GGUF) | Apache 2.0 |
 
 On the phone, the models run through [whisper.rn](https://github.com/mybigday/whisper.rn) and [llama.rn](https://github.com/mybigday/llama.rn), the React Native bindings for [whisper.cpp](https://github.com/ggml-org/whisper.cpp) and [llama.cpp](https://github.com/ggml-org/llama.cpp).
 

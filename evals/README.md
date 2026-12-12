@@ -33,8 +33,8 @@ You don't install llama.rn on the desktop: it's the React Native library the app
 
    ```sh
    mkdir -p evals/models
-   curl -L -o evals/models/qwen2.5-1.5b-instruct-q4_k_m.gguf \
-     "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/91cad51170dc346986eccefdc2dd33a9da36ead9/qwen2.5-1.5b-instruct-q4_k_m.gguf?download=true"
+   curl -L -o evals/models/Qwen3.5-2B-Q4_K_M.gguf \
+     "https://huggingface.co/unsloth/Qwen3.5-2B-GGUF/resolve/f6d5376be1edb4d416d56da11e5397a961aca8ae/Qwen3.5-2B-Q4_K_M.gguf?download=true"
    ```
 
 ## Run
@@ -42,7 +42,7 @@ You don't install llama.rn on the desktop: it's the React Native library the app
 In one terminal, start the server and leave it running:
 
 ```sh
-llama-server -m evals/models/qwen2.5-1.5b-instruct-q4_k_m.gguf --jinja -c 4096 --port 8080
+llama-server -m evals/models/Qwen3.5-2B-Q4_K_M.gguf --jinja -c 4096 --port 8080
 ```
 
 In another terminal, run the eval:
