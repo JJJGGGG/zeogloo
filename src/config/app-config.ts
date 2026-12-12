@@ -14,9 +14,12 @@ export function whisperModelUrl(fileName: string): string {
 export const WHISPER_MODEL_NAME = 'ggml-small.bin';
 export const WHISPER_MODEL_URL = whisperModelUrl(WHISPER_MODEL_NAME);
 
-/** Downloads a Qwen2.5 1.5B Instruct GGUF from the official Qwen Hugging Face repo. */
+// Commit of Qwen/Qwen2.5-1.5B-Instruct-GGUF the app downloads from, so a change to the repo's `main` can't replace the file.
+export const QWEN_MODEL_REVISION = '91cad51170dc346986eccefdc2dd33a9da36ead9';
+
+/** Downloads a Qwen2.5 1.5B Instruct GGUF from the official Qwen Hugging Face repo, at a fixed commit. */
 export function qwenModelUrl(fileName: string): string {
-  return `https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/${fileName}?download=true`;
+  return `https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/${QWEN_MODEL_REVISION}/${fileName}?download=true`;
 }
 
 /** LLM the agent runs (llama.rn). Evals must use the same file (see `evals/README.md`). */
