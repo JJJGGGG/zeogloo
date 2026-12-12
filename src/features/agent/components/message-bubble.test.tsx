@@ -26,14 +26,20 @@ describe('MessageBubble', () => {
     expect(screen.getByLabelText(new RegExp(`${transcript}$`))).toBeTruthy();
   });
 
-  // Jest has no layout engine, so this only pins the fix for the clipped last word (SCRUM-37), which was checked
-  // on a phone.
-  it('breaks lines with the simple strategy so the last word is not clipped on Android', async () => {
+  // Jest has no layout engine, so the next two tests only pin the fix for the clipped last word (SCRUM-37), which
+  // was checked on a phone.
+  it('breaks lines with the simple strategy', async () => {
     await render(<MessageBubble message={{ role: 'user', content: 'Agrega un gasto de tres mil' }} />, {
       wrapper: SettingsProviders,
     });
 
     expect(screen.getByText('Agrega un gasto de tres mil').props.textBreakStrategy).toBe('simple');
+  });
+
+  it('ends the text with a hair space, so a bubble sized a little too narrow does not wrap the last word', async () => {
+    await render(<MessageBubble message={{ role: 'user', content: 'Añade un gasto' }} />, { wrapper: SettingsProviders });
+
+    expect(screen.getByText('Añade un gasto').props.children).toBe('Añade un gasto\u200A');
   });
 
   it('shows nothing for a message without visible text', async () => {
