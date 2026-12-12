@@ -70,16 +70,16 @@ npm run eval:agent -- --thinking --no-think-after-stage  # experiment: no thinki
 
 ### Thinking
 
-`--thinking` sends `chat_template_kwargs: { enable_thinking: true }`; without it the eval sends `enable_thinking: false`, so a thinking model never thinks unless asked. Models without thinking (Qwen2.5) ignore it.
+`--thinking` sends `chat_template_kwargs: { enable_thinking: true }`; without it the eval sends `enable_thinking: false`, so a thinking model never thinks unless asked. Models without thinking (Qwen2.5) ignore it. The app runs with thinking off, so a plain run matches the phone.
 
-The phone caps thinking at `THINKING_BUDGET` tokens (`src/utils/llama/llama-language-model.ts`). llama-server can't take the budget per request, only as server flags, so for a thinking run start the server with the same budget and message:
+If thinking is turned on, the phone caps it at `THINKING_BUDGET` tokens (`src/utils/llama/llama-language-model.ts`). llama-server can't take the budget per request, only as server flags, so for a thinking run start the server with the same budget and message:
 
 ```sh
 llama-server -m evals/models/<model>.gguf --jinja -c 4096 --port 8080 \
   --reasoning-budget 1024 --reasoning-budget-message "thinking budget exceeded, let's answer now."
 ```
 
-Not mirrored: `thinking_forced_open` (llama-server picks it from the chat template). The reasoning comes back in `reasoning_content`, and the eval wraps it in `<think>…</think>` in the raw answer, so `visibleContent` strips it as on the phone.
+`thinking_forced_open` comes from the chat template, on the phone and on `llama-server`. The reasoning comes back in `reasoning_content`, and the eval wraps it in `<think>…</think>` in the raw answer, so `visibleContent` strips it as on the phone.
 
 Two eval-only experiments change how much the model thinks (the phone does neither): `--strip-think` drops each earlier step's `<think>` block from the history before the next request (Qwen3's template normally keeps them within a run), and `--no-think-after-stage` sends `enable_thinking: false` on the step right after `addNewExpense` stages a draft. Both are recorded in the report as `stripThink` and `thinkAfterStage`. They're unused for now (removed from the plan), and `--no-think-after-stage` has no effect while `addNewExpense` ends the run on success.
 
