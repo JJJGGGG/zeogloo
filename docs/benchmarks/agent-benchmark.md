@@ -70,7 +70,7 @@ With the rewritten examples (reasons, run examples), Qwen3 1.7B at budget 256 re
 - Phone measurements (Motorola, about 7.3 GB of RAM in total, development build, Whisper small loaded, taken with `adb shell dumpsys meminfo com.jjjgggg.zeogloo`):
   - Qwen2.5 1.5B: PSS 2.70 to 2.72 GB, stable.
   - Qwen3.5 4B: PSS peaked at about 4.8 GB. RSS fell from 4.8 GB to 0.85 GB and swap rose to about 4 GB. The phone was left with 0.67 GB of available RAM and swap at 92% (5.0 of 5.5 GB). The agent died in the middle of a test; it was not confirmed with logcat that lmkd killed it. With a complete sentence it built a correct draft.
-  - Qwen3.5 2B: RAM not measured.
+  - Qwen3.5 2B: PSS rose from 2.52 GB to 2.72 GB and then to 2.91 to 2.92 GB, where it stayed; RSS reached about 2.92 GB and swap PSS stayed near 80 MB. That is about 0.2 GB more than the 1.5B and far below the 4B. The reading was taken from a screenshot of the `dumpsys` loop, without noting at which step of the test each value came.
   - Not verified: the 4B does not fit with room to spare next to Whisper on this phone; a release build would use somewhat less; loading Whisper and the LLM one at a time would save about 0.5 to 1 GB but means reloading on every dictation.
 
 ## Candidates
@@ -114,7 +114,7 @@ The grouping below is my proposal (Claude's), not yet confirmed by the user, exc
 No model is chosen yet, and `QWEN_MODEL_NAME` is unchanged: the app still runs Qwen2.5 1.5B, which scores 47% here.
 
 - Qwen3.5 4B without thinking scores best of the fast options (89%), but on the phone it nearly exhausts the RAM next to Whisper.
-- Qwen3.5 2B without thinking scores 84%, but its RAM is not measured and it fails on the phone with "Failed to parse tool call arguments as JSON" (SCRUM-73), which did not happen in 57 desktop runs.
+- Qwen3.5 2B without thinking scores 84%, its RAM on the phone is about 2.9 GB (close to the 1.5B), but it fails on the phone with "Failed to parse tool call arguments as JSON" (SCRUM-73), which did not happen in 57 desktop runs.
 - Next: a separate card to run both on the desktop eval with the same cases, plus the sentence that failed on the phone, to reproduce that failure with more control.
 
 ## Failures and possible fixes
