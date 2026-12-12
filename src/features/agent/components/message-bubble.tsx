@@ -25,10 +25,12 @@ export function MessageBubble({ message, streaming }: MessageBubbleProps) {
       accessible
       accessibilityLabel={`${isUser ? t.agent.you : t.agent.assistant}: ${text}`}
       style={[styles.bubble, isUser ? styles.user : styles.assistant, streaming && styles.streaming]}>
-      {/* Android's default line breaking can wrap the last word when the text is drawn, after the bubble was sized
-          for fewer lines, and the extra line is clipped (SCRUM-37). */}
+      {/* The bubble is sized to its text, and Android can size it a fraction of a pixel too narrow, which wraps the
+          last word, sometimes out of sight. The hair space adds that room, and a space at the end of a line doesn't
+          wrap. The simple break strategy stays: it stops the clipping for some phrases, and the hair space was checked
+          on a phone together with it (SCRUM-37). */}
       <AppText variant="body" textBreakStrategy="simple">
-        {text}
+        {`${text}\u200A`}
       </AppText>
     </View>
   );
