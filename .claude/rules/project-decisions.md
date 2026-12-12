@@ -24,3 +24,10 @@ description: Decisions that apply to the whole app (on-device processing, React 
 - **Decision (2026-11-27):** The agent handles one message at a time, with nothing carried between messages; when the item or the amount is missing, it says so and asks the user to say the whole expense again, instead of asking over several turns.
   - **Why:** Multi-turn clarification was more than the small model could handle reliably, and one complete message keeps its job simple.
   - **Implications:** Multi-turn support is an optional, last-priority step in `docs/plans/agent-improvement-plan.md` (A6).
+- **Decision (2026-12-12):** The agent runs Qwen3.5 2B with thinking off. (user)
+  - **Why:** It passes 85% of the agent eval against 48% for Qwen2.5 1.5B, and Qwen2.5 3B scores about the same with a larger file.
+  - **Implications:**
+    - The user's target is 5 s per expense for the agent, Whisper not counted; it is not met yet (about 7 s on the test phone, and about 27 s for the first one after opening the app).
+    - The file is a third-party quantization (`unsloth/Qwen3.5-2B-GGUF`), pinned as in `security.md`.
+    - Installs that had the earlier model keep its file (about 1.1 GB); nothing deletes it.
+    - Measures and the other candidates are in `docs/benchmarks/agent-benchmark.md`.

@@ -22,7 +22,11 @@ How well the movements agent turns one user message into the right `addNewExpens
 - Desktop timings only compare runs with each other. Speed and RAM on the phone are checked by hand (`.claude/rules/dev-tooling.md`).
 - The runs are seeded but not fully deterministic. A change of one run in a case is noise.
 
-## Model choice (summary of the legacy runs)
+## Model choice
+
+The app runs **Qwen3.5 2B** (`unsloth/Qwen3.5-2B-GGUF`, `Qwen3.5-2B-Q4_K_M.gguf`, 1.28 GB) with thinking off, chosen by the user on 2026-12-12. The reasons and trade-offs are in "Current decision".
+
+### Legacy runs (summary)
 
 Same prompt, cases and seeds; 18 single-turn cases × 3 runs; desktop CPU timings. Details per run are in the legacy file.
 
@@ -64,6 +68,32 @@ With the rewritten examples (reasons, run examples), Qwen3 1.7B at budget 256 re
 | 2026-12-12 | Liquid AI LFM2 2.6B Exp (`LiquidAI/LFM2-2.6B-Exp-GGUF`, `LFM2-2.6B-Exp-Q4_K_M.gguf`, 1.64 GB) | Add an expense | Thinking off | 19/57 (33%) | 8.1 s | 9.6 s |
 | 2026-12-12 | Liquid AI LFM2 2.6B (`LiquidAI/LFM2-2.6B-GGUF`, `LFM2-2.6B-Q4_K_M.gguf`, 1.56 GB) | Add an expense | Thinking off | 24/57 (42%) | 5.3 s | 6.2 s |
 | 2026-12-12 | NVIDIA Llama-3.1-Nemotron-Nano-4B-v1.1 (`lmstudio-community/Llama-3.1-Nemotron-Nano-4B-v1.1-GGUF`, `Llama-3.1-Nemotron-Nano-4B-v1.1-Q4_K_M.gguf`, 2.78 GB) | Add an expense | Did not run: `llama-server` (build 12800, `--jinja`) fails to load it with a chat template parsing error |  |  |  |
+
+### Rerun of the kept models (2026-12-12)
+
+20 cases × 3 runs (60 runs), including `missing-item-register`. `llama-server` was built from the llama.cpp tag `b13151`, the one `llama.rn` 0.13.0 bundles; the table above used build 12800. Without the new case, each model scored the same as above, except Qwen3.5 4B with thinking (56/57, before 55/57).
+
+| Model | Thinking | Score | Without the new case | Time per request (median / avg) |
+|---|---|---|---|---|
+| Qwen2.5 1.5B | Off | 29/60 (48%) | 27/57 | 1.0 s / 1.2 s |
+| Qwen2.5 3B | Off | 52/60 (87%) | 49/57 | 2.4 s / 2.8 s |
+| Qwen3.5 2B | Off | 51/60 (85%) | 48/57 | 2.1 s / 2.3 s |
+| Qwen3.5 4B | Off | 54/60 (90%) | 51/57 | 4.5 s / 5.0 s |
+| Qwen3.5 4B | Budget 256 | 59/60 (98%) | 56/57 | 16.4 s / 20.6 s |
+
+### Phone measurements (2026-12-12)
+
+Motorola test phone, `llama.rn` 0.13.0, development build, Whisper small loaded. Times are the language model only (Whisper takes about 14 s more for a 4 s recording), from a temporary log that is not in the repo. RAM is PSS from `adb shell dumpsys meminfo`. The sentence is the `clean-food` case.
+
+| Model | First request after opening the app | Later requests | PSS |
+|---|---|---|---|
+| Qwen2.5 1.5B | 17.9 s | 3.8 s, 3.7 s | 3.5 GB |
+| Qwen3.5 2B | 27.3 s (42.8 s on the first start after the download) | 6.9 s, 7.0 s, and 7.5 s with another sentence | 4.2 GB |
+
+- The first request reads the system prompt and tools (20.6 s of the 27.3 s on the 2B). `llama.rn` keeps that in memory while the app is open, also for a different sentence.
+- In a later request almost all the time is writing the answer (about 40 tokens at 6.3 tokens/s on the 2B), so a shorter prompt would mostly help the first request.
+- The 1.5B once read 4.6 GB of PSS with 1.2 GB in swap; after a force stop it started at 3.45 GB. The cause is not known, and neither is why it is above the 2.7 GB measured with the older `llama.rn` (below).
+- Estimates for the models not measured (Claude's, a straight line through the two measured models against their desktop times, so rough, and roughest for thinking): Qwen2.5 3B about 7 s, Qwen3.5 4B about 13 s, Qwen3.5 4B with thinking about 36 s.
 
 - Scores follow the final rules: a staged name never fails a run (it only raises a warning), stage cases need exactly one tool call, and the five missing-information cases check the arguments of the model's first call. The first seven runs were recomputed from their saved reports with these rules, so their own summary lines are older; the script isn't in the repo.
 - Bolt was run without a thinking cap and with a budget of 256. The reports don't record the budget, so these rows come from how each server was started. Both Nemotron models load in the desktop `llama-server` (build 12800). `llama.rn` support on the phone is not checked.
@@ -111,11 +141,20 @@ The grouping below is my proposal (Claude's), not yet confirmed by the user, exc
 
 ### Current decision
 
-No model is chosen yet, and `QWEN_MODEL_NAME` is unchanged: the app still runs Qwen2.5 1.5B, which scores 47% here.
+**Qwen3.5 2B with thinking off** (user, 2026-12-12).
 
-- Qwen3.5 4B without thinking scores best of the fast options (89%), but on the phone it nearly exhausts the RAM next to Whisper.
-- Qwen3.5 2B without thinking scores 84%, its RAM on the phone is about 2.9 GB (close to the 1.5B), but it fails on the phone with "Failed to parse tool call arguments as JSON" (SCRUM-73), which did not happen in 57 desktop runs.
-- Next: a separate card to run both on the desktop eval with the same cases, plus the sentence that failed on the phone, to reproduce that failure with more control.
+- It scores 85% (51/60), above the 75% target; Qwen2.5 1.5B, the model before, scores 48%. In the failed 1.5B runs that were read, it wrote the call as text or did not call the tool, and sometimes staged a second expense taken from the prompt examples.
+- Qwen2.5 3B scores about the same (52/60) with a much larger file (2.1 GB).
+- Qwen3.5 4B scores more (90%, and 98% with thinking), but is estimated at about 13 s and 36 s per expense, and its RAM nearly ran out in the earlier phone test.
+
+What it costs:
+
+- **Time:** the user's target for the agent is 5 s per expense, Whisper not counted. The 2B takes about 7 s, and about 27 s on the first one after opening the app.
+- **RAM:** about 0.7 GB more than the 1.5B. The app stayed open in the four requests measured; phones with less memory than the test phone are not checked.
+- **Known failures on desktop:** `words-large`, `missing-amount` and `income` fail in all 3 runs, and it copies "bencina" from the tool description as the name when the user says no item.
+- The SCRUM-73 parse error did not show up in SCRUM-73's last tests with `llama.rn` 0.13.0, and none was reported in this session's phone test.
+
+Left for later: raising accuracy to 95% (SCRUM-74), and shorter times, for example by keeping the read prompt between app starts (not tried).
 
 ## Failures and possible fixes
 

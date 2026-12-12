@@ -15,6 +15,17 @@ You don't install llama.rn on the desktop: it's the React Native library the app
 
 1. **Install llama.cpp** (it provides the `llama-server` command).
 
+   To run the same llama.cpp as the phone, build the tag `llama.rn` bundles (`LLAMA_CPP_REF` in `node_modules/llama.rn/vendor/VERSIONS`; `b13151` for 0.13.0, which has no prebuilt release). `llama.rn` also patches a few files, so the two are close, not identical. It needs `git`, `cmake` and a C++ compiler:
+
+   ```sh
+   D=~/.local/opt/llama-b13151-src
+   git clone --depth 1 --branch b13151 https://github.com/ggml-org/llama.cpp "$D"
+   git -C "$D" rev-parse HEAD   # must be LLAMA_CPP_COMMIT from VERSIONS (f7c9e791… for b13151)
+   cmake -S "$D" -B "$D/build" -DCMAKE_BUILD_TYPE=Release
+   cmake --build "$D/build" --target llama-server -j
+   ln -sf "$D/build/bin/llama-server" ~/.local/bin/llama-server
+   ```
+
    **Linux (x64):** download a prebuilt release from https://github.com/ggml-org/llama.cpp/releases. Each build (`bNNNNN`) has a `llama-bNNNNN-bin-ubuntu-x64.tar.gz` (CPU; there are also `-vulkan-`, `-cuda-` and `-rocm-` variants for GPUs). It unpacks to one flat `llama-bNNNNN/` folder with `llama-server` next to its `.so` libraries, so keep the folder together and link the binary into `~/.local/bin`:
 
    ```sh
