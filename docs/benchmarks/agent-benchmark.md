@@ -67,7 +67,11 @@ With the rewritten examples (reasons, run examples), Qwen3 1.7B at budget 256 re
 
 - Scores follow the final rules: a staged name never fails a run (it only raises a warning), stage cases need exactly one tool call, and the five missing-information cases check the arguments of the model's first call. The first seven runs were recomputed from their saved reports with these rules, so their own summary lines are older; the script isn't in the repo.
 - Bolt was run without a thinking cap and with a budget of 256. The reports don't record the budget, so these rows come from how each server was started. Both Nemotron models load in the desktop `llama-server` (build 12800). `llama.rn` support on the phone is not checked.
-- Speed and RAM on the phone are not measured yet.
+- Phone measurements (Motorola, about 7.3 GB of RAM in total, development build, Whisper small loaded, taken with `adb shell dumpsys meminfo com.jjjgggg.zeogloo`):
+  - Qwen2.5 1.5B: PSS 2.70 to 2.72 GB, stable.
+  - Qwen3.5 4B: PSS peaked at about 4.8 GB. RSS fell from 4.8 GB to 0.85 GB and swap rose to about 4 GB. The phone was left with 0.67 GB of available RAM and swap at 92% (5.0 of 5.5 GB). The agent died in the middle of a test; it was not confirmed with logcat that lmkd killed it. With a complete sentence it built a correct draft.
+  - Qwen3.5 2B: RAM not measured.
+  - Not verified: the 4B does not fit with room to spare next to Whisper on this phone; a release build would use somewhat less; loading Whisper and the LLM one at a time would save about 0.5 to 1 GB but means reloading on every dictation.
 
 ## Candidates
 
@@ -104,6 +108,14 @@ The grouping below is my proposal (Claude's), not yet confirmed by the user, exc
 | Qwen3 1.7B | Budget 128 | 45/57 (79%) | 7.4 s / 7.7 s | Qwen3.5 2B without thinking scores higher in a third of the time. |
 | Qwen3 1.7B | Budget 256 | 44/57 (77%) | 9.6 s / 10.2 s | Same reason. |
 | Qwen3.5 2B | Budget 256 | 47/57 (82%) | 9.5 s / 11.4 s | Its own run without thinking scores higher and is about four times faster. |
+
+### Current decision
+
+No model is chosen yet, and `QWEN_MODEL_NAME` is unchanged: the app still runs Qwen2.5 1.5B, which scores 47% here.
+
+- Qwen3.5 4B without thinking scores best of the fast options (89%), but on the phone it nearly exhausts the RAM next to Whisper.
+- Qwen3.5 2B without thinking scores 84%, but its RAM is not measured and it fails on the phone with "Failed to parse tool call arguments as JSON" (SCRUM-73), which did not happen in 57 desktop runs.
+- Next: a separate card to run both on the desktop eval with the same cases, plus the sentence that failed on the phone, to reproduce that failure with more control.
 
 ## Failures and possible fixes
 
