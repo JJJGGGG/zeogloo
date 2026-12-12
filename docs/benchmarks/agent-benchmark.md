@@ -105,4 +105,39 @@ The grouping below is my proposal (Claude's), not yet confirmed by the user, exc
 | Qwen3 1.7B | Budget 256 | 44/57 (77%) | 9.6 s / 10.2 s | Same reason. |
 | Qwen3.5 2B | Budget 256 | 47/57 (82%) | 9.5 s / 11.4 s | Its own run without thinking scores higher and is about four times faster. |
 
+## Failures and possible fixes
+
+Failures are counted with the final rules over the 17 runs of 57 (2026-12-11 and 2026-12-12). The groups and the fixes are my proposals (Claude's), not decisions. A fix that changes a prompt or a tool description needs the exact before and after approved first, and an eval run before and after (`.claude/rules/agent/agent-prompts.md`). Each iteration is appended under "Iterations" below.
+
+### Failure groups
+
+| Group | Cases | Failed runs, by model |
+|---|---|---|
+| A. Asks instead of calling the tool when the amount is missing | `missing-amount`, `missing-amount-verb`, `zero-amount`, `missing-item` | Qwen3.5 4B (thinking off) 6, Qwen3.5 2B (off) 3, Artemis 4, Qwen3.5 4B (budget 256) 2 |
+| B. Calls the tool when it should not | `income` (staged as an expense, e.g. "Sueldo" 300000), `delete-last` (called with empty fields) | Qwen2.5 3B 6, Qwen3.5 2B 3; `income` fails 16 times across 7 models |
+| C. Spoken number converted wrong | `words-large` ("veinticinco mil novecientos noventa" sent as 25900 or 21590) | Qwen3.5 2B 3, Qwen2.5 3B 1, Qwen2.5 1.5B 3 |
+| D. Made-up name or empty amount | `missing-item` | Qwen2.5 3B 1 (name "Cupones de descuento", empty amount) |
+| E. Tool call written in a format `llama-server` does not parse | almost every stage case | Gemma 4 E2B, Gemma 3 4B, both LFM2 models |
+
+For the models kept (see "Candidates"), Qwen3.5 4B without thinking fails only in group A (6 runs), and Bolt fails nowhere.
+
+### Possible fixes
+
+- **A.**
+  - The system prompt says both "call addNewExpense ... even if something is missing" and "if a value is missing, reply ... asking the user to say the whole expense again", and the models follow the second.
+  - Option 1: reword that sentence so one rule remains.
+  - Option 2: leave the prompt and change the expectations when the partial-drafts card (Jira) lands.
+- **B.**
+  - Option 1: add an income example with no tool call, using a phrase that is not a case sentence. It costs tokens of the prompt budget.
+  - Option 2: accept it, because the user sees the draft and the agent never saves.
+- **C.**
+  - Option 1: add a large spoken number to the examples.
+  - Option 2: convert spoken numbers in code, outside the model. It is more reliable but a new function (a Spanish number parser) and needs its own plan.
+- **D.** One run only; no fix proposed yet.
+- **E.** Not fixable from the app code. It depends on the llama.cpp version and on the parser in `llama.rn`, which has not been checked.
+
+## Iterations
+
+None yet. Each iteration records: the change (before and after), the model and command, the score, and which groups moved.
+
 One short analysis per run goes below the table. It is not written yet.
