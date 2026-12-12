@@ -139,5 +139,3 @@ For the models kept (see "Candidates"), Qwen3.5 4B without thinking fails only i
 ## Iterations
 
 None yet. Each iteration records: the change (before and after), the model and command, the score, and which groups moved.
-
-One short analysis per run goes below the table. It is not written yet.
