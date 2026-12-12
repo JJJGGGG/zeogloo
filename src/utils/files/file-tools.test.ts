@@ -1,8 +1,9 @@
-import { downloadFileIfNotExists, stripFilePrefix } from './file-tools';
+import { assertFileSize, downloadFileIfNotExists, stripFilePrefix } from './file-tools';
 
 // Minimal in-memory model of expo-file-system's File class.
 jest.mock('expo-file-system', () => {
   const existing = new Set<string>();
+  const sizes = new Map<string, number>();
   const download = jest.fn();
 
   class File {
@@ -15,6 +16,9 @@ jest.mock('expo-file-system', () => {
     get exists() {
       return existing.has(this.name);
     }
+    get size() {
+      return sizes.get(this.name);
+    }
     delete() {
       existing.delete(this.name);
     }
@@ -25,15 +29,18 @@ jest.mock('expo-file-system', () => {
     static downloadFileAsync = download;
   }
 
-  return { File, Paths: { document: 'docs' }, __existing: existing, __download: download };
+  return { File, Paths: { document: 'docs' }, __existing: existing, __sizes: sizes, __download: download };
 });
 
 const fs = jest.requireMock('expo-file-system');
 const existing: Set<string> = fs.__existing;
+const sizes: Map<string, number> = fs.__sizes;
+const { File } = fs;
 const download: jest.Mock = fs.__download;
 
 beforeEach(() => {
   existing.clear();
+  sizes.clear();
   download.mockReset();
   jest.spyOn(console, 'log').mockImplementation(() => {});
 });
@@ -114,5 +121,25 @@ describe('downloadFileIfNotExists', () => {
     const progress = jest.fn();
     await downloadFileIfNotExists('model.gguf', 'https://x', progress);
     expect(progress).not.toHaveBeenCalled();
+  });
+});
+
+describe('assertFileSize', () => {
+  it('keeps a file that has the expected size', () => {
+    existing.add('model.gguf');
+    sizes.set('model.gguf', 100);
+
+    assertFileSize(new File('docs', 'model.gguf'), 100);
+
+    expect(existing.has('model.gguf')).toBe(true);
+  });
+
+  it('deletes a file of another size and throws, so it is downloaded again next time', () => {
+    existing.add('model.gguf');
+    sizes.set('model.gguf', 60);
+
+    expect(() => assertFileSize(new File('docs', 'model.gguf'), 100)).toThrow('model.gguf has 60 bytes, expected 100.');
+
+    expect(existing.has('model.gguf')).toBe(false);
   });
 });

@@ -25,3 +25,6 @@ export function qwenModelUrl(fileName: string): string {
 /** LLM the agent runs (llama.rn). Evals must use the same file (see `evals/README.md`). */
 export const QWEN_MODEL_NAME = 'qwen2.5-1.5b-instruct-q4_k_m.gguf';
 export const QWEN_MODEL_URL = qwenModelUrl(QWEN_MODEL_NAME);
+
+// Exact size of that file at QWEN_MODEL_REVISION, as Hugging Face publishes it. The app checks it every time it loads the model.
+export const QWEN_MODEL_SIZE_BYTES = 1117320736;
