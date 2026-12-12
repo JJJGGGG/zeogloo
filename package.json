@@ -67,6 +67,7 @@
     "web": "expo start --web",
     "lint": "expo lint",
     "check:release": "bash scripts/check-release-bundle.sh",
+    "check:models": "tsx scripts/check-models.ts",
     "test:hooks": "node --test '.claude/hooks/**/*.test.mjs'",
     "test": "npm run test:hooks && jest",
     "eval:agent": "tsx evals/movements-agent.eval.ts",
