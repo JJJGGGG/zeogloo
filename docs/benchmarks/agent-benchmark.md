@@ -57,7 +57,7 @@ With the rewritten examples (reasons, run examples), Qwen3 1.7B at budget 256 re
 | 2026-12-12 | Qwen3.5 4B (`unsloth/Qwen3.5-4B-GGUF`, `Qwen3.5-4B-Q4_K_M.gguf`, 2.74 GB) | Add an expense | Thinking off | 51/57 (89%) | 5.2 s | 6.0 s |
 | 2026-12-12 | Qwen3.5 4B (`unsloth/Qwen3.5-4B-GGUF`, `Qwen3.5-4B-Q4_K_M.gguf`, 2.74 GB) | Add an expense | Thinking, budget 256 | 55/57 (96%) | 21.4 s | 26.4 s |
 | 2026-12-12 | Qwen3.5 2B (`unsloth/Qwen3.5-2B-GGUF`, `Qwen3.5-2B-Q4_K_M.gguf`, 1.28 GB) | Add an expense | Thinking off | 48/57 (84%) | 2.5 s | 2.7 s |
-|  | Qwen3.5 2B (`unsloth/Qwen3.5-2B-GGUF`, `Qwen3.5-2B-Q4_K_M.gguf`, 1.28 GB) | Add an expense | Thinking, budget 256 |  |  | |
+| 2026-12-12 | Qwen3.5 2B (`unsloth/Qwen3.5-2B-GGUF`, `Qwen3.5-2B-Q4_K_M.gguf`, 1.28 GB) | Add an expense | Thinking, budget 256 | 47/57 (82%) | 9.5 s | 11.4 s |
 | 2026-12-12 | Google Gemma 4 E2B (`unsloth/gemma-4-E2B-it-GGUF`, `gemma-4-E2B-it-Q4_K_M.gguf`, 3.11 GB) | Add an expense | Thinking off | 42/57 (74%) | 1.6 s | 1.5 s |
 |  | Google Gemma 4 E2B (`unsloth/gemma-4-E2B-it-GGUF`, `gemma-4-E2B-it-Q4_K_M.gguf`, 3.11 GB) | Add an expense | Thinking, budget 256 |  |  | |
 |  | Google Gemma 3 4B (`unsloth/gemma-3-4b-it-GGUF`, `gemma-3-4b-it-Q4_K_M.gguf`, 2.49 GB) | Add an expense | Thinking off |  |  |  |
