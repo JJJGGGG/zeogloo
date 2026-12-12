@@ -61,7 +61,8 @@ With the rewritten examples (reasons, run examples), Qwen3 1.7B at budget 256 re
 | 2026-12-12 | Google Gemma 4 E2B (`unsloth/gemma-4-E2B-it-GGUF`, `gemma-4-E2B-it-Q4_K_M.gguf`, 3.11 GB) | Add an expense | Thinking off | 42/57 (74%) | 1.6 s | 1.5 s |
 |  | Google Gemma 4 E2B (`unsloth/gemma-4-E2B-it-GGUF`, `gemma-4-E2B-it-Q4_K_M.gguf`, 3.11 GB) | Add an expense | Thinking, budget 256 |  |  | |
 | 2026-12-12 | Google Gemma 3 4B (`unsloth/gemma-3-4b-it-GGUF`, `gemma-3-4b-it-Q4_K_M.gguf`, 2.49 GB) | Add an expense | Thinking off | 16/57 (28%) | 3.8 s | 4.0 s |
-|  | Liquid AI LFM2 2.6B Exp (`LiquidAI/LFM2-2.6B-Exp-GGUF`, `LFM2-2.6B-Exp-Q4_K_M.gguf`, 1.64 GB) | Add an expense | Thinking off |  |  |  |
+| 2026-12-12 | Liquid AI LFM2 2.6B Exp (`LiquidAI/LFM2-2.6B-Exp-GGUF`, `LFM2-2.6B-Exp-Q4_K_M.gguf`, 1.64 GB) | Add an expense | Stopped by hand: no tool calls, stray tags in the replies and invented amounts |  |  |  |
+|  | Liquid AI LFM2 2.6B (`LiquidAI/LFM2-2.6B-GGUF`, `LFM2-2.6B-Q4_K_M.gguf`, file and size to confirm) | Add an expense | Thinking off |  |  |  |
 | 2026-12-12 | NVIDIA Llama-3.1-Nemotron-Nano-4B-v1.1 (`lmstudio-community/Llama-3.1-Nemotron-Nano-4B-v1.1-GGUF`, `Llama-3.1-Nemotron-Nano-4B-v1.1-Q4_K_M.gguf`, 2.78 GB) | Add an expense | Did not run: `llama-server` (build 12800, `--jinja`) fails to load it with a chat template parsing error |  |  |  |
 
 - Scores follow the final rules: a staged name never fails a run (it only raises a warning), stage cases need exactly one tool call, and the five missing-information cases check the arguments of the model's first call. The first seven runs were recomputed from their saved reports with these rules, so their own summary lines are older; the script isn't in the repo.
