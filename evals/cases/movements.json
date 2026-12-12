@@ -144,6 +144,17 @@
       }
     },
     {
+      "id": "missing-item-register",
+      "input": "Registra un gasto por tres mil pesos",
+      "expect": {
+        "tool": "addNewExpense",
+        "amountSent": 3000,
+        "nameOneOf": [
+          "gasto"
+        ]
+      }
+    },
+    {
       "id": "zero-amount",
       "input": "Gasté cero pesos en pan",
       "expect": {
