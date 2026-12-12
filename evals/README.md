@@ -49,7 +49,7 @@ In another terminal, run the eval:
 
 ```sh
 npm run eval:agent                          # every case, 3 runs each
-npm run eval:agent -- --runs 5 --only digits-mil,entity-papajohns
+npm run eval:agent -- --runs 5 --only hybrid-mil,entity-papajohns
 npm run eval:agent -- --url http://127.0.0.1:9000   # or LLAMA_SERVER_URL=...
 npm run eval:agent -- --thinking            # let a thinking model (e.g. Qwen3) think
 npm run eval:agent -- --no-penalties        # experiment: repeat/frequency/presence penalties set to neutral
@@ -74,13 +74,13 @@ Two eval-only experiments change how much the model thinks (the phone does neith
 
 The loaded model (`/props` → `model_path`) and the thinking setting are printed at the start and in the summary, and saved in the report as `model` and `thinking`.
 
-Each case runs several times (`--runs`, 3 by default), and a run passes only if every check passes. The console prints one line per case (`✓ PASS`, `~ FLAKY` or `✗ FAIL`, and how many runs passed). Under a case that didn't pass every run, each failed run shows:
+Each case runs several times (`--runs`, 3 by default), and a run passes only if every check passes. The console prints one line per case (`✓ PASS`, `~ FLAKY` or `✗ FAIL`, how many runs passed, and the average time and number of model turns per run). A turn is one request to the model: a plain tool call takes 1, a retry after an error takes 2. Under a case that didn't pass every run, each failed run shows:
 
 - `tools`: what the model called, in order, and what happened (`addNewExpense staged a draft`, `addNewExpense REJECTED (amount missing)`).
 - `✗ …`: each failed check in plain words (`nothing was staged (expected amount 4500, …)`, `amount is 4000, expected 4500`).
 - `reply`: the start of the visible reply. After a successful stage it's the fixed sentence the tool returns (`end_in_tool_use`), not the model's.
 
-The summary gives the score, the median time per run (desktop; only to compare runs with each other) and the prompt size. A full JSON report is written to `evals/results/` (gitignored), with every check, tool call (arguments and result), staged draft, visible reply and raw model answer.
+The summary gives the score, the average and median time per run (desktop; only to compare runs with each other), the average turns per run, the number of runs with a name warning, and the prompt size. A full JSON report is written to `evals/results/` (gitignored), with every check, tool call (arguments and result), staged draft, visible reply and raw model answer.
 
 ## Cases
 
@@ -89,10 +89,14 @@ The cases are in `cases/movements.json`. Each one is a single user message (`inp
 Each `expect` can set:
 
 - `tool`: a tool the model must call.
-- `amount`: checked against the staged draft. Amounts are positive; the draft's type says it's an expense.
-- `nameAnyOf`: the staged name passes if it contains any of these (case- and accent-insensitive), so several reasonable names are accepted (`["papa john", "pizza"]`, `["uber eats", "ubereats"]`).
+- `amount`: checked against the staged draft. Amounts are positive; the draft's type says it's an expense. A case with an `amount` also requires exactly one tool call: a second call fails the run even if the first draft was right, and so does a retry after a rejected call.
+- `nameOneOf`: names that don't raise a warning. The whole staged name must equal one of these (case, accents, spaces and punctuation ignored). A name outside the list prints a `⚠` line and is saved in the report as a warning, but it never fails a run, because names vary too much to judge by code; read them when interpreting a run.
+- `amountSent`: the amount the model's first call must send, whatever the tool then does with it (so it also works when the tool rejects the call). Used where a field is missing: the model must pass on what the user said.
+- `noAmountSent`: the first call should send no amount (empty or 0 is fine). A made-up amount only raises a `⚠` warning, like a name outside `nameOneOf`.
 - `noDraft`: the model must not stage anything.
 - `noTools`: the model must not call any tool.
+
+The cases fall in three groups: stage an expense (`tool`, `amount`, `nameOneOf`), missing information (the model should still call the tool with what the user said and make nothing up, so these check the call's arguments, not the draft; `amountSent` fails the run, while a made-up amount or an unexpected name only raises a warning; `missing-everything` doesn't require a call, so its warnings apply only if the model makes one), and not an expense (`noTools` and `noDraft`). Most amounts are written as words because that is what Whisper returns; `hybrid-mil` keeps the mixed "9 mil" form.
 
 Every run also checks that it finished and that the visible reply isn't empty.
 

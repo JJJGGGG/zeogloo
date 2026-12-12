@@ -13,7 +13,8 @@ import { runAgent } from './service';
 // The app side of a few eval cases: given what a well-behaved model sends, the run must end
 // the way the case's `expect` says. The evals measure the model; these pin everything else.
 
-type Expect = { tool?: string; amount?: number; nameAnyOf?: string[]; noDraft?: boolean; noTools?: boolean };
+// `nameOneOf` is left out on purpose: staged names only raise warnings in the eval run, never fail it.
+type Expect = { tool?: string; amount?: number; noDraft?: boolean; noTools?: boolean };
 const cases = new Map(suite.cases.map((c) => [c.id, c as { id: string; input: string; expect: Expect }]));
 
 async function run(caseId: string, turns: ScriptedTurn[]) {
@@ -33,25 +34,38 @@ async function run(caseId: string, turns: ScriptedTurn[]) {
   return { expect: c.expect, staged: staged.at(-1), reply: visibleContent(result.text), toolsCalled, requests };
 }
 
-const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+type Run = Awaited<ReturnType<typeof run>>;
 
-// The case's own `expect`, as assertions. Mirrors checkRun() in evals/movements-agent.eval.ts,
-// which Phase 4 may not edit beyond import paths, so the two are kept in sync by hand.
-function expectMatchesCase(r: Awaited<ReturnType<typeof run>>) {
+function expectToolCallsMatch(r: Run) {
   const e = r.expect;
   if (e.tool) expect(r.toolsCalled).toContain(e.tool);
   if (e.noTools) expect(r.toolsCalled).toEqual([]);
+}
+
+function expectSingleToolCall(r: Run) {
+  if (r.expect.amount !== undefined) expect(r.toolsCalled).toHaveLength(1);
+}
+
+function expectDraftMatches(r: Run) {
+  const e = r.expect;
   if (e.noDraft) expect(r.staged).toBeUndefined();
   if (e.amount !== undefined) expect(r.staged?.amount).toBe(e.amount);
-  if (e.nameAnyOf) expect(e.nameAnyOf.some((n) => norm(r.staged?.name ?? '').includes(norm(n)))).toBe(true);
+}
+
+// The case's own `expect`, as assertions. Mirrors checkRun() in evals/movements-agent.eval.ts;
+// the two are kept in sync by hand.
+function expectMatchesCase(r: Run) {
+  expectToolCallsMatch(r);
+  expectSingleToolCall(r);
+  expectDraftMatches(r);
   expect(r.reply.length).toBeGreaterThan(0);
 }
 
 describe('eval cases, app side', () => {
   it.each([
-    ['digits-dotted', { name: 'Almuerzo', amount: '4.500' }],
+    ['words-mid', { name: 'Almuerzo', amount: '3.500' }],
     ['words-large', { name: 'Cine', amount: '25990' }],
-    ['entity-ubereats', { name: 'Uber Eats', amount: '12000' }],
+    ['entity-papajohns', { name: 'Pizza Papa Johns', amount: '19000' }],
   ])('%s: one addNewExpense call stages the expected draft and ends the run', async (caseId, args) => {
     const r = await run(caseId, [addNewExpenseTurn(args)]);
 
@@ -61,14 +75,17 @@ describe('eval cases, app side', () => {
     expect(r.requests).toHaveLength(1);
   });
 
-  it('digits-mil: a spoken amount is sent back as an error, and the retry stages the draft', async () => {
-    const r = await run('digits-mil', [addNewExpenseTurn({ name: 'Gimnasio', amount: '9 mil' }), addNewExpenseTurn({ name: 'Gimnasio', amount: '9000' })]);
+  it('hybrid-mil: a spoken amount is sent back as an error, and the retry stages the draft', async () => {
+    const r = await run('hybrid-mil', [addNewExpenseTurn({ name: 'Gimnasio', amount: '9 mil' }), addNewExpenseTurn({ name: 'Gimnasio', amount: '9000' })]);
 
     expect(JSON.parse(requestAt(r.requests, 1).messages.at(-1)!.content)).toEqual({
       status: 'error',
       errors: { amount: 'needs digits, got "9 mil"' },
     });
-    expectMatchesCase(r);
+    // The scripted first call is rejected on purpose, so this case makes two calls.
+    expect(r.toolsCalled).toHaveLength(2);
+    expectToolCallsMatch(r);
+    expectDraftMatches(r);
     expect(r.reply).toBe(STAGED_REPLY.es);
   });
 
