@@ -21,7 +21,7 @@ describe('createLlamaLanguageModel', () => {
         messages,
         tools,
         tool_choice: 'auto',
-        enable_thinking: true,
+        enable_thinking: false,
         thinking_budget_tokens: 1024,
         temperature: 0.2,
         penalty_repeat: 1.1,

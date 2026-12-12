@@ -15,6 +15,17 @@ You don't install llama.rn on the desktop: it's the React Native library the app
 
 1. **Install llama.cpp** (it provides the `llama-server` command).
 
+   To run the same llama.cpp as the phone, build the tag `llama.rn` bundles (`LLAMA_CPP_REF` in `node_modules/llama.rn/vendor/VERSIONS`; `b13151` for 0.13.0, which has no prebuilt release). `llama.rn` also patches a few files, so the two are close, not identical. It needs `git`, `cmake` and a C++ compiler:
+
+   ```sh
+   D=~/.local/opt/llama-b13151-src
+   git clone --depth 1 --branch b13151 https://github.com/ggml-org/llama.cpp "$D"
+   git -C "$D" rev-parse HEAD   # must be LLAMA_CPP_COMMIT from VERSIONS (f7c9e791… for b13151)
+   cmake -S "$D" -B "$D/build" -DCMAKE_BUILD_TYPE=Release
+   cmake --build "$D/build" --target llama-server -j
+   ln -sf "$D/build/bin/llama-server" ~/.local/bin/llama-server
+   ```
+
    **Linux (x64):** download a prebuilt release from https://github.com/ggml-org/llama.cpp/releases. Each build (`bNNNNN`) has a `llama-bNNNNN-bin-ubuntu-x64.tar.gz` (CPU; there are also `-vulkan-`, `-cuda-` and `-rocm-` variants for GPUs). It unpacks to one flat `llama-bNNNNN/` folder with `llama-server` next to its `.so` libraries, so keep the folder together and link the binary into `~/.local/bin`:
 
    ```sh
@@ -33,8 +44,8 @@ You don't install llama.rn on the desktop: it's the React Native library the app
 
    ```sh
    mkdir -p evals/models
-   curl -L -o evals/models/qwen2.5-1.5b-instruct-q4_k_m.gguf \
-     "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/91cad51170dc346986eccefdc2dd33a9da36ead9/qwen2.5-1.5b-instruct-q4_k_m.gguf?download=true"
+   curl -L -o evals/models/Qwen3.5-2B-Q4_K_M.gguf \
+     "https://huggingface.co/unsloth/Qwen3.5-2B-GGUF/resolve/f6d5376be1edb4d416d56da11e5397a961aca8ae/Qwen3.5-2B-Q4_K_M.gguf?download=true"
    ```
 
 ## Run
@@ -42,7 +53,7 @@ You don't install llama.rn on the desktop: it's the React Native library the app
 In one terminal, start the server and leave it running:
 
 ```sh
-llama-server -m evals/models/qwen2.5-1.5b-instruct-q4_k_m.gguf --jinja -c 4096 --port 8080
+llama-server -m evals/models/Qwen3.5-2B-Q4_K_M.gguf --jinja -c 4096 --port 8080
 ```
 
 In another terminal, run the eval:
@@ -59,16 +70,16 @@ npm run eval:agent -- --thinking --no-think-after-stage  # experiment: no thinki
 
 ### Thinking
 
-`--thinking` sends `chat_template_kwargs: { enable_thinking: true }`; without it the eval sends `enable_thinking: false`, so a thinking model never thinks unless asked. Models without thinking (Qwen2.5) ignore it.
+`--thinking` sends `chat_template_kwargs: { enable_thinking: true }`; without it the eval sends `enable_thinking: false`, so a thinking model never thinks unless asked. Models without thinking (Qwen2.5) ignore it. The app runs with thinking off, so a plain run matches the phone.
 
-The phone caps thinking at `THINKING_BUDGET` tokens (`src/utils/llama/llama-language-model.ts`). llama-server can't take the budget per request, only as server flags, so for a thinking run start the server with the same budget and message:
+If thinking is turned on, the phone caps it at `THINKING_BUDGET` tokens (`src/utils/llama/llama-language-model.ts`). llama-server can't take the budget per request, only as server flags, so for a thinking run start the server with the same budget and message:
 
 ```sh
 llama-server -m evals/models/<model>.gguf --jinja -c 4096 --port 8080 \
   --reasoning-budget 1024 --reasoning-budget-message "thinking budget exceeded, let's answer now."
 ```
 
-Not mirrored: `thinking_forced_open` (llama-server picks it from the chat template). The reasoning comes back in `reasoning_content`, and the eval wraps it in `<think>…</think>` in the raw answer, so `visibleContent` strips it as on the phone.
+`thinking_forced_open` comes from the chat template, on the phone and on `llama-server`. The reasoning comes back in `reasoning_content`, and the eval wraps it in `<think>…</think>` in the raw answer, so `visibleContent` strips it as on the phone.
 
 Two eval-only experiments change how much the model thinks (the phone does neither): `--strip-think` drops each earlier step's `<think>` block from the history before the next request (Qwen3's template normally keeps them within a run), and `--no-think-after-stage` sends `enable_thinking: false` on the step right after `addNewExpense` stages a draft. Both are recorded in the report as `stripThink` and `thinkAfterStage`. They're unused for now (removed from the plan), and `--no-think-after-stage` has no effect while `addNewExpense` ends the run on success.
 
