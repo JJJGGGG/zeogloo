@@ -25,7 +25,11 @@ export function MessageBubble({ message, streaming }: MessageBubbleProps) {
       accessible
       accessibilityLabel={`${isUser ? t.agent.you : t.agent.assistant}: ${text}`}
       style={[styles.bubble, isUser ? styles.user : styles.assistant, streaming && styles.streaming]}>
-      <AppText variant="body">{text}</AppText>
+      {/* Android's default line breaking can wrap the last word when the text is drawn, after the bubble was sized
+          for fewer lines, and the extra line is clipped (SCRUM-37). */}
+      <AppText variant="body" textBreakStrategy="simple">
+        {text}
+      </AppText>
     </View>
   );
 }
