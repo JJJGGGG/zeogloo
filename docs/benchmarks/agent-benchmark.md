@@ -60,6 +60,8 @@ With the rewritten examples (reasons, run examples), Qwen3 1.7B at budget 256 re
 |  | Qwen3.5 2B (`unsloth/Qwen3.5-2B-GGUF`, `Qwen3.5-2B-Q4_K_M.gguf`, 1.28 GB) | Add an expense | Thinking, budget 256 |  |  | |
 | 2026-12-12 | Google Gemma 4 E2B (`unsloth/gemma-4-E2B-it-GGUF`, `gemma-4-E2B-it-Q4_K_M.gguf`, 3.11 GB) | Add an expense | Thinking off | 42/57 (74%) | 1.6 s | 1.5 s |
 |  | Google Gemma 4 E2B (`unsloth/gemma-4-E2B-it-GGUF`, `gemma-4-E2B-it-Q4_K_M.gguf`, 3.11 GB) | Add an expense | Thinking, budget 256 |  |  | |
+|  | Google Gemma 3 4B (`unsloth/gemma-3-4b-it-GGUF`, `gemma-3-4b-it-Q4_K_M.gguf`, 2.49 GB) | Add an expense | Thinking off |  |  |  |
+|  | Liquid AI LFM2 2.6B Exp (`bartowski/LiquidAI_LFM2-2.6B-Exp-GGUF`, Q4_K_M about 1.64 GB, file to confirm) | Add an expense | Thinking off |  |  |  |
 
 - Scores follow the final rules: a staged name never fails a run (it only raises a warning), stage cases need exactly one tool call, and the five missing-information cases check the arguments of the model's first call. The first seven runs were recomputed from their saved reports with these rules, so their own summary lines are older; the script isn't in the repo.
 - Bolt was run without a thinking cap and with a budget of 256. The reports don't record the budget, so these rows come from how each server was started. Both Nemotron models load in the desktop `llama-server` (build 12800). `llama.rn` support on the phone is not checked.
