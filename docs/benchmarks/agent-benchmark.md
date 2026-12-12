@@ -69,4 +69,40 @@ With the rewritten examples (reasons, run examples), Qwen3 1.7B at budget 256 re
 - Bolt was run without a thinking cap and with a budget of 256. The reports don't record the budget, so these rows come from how each server was started. Both Nemotron models load in the desktop `llama-server` (build 12800). `llama.rn` support on the phone is not checked.
 - Speed and RAM on the phone are not measured yet.
 
+## Candidates
+
+The grouping below is my proposal (Claude's), not yet confirmed by the user, except that the user likes Qwen3.5 4B without thinking. My criteria: a model is discarded when it is below the 75% target, or when another model beats it on both score and time. Times are desktop CPU, median / average per request.
+
+### Kept
+
+| Model | Thinking | Score | Time per request (median / avg) |
+|---|---|---|---|
+| Qwen3.5 4B (2.74 GB) | Off | 51/57 (89%) | 5.2 s / 6.0 s |
+| Qwen2.5 3B | Off | 49/57 (86%) | 2.3 s / 2.8 s |
+| Qwen3.5 2B (1.28 GB) | Off | 48/57 (84%) | 2.5 s / 2.7 s |
+| Qwen3.5 4B (2.74 GB) | Budget 256 | 55/57 (96%) | 21.4 s / 26.4 s |
+| Artemis Q3_K_XL (4.22 GB) | Budget 256 | 53/57 (93%) | 16.1 s / 19.4 s |
+
+### On hold
+
+| Model | Score | Time per request (median / avg) | Why it waits |
+|---|---|---|---|
+| Nemotron 3.5 Bolt E4B (6.18 GB) | 57/57 (100%) at budget 256 and with no cap | 15.7 s / 19.6 s (budget 256) | The file is probably too big next to Whisper on an 8 GB phone; needs a phone test. |
+| Gemma 4 E2B (3.11 GB) | 42/57 (74%) | 1.6 s / 1.5 s | Most failures are tool calls that `llama-server` does not parse; it returns only if that format is fixed. |
+
+### Discarded
+
+| Model | Thinking | Score | Time per request (median / avg) | Why |
+|---|---|---|---|---|
+| Nemotron Nano v1.1 (2.78 GB) | Off | did not run | n/a | `llama-server` fails to load its chat template. |
+| Gemma 3 4B | Off | 16/57 (28%) | 3.8 s / 4.0 s | Writes tool calls in a format that is not parsed. |
+| LFM2 2.6B Exp | Off | 19/57 (33%) | 8.1 s / 9.6 s | Same format problem: 50 of 57 runs without a tool call. |
+| LFM2 2.6B | Off | 24/57 (42%) | 5.3 s / 6.2 s | Same format problem: 51 of 57 runs without a tool call. |
+| Qwen2.5 1.5B | Off | 27/57 (47%) | 1.0 s / 1.2 s | The fastest, but far below the target. |
+| Nemotron 3 Nano 4B | Off | 33/57 (58%) | 2.9 s / 3.3 s | Below the target. |
+| Nemotron 3 Nano 4B | Budget 256 | 47/57 (82%) | 19.3 s / 22.5 s | Qwen3.5 4B with thinking scores higher in a similar time. |
+| Qwen3 1.7B | Budget 128 | 45/57 (79%) | 7.4 s / 7.7 s | Qwen3.5 2B without thinking scores higher in a third of the time. |
+| Qwen3 1.7B | Budget 256 | 44/57 (77%) | 9.6 s / 10.2 s | Same reason. |
+| Qwen3.5 2B | Budget 256 | 47/57 (82%) | 9.5 s / 11.4 s | Its own run without thinking scores higher and is about four times faster. |
+
 One short analysis per run goes below the table. It is not written yet.
