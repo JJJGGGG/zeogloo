@@ -263,6 +263,21 @@ describe('createAgentService', () => {
     expect(transcribe).toHaveBeenCalledWith(audio, 'es');
   });
 
+  it('interpret keeps the first draft when the model calls addNewExpense twice in one turn', async () => {
+    const { agent } = setup([
+      {
+        toolCalls: [
+          { name: 'addNewExpense', arguments: { name: 'Pan', amount: '5000' } },
+          { name: 'addNewExpense', arguments: { name: 'Entrada museo', amount: '4200' } },
+        ],
+      },
+    ]);
+
+    const { draft } = await agent.interpret(audio);
+
+    expect(draft).toEqual({ name: 'Pan', amount: 5000, type: 'expense', category: '', date: '2026-11-25' });
+  });
+
   it('interpret returns the model reply and no draft when a value is missing', async () => {
     const { agent } = setup([addNewExpenseTurn({ name: 'Bencina' }), { text: 'Falta el monto.' }], 'anota la bencina');
 
