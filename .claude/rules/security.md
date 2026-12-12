@@ -36,7 +36,7 @@ The `security-reviewer` agent checks these rules. How to work with secrets is in
     - The app doesn't check the SHA-256, so a different file of the same size would load; that check is left to SCRUM-75 (priority Low) because it is too expensive for now. (user)
     - The `expo-crypto` page for SDK 58 documents only whole-buffer hashing (`digest`, `digestStringAsync`), with no file or chunked API, so hashing a model in the app needs another approach (not checked on a phone).
     - `evals/whisper/whisper.eval.ts` builds its URLs with `whisperModelUrl`, so the models it downloads come from the same commit; files already in `evals/models/` are not downloaded again or checked.
-    - The manual Qwen download in `evals/README.md` still follows `main`.
+    - The manual Qwen download in `evals/README.md` repeats the commit by hand, so a change to the Qwen commit needs that URL updated too.
 
 ## Known issues
 

@@ -34,7 +34,7 @@ You don't install llama.rn on the desktop: it's the React Native library the app
    ```sh
    mkdir -p evals/models
    curl -L -o evals/models/qwen2.5-1.5b-instruct-q4_k_m.gguf \
-     "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/qwen2.5-1.5b-instruct-q4_k_m.gguf?download=true"
+     "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/91cad51170dc346986eccefdc2dd33a9da36ead9/qwen2.5-1.5b-instruct-q4_k_m.gguf?download=true"
    ```
 
 ## Run
