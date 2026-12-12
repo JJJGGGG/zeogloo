@@ -55,7 +55,7 @@ With the rewritten examples (reasons, run examples), Qwen3 1.7B at budget 256 re
 | 2026-12-11 | NVIDIA Nemotron 3.5 Bolt E4B | Add an expense | Thinking, budget 256 | 57/57 (100%) | 15.7 s | 19.6 s |
 | 2026-12-11 | TurinTech Nemotron 3.5 Bolt E4B "Artemis" Q3_K_XL (`turintech/Nemotron-3.5-Bolt-E4B-Artemis-GGUF`, `Nemotron-3.5-Bolt-E4B-Artemis-Q3_K_XL.gguf`, 4.22 GB, a third-party quantization of Bolt) | Add an expense | Thinking, budget 256 | 53/57 (93%) | 16.1 s | 19.4 s |
 | 2026-12-12 | Qwen3.5 4B (`unsloth/Qwen3.5-4B-GGUF`, `Qwen3.5-4B-Q4_K_M.gguf`, 2.74 GB) | Add an expense | Thinking off | 51/57 (89%) | 5.2 s | 6.0 s |
-|  | Qwen3.5 4B (`unsloth/Qwen3.5-4B-GGUF`, `Qwen3.5-4B-Q4_K_M.gguf`, 2.74 GB) | Add an expense | Thinking, budget 256 |  |  | |
+| 2026-12-12 | Qwen3.5 4B (`unsloth/Qwen3.5-4B-GGUF`, `Qwen3.5-4B-Q4_K_M.gguf`, 2.74 GB) | Add an expense | Thinking, budget 256 | 55/57 (96%) | 21.4 s | 26.4 s |
 | 2026-12-12 | Qwen3.5 2B (`unsloth/Qwen3.5-2B-GGUF`, `Qwen3.5-2B-Q4_K_M.gguf`, 1.28 GB) | Add an expense | Thinking off | 48/57 (84%) | 2.5 s | 2.7 s |
 |  | Qwen3.5 2B (`unsloth/Qwen3.5-2B-GGUF`, `Qwen3.5-2B-Q4_K_M.gguf`, 1.28 GB) | Add an expense | Thinking, budget 256 |  |  | |
 | 2026-12-12 | Google Gemma 4 E2B (`unsloth/gemma-4-E2B-it-GGUF`, `gemma-4-E2B-it-Q4_K_M.gguf`, 3.11 GB) | Add an expense | Thinking off | 42/57 (74%) | 1.6 s | 1.5 s |
