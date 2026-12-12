@@ -17,6 +17,10 @@ export function whisperModelUrl(fileName: string): string {
 export const WHISPER_MODEL_NAME = 'ggml-small.bin';
 export const WHISPER_MODEL_URL = whisperModelUrl(WHISPER_MODEL_NAME);
 
+// Size of that file at WHISPER_MODEL_REVISION, as Hugging Face publishes it. The app checks it every time it
+// loads the model.
+export const WHISPER_MODEL_SIZE_BYTES = 487601967;
+
 // Commit of Qwen/Qwen2.5-1.5B-Instruct-GGUF the app downloads from, so a change to the repo's `main` can't replace the file.
 export const QWEN_MODEL_REVISION = '91cad51170dc346986eccefdc2dd33a9da36ead9';
 
