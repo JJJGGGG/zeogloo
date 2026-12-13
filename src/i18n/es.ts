@@ -19,7 +19,7 @@ export const es = {
     version: 'Versión',
   },
   agent: {
-    launcherLabel: 'Registrar un gasto por voz',
+    launcherLabel: 'Asistente: registrar un gasto por voz',
     launcherHint: 'Abre el asistente de voz',
     introTitle: '¿Qué gasto quieres registrar?',
     introBody: 'Mantén presionado el micrófono y di, por ejemplo: «Agrega un gasto de doce mil pesos en supermercado».',

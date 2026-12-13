@@ -64,7 +64,7 @@ When an Expo API fails, read the Expo v57 docs (see `.claude/rules/expo.md`).
 **Rules for electric green:**
 - **Use it sparingly:** at most one green element per screen, to keep the screen calm.
 - **No green text or thin lines:** the green on white is only 1.63:1, so it is never used for text or thin lines.
-- **Icon-only green controls:** these are the voice button and the agent launcher. They get a 2pt `surface.inverse` ring so their boundary reaches 3:1 (WCAG 1.4.11).
+- **Green controls without text inside:** these are the voice button and the agent launcher's circle. They get a 2pt `surface.inverse` ring so their boundary reaches 3:1 (WCAG 1.4.11).
 
 
 ### 2.2 Typography: system fonts (SF Pro / Roboto), no fontFamily set
@@ -207,7 +207,7 @@ The progress bar fill is green on an ink-tinted track (`surface.inverse` at 15%)
 | Component | Where | Purpose |
 |---|---|---|
 | MovementList (rows grouped by date) | `src/features/movements/components/movement-list.tsx` | Virtualized movements list with date headers, an overflow menu per row and the empty state; stacks the amount below the name at large font sizes |
-| AgentLauncher | `src/features/agent/components/agent-launcher.tsx` | The green center tab button that opens the agent modal |
+| AgentLauncher | `src/features/agent/components/agent-launcher.tsx` | The green center tab button that opens the agent modal: a sparkles icon (not a mic, since it records nothing) with the word "Asistente" under it |
 | VoiceAgentScreen | `src/features/agent/components/voice-agent-screen.tsx` | The agent modal's content: messages, the draft card, the status line and the voice button |
 | VoiceButton | `src/features/agent/components/voice-button.tsx` | Hold-to-talk button; takes `phase`, `locked`, `onPressIn`, `onPressOut` |
 | AgentStatus | `src/features/agent/components/agent-status.tsx` | The line above the mic: the idle hint, the draft-open message (`locked`) or the current phase with the listening timer |
