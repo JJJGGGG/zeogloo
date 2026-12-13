@@ -296,7 +296,32 @@ export type Draft = {
   id: number;
   status: 'review' | 'saving' | 'saved' | 'discarded';
   values: DraftValues;
+  card: CardState;
 };
+
+/** What the user has done on an open card, kept with the draft so it outlives the screen. */
+export type CardState = {
+  form: DraftForm;
+  editing: boolean;
+  fieldErrors: MovementFieldErrors;
+  // Why the last save attempt was refused; the card words it in the current language.
+  failure: DraftFailure['reason'] | null;
+};
+
+export function newCardState(values: DraftValues): CardState {
+  return { form: toDraftForm(values), editing: false, fieldErrors: {}, failure: null };
+}
+
+/** The card with one field changed; that field's error no longer applies. */
+export function withCardField(card: CardState, field: keyof DraftForm, value: string): CardState {
+  return { ...card, form: { ...card.form, [field]: value }, fieldErrors: { ...card.fieldErrors, [field]: undefined } };
+}
+
+/** The card after a refused save. Invalid fields open the edit form so they can be fixed. */
+export function withSaveFailure(card: CardState, failure: DraftFailure): CardState {
+  if (failure.reason === 'saveFailed') return { ...card, failure: failure.reason };
+  return { ...card, failure: failure.reason, fieldErrors: failure.fieldErrors, editing: true };
+}
 
 /** A failed save is either invalid fields, which the card marks, or anything else, which only gets a generic message. */
 export type DraftFailure = { ok: false; reason: 'invalid'; fieldErrors: MovementFieldErrors } | { ok: false; reason: 'saveFailed' };
@@ -312,7 +337,7 @@ export function withMessage(chat: ChatItem[], message: Message): ChatItem[] {
 /** The history with a new draft to review at the end. */
 export function withNewDraft(chat: ChatItem[], values: DraftValues): ChatItem[] {
   const id = chat.filter((item) => item.kind === 'draft').length + 1;
-  return [...chat, { kind: 'draft', draft: { id, status: 'review', values } }];
+  return [...chat, { kind: 'draft', draft: { id, status: 'review', values, card: newCardState(values) } }];
 }
 
 /** The history with one draft changed and everything else where it was. */
@@ -338,6 +363,11 @@ export function savedDraft(draft: Draft, values: DraftValues): Draft {
 /** The draft after a failed save, open again so the user can fix it. */
 export function reopenedDraft(draft: Draft): Draft {
   return { ...draft, status: 'review' };
+}
+
+/** The draft with its card changed. */
+export function withCard(draft: Draft, change: (card: CardState) => CardState): Draft {
+  return { ...draft, card: change(draft.card) };
 }
 
 /** The draft the user dismissed without saving. */

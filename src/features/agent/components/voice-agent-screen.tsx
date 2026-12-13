@@ -23,7 +23,7 @@ function describeError(err: unknown, t: Messages): string {
 function Transcript({ agent }: { agent: VoiceAgent }) {
   const t = useT();
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
-  const { chat, partialAnswer, confirmDraft, discardDraft } = agent;
+  const { chat, partialAnswer, confirmDraft, discardDraft, changeCard } = agent;
   const visible = chat.filter((item) => item.kind === 'draft' || isDisplayable(item.message));
 
   return (
@@ -51,6 +51,7 @@ function Transcript({ agent }: { agent: VoiceAgent }) {
             draft={item.draft}
             onConfirm={(values) => confirmDraft(item.draft.id, values)}
             onDiscard={() => discardDraft(item.draft.id)}
+            onCardChange={(change) => changeCard(item.draft.id, change)}
           />
         ),
       )}

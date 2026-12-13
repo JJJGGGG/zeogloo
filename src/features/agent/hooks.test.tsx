@@ -73,7 +73,7 @@ describe('useVoiceAgent', () => {
     expect(hook.result.current.chat).toEqual([
       { kind: 'message', message: { role: 'user', content: 'gasté 4500 en almuerzo' } },
       { kind: 'message', message: { role: 'assistant', content: 'Revisa el gasto y confírmalo.' } },
-      { kind: 'draft', draft: { id: 1, status: 'review', values: staged } },
+      { kind: 'draft', draft: expect.objectContaining({ id: 1, status: 'review', values: staged }) },
     ]);
     expect(hook.result.current.phase).toBe('idle');
     expect(requests).toHaveLength(1);
@@ -120,7 +120,7 @@ describe('useVoiceAgent', () => {
 
     expect(result).toEqual({ ok: true });
     expect(register).toHaveBeenCalledWith(values);
-    expect(draftsIn(hook.result.current.chat)).toEqual([{ id: 1, status: 'saved', values: { id: 7, ...values } }]);
+    expect(draftsIn(hook.result.current.chat)).toEqual([expect.objectContaining({ id: 1, status: 'saved', values: { id: 7, ...values } })]);
     expect(invalidate).toHaveBeenCalledWith({ queryKey: queryKeys.movements.all });
   });
 

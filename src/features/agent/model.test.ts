@@ -16,7 +16,11 @@ import {
   savedDraft,
   savingDraft,
   type Draft,
+  newCardState,
+  withCard,
+  withCardField,
   withChangedDraft,
+  withSaveFailure,
   withMessage,
   withNewDraft,
   STAGED_REPLY,
@@ -254,7 +258,7 @@ describe('agent loop decisions', () => {
 describe('drafts', () => {
   const values = { name: 'Almuerzo', amount: 4500, type: 'expense' as const, category: '', date: '2026-11-25' };
 
-  const review: Draft = { id: 1, status: 'review', values };
+  const review: Draft = { id: 1, status: 'review', values, card: newCardState(values) };
   const user = { role: 'user' as const, content: 'almuerzo 4500' };
 
   it('withMessage adds the message at the end', () => {
@@ -267,7 +271,7 @@ describe('drafts', () => {
   it('withNewDraft adds a review after what is there, with a new id even for the same values', () => {
     const chat = withNewDraft(withMessage(withNewDraft([], values), user), values);
     expect(chat.map((item) => item.kind)).toEqual(['draft', 'message', 'draft']);
-    expect(chat[2]).toEqual({ kind: 'draft', draft: { id: 2, status: 'review', values } });
+    expect(chat[2]).toEqual({ kind: 'draft', draft: { ...review, id: 2 } });
   });
 
   it('withChangedDraft changes only that draft, without moving anything', () => {
@@ -295,7 +299,7 @@ describe('drafts', () => {
   it('a draft goes to saving, then saved with the stored values', () => {
     const stored = { ...values, name: 'Almuerzo guardado' };
     expect(savingDraft(review)).toEqual({ ...review, status: 'saving' });
-    expect(savedDraft(savingDraft(review), stored)).toEqual({ id: 1, status: 'saved', values: stored });
+    expect(savedDraft(savingDraft(review), stored)).toEqual({ ...review, status: 'saved', values: stored });
   });
 
   it('a failed save puts the draft back to review with its values', () => {
@@ -303,7 +307,42 @@ describe('drafts', () => {
   });
 
   it('discardedDraft closes the draft and keeps its values', () => {
-    expect(discardedDraft(review)).toEqual({ id: 1, status: 'discarded', values });
+    expect(discardedDraft(review)).toEqual({ ...review, status: 'discarded' });
+  });
+
+  it('newCardState starts from the values, not editing and with no errors', () => {
+    expect(newCardState(values)).toEqual({ form: toDraftForm(values), editing: false, fieldErrors: {}, failure: null });
+  });
+
+  it('withCardField changes the field and clears only its error', () => {
+    const card = { ...newCardState(values), fieldErrors: { name: 'tooShort' as const, date: 'invalid' as const } };
+    const changed = withCardField(card, 'name', 'Farmacia');
+    expect(changed.form).toEqual({ ...card.form, name: 'Farmacia' });
+    expect(changed.fieldErrors).toEqual({ date: 'invalid' });
+  });
+
+  it('withSaveFailure marks the invalid fields and opens the edit form', () => {
+    const fieldErrors = { amount: 'invalid' as const };
+    expect(withSaveFailure(newCardState(values), { ok: false, reason: 'invalid', fieldErrors })).toEqual({
+      ...newCardState(values),
+      failure: 'invalid',
+      fieldErrors,
+      editing: true,
+    });
+  });
+
+  it('withSaveFailure keeps the card as it was when the save itself failed', () => {
+    expect(withSaveFailure(newCardState(values), { ok: false, reason: 'saveFailed' })).toEqual({
+      ...newCardState(values),
+      failure: 'saveFailed',
+    });
+  });
+
+  it('withCard changes only the card', () => {
+    expect(withCard(review, (card) => ({ ...card, editing: true }))).toEqual({
+      ...review,
+      card: { ...review.card, editing: true },
+    });
   });
 
   it('draftFailure returns an error code per invalid field of a ZodError', () => {

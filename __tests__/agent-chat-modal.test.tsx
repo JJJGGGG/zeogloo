@@ -132,6 +132,41 @@ describe('voice agent screen', () => {
     expect(screen.queryByText('¿Qué gasto quieres registrar?')).toBeNull();
   });
 
+  it('keeps the edits of an open card when the screen is closed and reopened', async () => {
+    const { closeScreen, reopenScreen } = await renderScreen(
+      scriptedLLM([addNewExpenseTurn({ name: 'Almuerzo', amount: '4.500' })]).askLLM,
+    );
+    await speak();
+    await fireEvent.press(await screen.findByLabelText('Nombre: Almuerzo'));
+    await fireEvent.changeText(screen.getByDisplayValue('4500'), '8000');
+    await fireEvent.press(screen.getByLabelText('Comida'));
+
+    await closeScreen();
+    await reopenScreen();
+    expect(screen.getByDisplayValue('8000')).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText('Guardar'));
+
+    expect(await screen.findByText('Guardado: Almuerzo')).toBeTruthy();
+    expect(await services.movements.list()).toEqual([expect.objectContaining({ amount: 8000, category: 'Comida' })]);
+  });
+
+  it('still says why a save was refused after the screen is reopened', async () => {
+    const { closeScreen, reopenScreen } = await renderScreen(
+      scriptedLLM([addNewExpenseTurn({ name: 'Almuerzo', amount: '4.500' })]).askLLM,
+    );
+    await speak();
+    await fireEvent.press(await screen.findByLabelText('Nombre: Almuerzo'));
+    await fireEvent.changeText(screen.getByDisplayValue('4500'), '');
+    await fireEvent.press(screen.getByLabelText('Comida'));
+    await fireEvent.press(screen.getByLabelText('Guardar'));
+
+    await closeScreen();
+    await reopenScreen();
+
+    expect(screen.getByText('Ingresa un monto.')).toBeTruthy();
+    expect(screen.getByText('Revisa los campos marcados.')).toBeTruthy();
+  });
+
   it('finishes a message sent before the screen closed, and keeps the mic busy until then', async () => {
     let finish!: () => void;
     const answer = scriptedLLM([addNewExpenseTurn({ name: 'Almuerzo', amount: '4.500' })]).askLLM;

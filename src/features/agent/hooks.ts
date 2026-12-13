@@ -4,6 +4,7 @@ import { type AgentModelsStatus, useAgentState } from './agent-context';
 import { useChatSession } from './chat-session';
 import {
   type AgentPhase,
+  type CardState,
   discardedDraft,
   type Draft,
   draftFailure,
@@ -14,6 +15,7 @@ import {
   reopenedDraft,
   savedDraft,
   savingDraft,
+  withCard,
   withChangedDraft,
   withMessage,
   withNewDraft,
@@ -63,7 +65,11 @@ function useDraftActions(changeDraft: ReturnType<typeof useChatHistory>['changeD
     }
   }
 
-  return { confirmDraft, discardDraft: (id: number) => changeDraft(id, discardedDraft) };
+  return {
+    confirmDraft,
+    discardDraft: (id: number) => changeDraft(id, discardedDraft),
+    changeCard: (id: number, change: (card: CardState) => CardState) => changeDraft(id, (draft) => withCard(draft, change)),
+  };
 }
 
 function useBusyPhase() {
