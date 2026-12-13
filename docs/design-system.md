@@ -213,6 +213,7 @@ The progress bar fill is green on an ink-tinted track (`surface.inverse` at 15%)
 | AgentStatus | `src/features/agent/components/agent-status.tsx` | The line above the mic: the idle hint, the draft-open message (`locked`) or the current phase with the listening timer |
 | MessageBubble | `src/features/agent/components/message-bubble.tsx` | User and assistant bubbles (`streaming` dims the partial answer) |
 | ConfirmationCard, DraftOutcome | `src/features/agent/components/confirmation-card.tsx`, `draft-outcome.tsx` | The agent's draft on the movement card; the collapsed saved or discarded state |
+| AddMovementButton, MovementFormScreen | `src/features/movements/components/add-movement-button.tsx`, `movement-form-screen.tsx` | The button that opens the manual form, and that form's screen |
 | MovementFormCard | `src/features/movements/components/movement-form-card.tsx` | The card to review or fill in a movement |
 | CategoryPicker, ReviewRow, MovementEditForm | `src/features/movements/components/movement-fields.tsx` | The card's fields |
 

@@ -28,8 +28,6 @@ function StatefulCard({ values: initial, onSave }: Pick<CardProps, 'values' | 'o
   const [card, setCard] = useState(() => newCardState(initial));
   return (
     <MovementFormCard
-      title="Título"
-      subtitle="Subtítulo"
       values={initial}
       card={card}
       saving={false}

@@ -92,6 +92,16 @@ export function newCardState(values: NewMovement): CardState {
   return { form: toMovementForm(values), editing: false, fieldErrors: {}, failure: null };
 }
 
+/** What a card filled in by hand starts from. Only the type is read: every other value comes from the form. */
+export function emptyExpense(date: string): NewMovement {
+  return { name: '', amount: 0, type: 'expense', category: '', date };
+}
+
+/** The card to fill in a movement by hand: every field empty except the date, with the inputs open. */
+export function emptyCardState(date: string): CardState {
+  return { form: { name: '', amount: '', category: '', date }, editing: true, fieldErrors: {}, failure: null };
+}
+
 /** The card with one field changed; that field's error no longer applies. */
 export function withCardField(card: CardState, field: keyof MovementForm, value: string): CardState {
   return { ...card, form: { ...card.form, [field]: value }, fieldErrors: { ...card.fieldErrors, [field]: undefined } };

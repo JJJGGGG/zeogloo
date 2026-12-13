@@ -1,4 +1,5 @@
 import { queryKeys } from '@/hooks/queryKeys';
+import { type NewMovement, type SaveResult, toSaveFailure } from './model';
 import { useServices } from '@/hooks/services';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
@@ -17,4 +18,26 @@ export function useRecordMovement() {
     mutationFn: (input: unknown) => movements.record(input),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.movements.all }),
   });
+}
+
+/**
+ * Recording from a movement card: `save` resolves with the result the card shows. `onSaved` doesn't run
+ * if the screen was closed meanwhile. `saving` stays true after a save, so a second tap can't record twice.
+ */
+export function useRecordFromCard(onSaved: (movement: NewMovement) => void) {
+  const record = useRecordMovement();
+
+  const save = (input: NewMovement) =>
+    new Promise<SaveResult>((resolve) => {
+      // The callbacks given to mutate() don't run once the component is unmounted.
+      record.mutate(input, {
+        onSuccess: () => {
+          resolve({ ok: true });
+          onSaved(input);
+        },
+        onError: (error) => resolve(toSaveFailure(error)),
+      });
+    });
+
+  return { save, saving: record.isPending || record.isSuccess };
 }

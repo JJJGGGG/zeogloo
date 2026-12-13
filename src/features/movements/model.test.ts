@@ -3,6 +3,8 @@ import {
   ALLOWED_CATEGORIES,
   amountFieldText,
   editedValues,
+  emptyCardState,
+  emptyExpense,
   groupByDate,
   type Movement,
   movementFieldErrors,
@@ -135,6 +137,19 @@ describe('movement card', () => {
 
   it('newCardState starts from the values, not editing and with no errors', () => {
     expect(newCardState(values)).toEqual({ form: toMovementForm(values), editing: false, fieldErrors: {}, failure: null });
+  });
+
+  it('emptyCardState opens the inputs with everything but the date empty', () => {
+    expect(emptyCardState('2026-11-25')).toEqual({
+      form: { name: '', amount: '', category: '', date: '2026-11-25' },
+      editing: true,
+      fieldErrors: {},
+      failure: null,
+    });
+  });
+
+  it('emptyExpense is an expense with nothing filled in', () => {
+    expect(emptyExpense('2026-11-25')).toEqual({ name: '', amount: 0, type: 'expense', category: '', date: '2026-11-25' });
   });
 
   it('withCardField changes the field and clears only its error', () => {

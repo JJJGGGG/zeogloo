@@ -21,6 +21,11 @@ description: Decisions that apply to the whole app (on-device processing, React 
   - **Implications:**
     - The draft is never sent to the model, and the system prompt doesn't mention it.
     - The user picks the category and can change the date (today by default) in the card; the agent only fills the name and the amount.
+- **Decision (2026-12-13):** Recording a spending by hand reuses the confirmation card, starting empty, with no separate form. (user)
+  - **Why:** One form keeps the manual and voice paths validated the same way.
+  - **Implications:**
+    - The card lives in the movements feature (`MovementFormCard`), and the agent's `ConfirmationCard` wraps it.
+    - It opens in a full-screen modal. (user)
 - **Decision (2026-11-27):** The agent handles one message at a time, with nothing carried between messages; when the item or the amount is missing, it says so and asks the user to say the whole expense again, instead of asking over several turns.
   - **Why:** Multi-turn clarification was more than the small model could handle reliably, and one complete message keeps its job simple.
   - **Implications:** Multi-turn support is an optional, last-priority step in `docs/plans/agent-improvement-plan.md` (A6).

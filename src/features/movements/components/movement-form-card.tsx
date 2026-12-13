@@ -24,8 +24,8 @@ import {
 import { CategoryPicker, fieldErrorTexts, MovementEditForm, ReviewRow } from './movement-fields';
 
 type MovementFormCardProps = {
-  title: string;
-  subtitle: string;
+  /** The heading and the line under it; left out where the screen's own header names the card. */
+  heading?: { title: string; subtitle: string };
   /** The values the card started from. */
   values: NewMovement;
   card: CardState;
@@ -68,9 +68,22 @@ function useMovementCard({ values, card, onSave, onCardChange }: MovementFormCar
   };
 }
 
+function CardHeading({ title, subtitle }: { title: string; subtitle: string }) {
+  return (
+    <View style={styles.header}>
+      <AppText variant="heading" accessibilityRole="header">
+        {title}
+      </AppText>
+      <AppText variant="caption" tone="tertiary">
+        {subtitle}
+      </AppText>
+    </View>
+  );
+}
+
 /** A movement to review or fill in: nothing is saved until the user presses save. */
 export function MovementFormCard(props: MovementFormCardProps) {
-  const { title, subtitle, values, saving, cancelLabel, onCancel } = props;
+  const { heading, values, saving, cancelLabel, onCancel } = props;
   const { language } = useLanguageSetting();
   const t = useT();
   const { editing, startEditing, form, errors, message, set, save } = useMovementCard(props);
@@ -88,14 +101,7 @@ export function MovementFormCard(props: MovementFormCardProps) {
 
   return (
     <Card variant="raised" radiusSize="lg" style={styles.card}>
-      <View style={styles.header}>
-        <AppText variant="heading" accessibilityRole="header">
-          {title}
-        </AppText>
-        <AppText variant="caption" tone="tertiary">
-          {subtitle}
-        </AppText>
-      </View>
+      {heading && <CardHeading {...heading} />}
 
       {editing ? (
         <MovementEditForm form={form} errors={errors} onChange={set}>

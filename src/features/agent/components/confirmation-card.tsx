@@ -17,8 +17,7 @@ export function ConfirmationCard({ draft, onConfirm, onDiscard, onCardChange }: 
 
   return (
     <MovementFormCard
-      title={t.confirmation.title}
-      subtitle={t.confirmation.notSavedYet}
+      heading={{ title: t.confirmation.title, subtitle: t.confirmation.notSavedYet }}
       values={draft.values}
       card={draft.card}
       saving={draft.status === 'saving'}
