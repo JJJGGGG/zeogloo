@@ -4,7 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
 import { ZodError } from 'zod';
-import { useEditMovement, useMovement, useMovements, useRecordMovement } from './hooks';
+import { useDeleteMovement, useEditMovement, useMovement, useMovements, useRecordMovement } from './hooks';
 import type { Movement } from './model';
 import type { MovementRepository } from './repository';
 import { createFakeMovementRepository } from './repository.fake';
@@ -129,5 +129,20 @@ describe('useMovement', () => {
 
     await waitFor(() => expect(result.current.isLoading).toBe(false));
     expect(result.current.movement).toEqual(expected);
+  });
+});
+
+describe('useDeleteMovement', () => {
+  it('deletes the movement and refreshes the movement list before resolving', async () => {
+    const { wrapper, invalidate } = setup(createFakeMovementRepository([{ id: 1, ...expense }]));
+    const { result } = await renderHook(() => ({ list: useMovements(), remove: useDeleteMovement() }), { wrapper });
+    await waitFor(() => expect(result.current.list.data).toHaveLength(1));
+
+    await act(async () => {
+      await result.current.remove.mutateAsync(1);
+    });
+
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: queryKeys.movements.all });
+    expect(result.current.list.data).toEqual([]);
   });
 });

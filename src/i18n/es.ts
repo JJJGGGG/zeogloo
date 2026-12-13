@@ -70,6 +70,10 @@ export const es = {
     Otros: 'Otros',
   } as Record<string, string>,
   movements: {
+    deleteTitle: '¿Eliminar gasto?',
+    deleteBody: (name: string) => `${name} se eliminará. No se puede deshacer.`,
+    deleteFailed: 'No se pudo eliminar. Intenta de nuevo.',
+    deleted: (name: string) => `Eliminado: ${name}`,
     notFound: 'Ese gasto ya no existe.',
     add: 'Agregar gasto',
     cancel: 'Cancelar',

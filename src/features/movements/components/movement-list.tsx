@@ -13,6 +13,7 @@ import { useState } from 'react';
 import { SectionList, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Menu } from 'react-native-paper';
 import { groupByDate, type Movement } from '../model';
+import { DeleteMovementDialog } from './delete-movement-dialog';
 
 type MovementListProps = {
   movements: Movement[];
@@ -32,6 +33,7 @@ type MovementRowProps = {
 
 function MovementRow({ item, stacked, language, masked, onEdit }: MovementRowProps) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
   const t = useT();
 
   return (
@@ -45,7 +47,6 @@ function MovementRow({ item, stacked, language, masked, onEdit }: MovementRowPro
         </View>
         <MoneyText amount={item.amount} direction={item.type} language={language} masked={masked} />
       </View>
-      {/* Delete is not implemented yet. */}
       <Menu
         visible={menuOpen}
         onDismiss={() => setMenuOpen(false)}
@@ -60,8 +61,16 @@ function MovementRow({ item, stacked, language, masked, onEdit }: MovementRowPro
             onEdit(item.id);
           }}
         />
-        <Menu.Item leadingIcon="delete-outline" title={t.movements.delete} />
+        <Menu.Item
+          leadingIcon="delete-outline"
+          title={t.movements.delete}
+          onPress={() => {
+            setMenuOpen(false);
+            setConfirmingDelete(true);
+          }}
+        />
       </Menu>
+      {confirmingDelete && <DeleteMovementDialog movement={item} onClose={() => setConfirmingDelete(false)} />}
     </View>
   );
 }

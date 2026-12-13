@@ -64,6 +64,18 @@ describe('edit', () => {
   });
 });
 
+describe('delete', () => {
+  it('removes that movement only', async () => {
+    const first = { id: 1, ...expense };
+    const second = { id: 2, ...expense };
+    const { service, movements } = setup([first, second]);
+
+    await service.delete(1);
+
+    expect(await movements.list()).toEqual([second]);
+  });
+});
+
 describe('list', () => {
   it('returns the saved movements, newest date first', async () => {
     const older = { id: 1, ...expense, date: '2026-11-20' };

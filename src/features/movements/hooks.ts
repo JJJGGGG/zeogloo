@@ -36,6 +36,16 @@ export function useEditMovement(id: number) {
   });
 }
 
+/** mutateAsync resolves after the movement list is refetched. */
+export function useDeleteMovement() {
+  const { movements } = useServices();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: number) => movements.delete(id),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.movements.all }),
+  });
+}
+
 type CardMutation = Pick<UseMutationResult<Movement, Error, unknown>, 'mutate' | 'isPending' | 'isSuccess'>;
 
 /**

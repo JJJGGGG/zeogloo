@@ -10,6 +10,8 @@ export interface MovementRepository {
   insert(movement: NewMovement): Promise<Movement>;
   /** Replaces a saved movement's values with validated ones. Rejects if there is no movement with that id. */
   update(id: number, movement: NewMovement): Promise<Movement>;
+  /** Deletes the movement with that id; does nothing if there is none. */
+  remove(id: number): Promise<void>;
 }
 
 type MovementRow = typeof movements.$inferSelect;
@@ -35,6 +37,9 @@ export function createMovementRepository(db: Db): MovementRepository {
       const [row] = await db.update(movements).set({ name, category, amount, type, date }).where(eq(movements.id, id)).returning();
       if (!row) throw new Error('No movement to update');
       return toMovement(row);
+    },
+    async remove(id) {
+      await db.delete(movements).where(eq(movements.id, id));
     },
   };
 }

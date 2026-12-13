@@ -20,6 +20,12 @@ jest.mock('react-native-paper', () => {
   return { ...actual, Menu };
 });
 
+// The dialog has its own test; here only which movement it opens for matters.
+jest.mock('./delete-movement-dialog', () => {
+  const { Text } = require('react-native');
+  return { DeleteMovementDialog: ({ movement }: { movement: { id: number } }) => <Text>delete {movement.id}</Text> };
+});
+
 const metrics = { frame: { x: 0, y: 0, width: 390, height: 844 }, insets: { top: 0, left: 0, right: 0, bottom: 0 } };
 
 function Wrapper({ children }: { children: ReactNode }) {
@@ -66,6 +72,16 @@ beforeEach(async () => {
 });
 
 describe('MovementList', () => {
+  it('asks to confirm before deleting the movement picked in its menu', async () => {
+    await renderList([movement(7, '2026-11-25', 'Almuerzo')]);
+    expect(screen.queryByText('delete 7')).toBeNull();
+
+    await fireEvent.press(screen.getByLabelText('Opciones de Almuerzo'));
+    await fireEvent.press(await screen.findByText('Eliminar'));
+
+    expect(screen.getByText('delete 7')).toBeTruthy();
+  });
+
   it('asks to edit the movement picked in its menu', async () => {
     await renderList([movement(7, '2026-11-25', 'Almuerzo')]);
 

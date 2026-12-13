@@ -21,5 +21,6 @@ export function createFakeMovementRepository(initial: Movement[] = []): Movement
       store.put(saved);
       return saved;
     },
+    remove: async (id) => void store.remove(id),
   };
 }

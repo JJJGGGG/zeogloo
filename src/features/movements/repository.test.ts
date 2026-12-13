@@ -44,6 +44,18 @@ describe('update', () => {
   });
 });
 
+describe('remove', () => {
+  it('deletes that movement only, and does nothing for an unknown id', async () => {
+    const first = await repository.insert(expense);
+    const second = await repository.insert(expense);
+
+    await repository.remove(first.id);
+    await repository.remove(99);
+
+    expect(await repository.list()).toEqual([second]);
+  });
+});
+
 describe('list', () => {
   it('returns [] when there are no movements', async () => {
     expect(await repository.list()).toEqual([]);

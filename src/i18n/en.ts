@@ -72,6 +72,10 @@ export const en: Messages = {
     Otros: 'Other',
   },
   movements: {
+    deleteTitle: 'Delete expense?',
+    deleteBody: (name: string) => `${name} will be deleted. This can't be undone.`,
+    deleteFailed: "Couldn't delete. Try again.",
+    deleted: (name: string) => `Deleted: ${name}`,
     notFound: 'That expense no longer exists.',
     add: 'Add expense',
     cancel: 'Cancel',
