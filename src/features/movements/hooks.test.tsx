@@ -4,7 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
 import { ZodError } from 'zod';
-import { useMovements, useRecordMovement } from './hooks';
+import { useEditMovement, useMovement, useMovements, useRecordMovement } from './hooks';
 import type { Movement } from './model';
 import type { MovementRepository } from './repository';
 import { createFakeMovementRepository } from './repository.fake';
@@ -89,5 +89,45 @@ describe('useRecordMovement', () => {
       await expect(result.current.mutateAsync({ ...expense, name: 'P' })).rejects.toBeInstanceOf(ZodError);
     });
     expect(invalidate).not.toHaveBeenCalled();
+  });
+});
+
+describe('useEditMovement', () => {
+  const saved = { id: 1, ...expense };
+
+  it('saves the change and refreshes the movement list before resolving', async () => {
+    const { wrapper, invalidate } = setup(createFakeMovementRepository([saved]));
+    const { result } = await renderHook(() => ({ list: useMovements(), edit: useEditMovement(1) }), { wrapper });
+    await waitFor(() => expect(result.current.list.data).toEqual([saved]));
+
+    await act(async () => {
+      await result.current.edit.mutateAsync({ ...expense, name: 'Cena' });
+    });
+
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: queryKeys.movements.all });
+    expect(result.current.list.data).toEqual([{ ...saved, name: 'Cena' }]);
+  });
+
+  it('rejects with the ZodError of invalid input', async () => {
+    const { wrapper, invalidate } = setup(createFakeMovementRepository([saved]));
+    const { result } = await renderHook(() => useEditMovement(1), { wrapper });
+
+    await act(async () => {
+      await expect(result.current.mutateAsync({ ...expense, name: 'P' })).rejects.toBeInstanceOf(ZodError);
+    });
+    expect(invalidate).not.toHaveBeenCalled();
+  });
+});
+
+describe('useMovement', () => {
+  it.each([
+    [1, { id: 1, ...expense }],
+    [2, undefined],
+  ])('returns the movement with id %p, if there is one', async (id, expected) => {
+    const { wrapper } = setup(createFakeMovementRepository([{ id: 1, ...expense }]));
+    const { result } = await renderHook(() => useMovement(id), { wrapper });
+
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+    expect(result.current.movement).toEqual(expected);
   });
 });

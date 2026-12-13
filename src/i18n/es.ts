@@ -10,6 +10,7 @@ export const es = {
     recurringExpenses: 'Gastos recurrentes',
     savings: 'Ahorros',
     recordExpense: 'Registrar gasto',
+    editExpense: 'Editar gasto',
     newExpense: 'Nuevo gasto',
     underConstruction: 'Esta sección está en construcción.',
   },
@@ -69,6 +70,7 @@ export const es = {
     Otros: 'Otros',
   } as Record<string, string>,
   movements: {
+    notFound: 'Ese gasto ya no existe.',
     add: 'Agregar gasto',
     cancel: 'Cancelar',
     emptyTitle: 'Aún no hay gastos',

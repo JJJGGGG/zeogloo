@@ -102,6 +102,11 @@ export function emptyCardState(date: string): CardState {
   return { form: { name: '', amount: '', category: '', date }, editing: true, fieldErrors: {}, failure: null };
 }
 
+/** The card to change a saved movement: its values, with the inputs open. */
+export function editingCardState(values: NewMovement): CardState {
+  return { ...newCardState(values), editing: true };
+}
+
 /** The card with one field changed; that field's error no longer applies. */
 export function withCardField(card: CardState, field: keyof MovementForm, value: string): CardState {
   return { ...card, form: { ...card.form, [field]: value }, fieldErrors: { ...card.fieldErrors, [field]: undefined } };

@@ -11,7 +11,7 @@ export default function Gastos() {
       <View style={styles.actions}>
         <AddMovementButton onPress={() => router.push('/movement-form-modal')} />
       </View>
-      <MovementsView />
+      <MovementsView onEdit={(id) => router.push({ pathname: '/movement-form-modal', params: { id } })} />
     </Screen>
   );
 }

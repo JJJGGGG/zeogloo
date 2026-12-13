@@ -16,14 +16,21 @@ import { groupByDate, type Movement } from '../model';
 
 type MovementListProps = {
   movements: Movement[];
+  onEdit: (id: number) => void;
 };
 
 /** Above this font scale the amount stacks below the name. */
 const STACK_FONT_SCALE = 1.5;
 
-type MovementRowProps = { item: Movement; stacked: boolean; language: Language; masked: boolean };
+type MovementRowProps = {
+  item: Movement;
+  stacked: boolean;
+  language: Language;
+  masked: boolean;
+  onEdit: (id: number) => void;
+};
 
-function MovementRow({ item, stacked, language, masked }: MovementRowProps) {
+function MovementRow({ item, stacked, language, masked, onEdit }: MovementRowProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const t = useT();
 
@@ -38,21 +45,28 @@ function MovementRow({ item, stacked, language, masked }: MovementRowProps) {
         </View>
         <MoneyText amount={item.amount} direction={item.type} language={language} masked={masked} />
       </View>
-      {/* Edit and delete are not implemented yet. */}
+      {/* Delete is not implemented yet. */}
       <Menu
         visible={menuOpen}
         onDismiss={() => setMenuOpen(false)}
         anchor={
           <IconButton icon="dots-vertical" accessibilityLabel={t.movements.options(item.name)} onPress={() => setMenuOpen(true)} />
         }>
-        <Menu.Item leadingIcon="pencil-outline" title={t.movements.edit} />
+        <Menu.Item
+          leadingIcon="pencil-outline"
+          title={t.movements.edit}
+          onPress={() => {
+            setMenuOpen(false);
+            onEdit(item.id);
+          }}
+        />
         <Menu.Item leadingIcon="delete-outline" title={t.movements.delete} />
       </Menu>
     </View>
   );
 }
 
-export function MovementList({ movements }: MovementListProps) {
+export function MovementList({ movements, onEdit }: MovementListProps) {
   const { language } = useLanguageSetting();
   const { masked } = useMaskSetting();
   const t = useT();
@@ -86,7 +100,9 @@ export function MovementList({ movements }: MovementListProps) {
           </AppText>
         </View>
       )}
-      renderItem={({ item }) => <MovementRow item={item} stacked={stacked} language={language} masked={masked} />}
+      renderItem={({ item }) => (
+        <MovementRow item={item} stacked={stacked} language={language} masked={masked} onEdit={onEdit} />
+      )}
       ItemSeparatorComponent={() => <View style={styles.separator} />}
     />
   );

@@ -12,6 +12,7 @@ export const en: Messages = {
     recurringExpenses: 'Recurring expenses',
     savings: 'Savings',
     recordExpense: 'Record expense',
+    editExpense: 'Edit expense',
     newExpense: 'New expense',
     underConstruction: 'This section is under construction.',
   },
@@ -71,6 +72,7 @@ export const en: Messages = {
     Otros: 'Other',
   },
   movements: {
+    notFound: 'That expense no longer exists.',
     add: 'Add expense',
     cancel: 'Cancel',
     emptyTitle: 'No expenses yet',

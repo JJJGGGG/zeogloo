@@ -3,6 +3,7 @@ import {
   ALLOWED_CATEGORIES,
   amountFieldText,
   editedValues,
+  editingCardState,
   emptyCardState,
   emptyExpense,
   groupByDate,
@@ -150,6 +151,10 @@ describe('movement card', () => {
 
   it('emptyExpense is an expense with nothing filled in', () => {
     expect(emptyExpense('2026-11-25')).toEqual({ name: '', amount: 0, type: 'expense', category: '', date: '2026-11-25' });
+  });
+
+  it('editingCardState holds the values with the inputs open', () => {
+    expect(editingCardState(values)).toEqual({ ...newCardState(values), editing: true });
   });
 
   it('withCardField changes the field and clears only its error', () => {

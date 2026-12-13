@@ -23,7 +23,7 @@ function LoadingState({ label }: { label: string }) {
  * The movement list with its loading and error states. If the first load fails there is nothing
  * to show, so the error replaces the list; if a later refetch fails, the loaded rows stay below it.
  */
-export function MovementsView() {
+export function MovementsView({ onEdit }: { onEdit: (id: number) => void }) {
   const t = useT();
   const { data, isLoading, isLoadingError, isRefetchError, refetch } = useMovements();
   const errorBanner = (
@@ -40,7 +40,7 @@ export function MovementsView() {
   return (
     <View style={styles.root}>
       {isRefetchError && errorBanner}
-      <MovementList movements={data} />
+      <MovementList movements={data} onEdit={onEdit} />
     </View>
   );
 }

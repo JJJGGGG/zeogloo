@@ -1,11 +1,24 @@
 import { SettingsProviders } from '@/test/providers';
 import { saveLanguageSetting } from '@/utils/settings/language-setting';
-import { render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen } from '@testing-library/react-native';
 import Storage from 'expo-sqlite/kv-store';
 import type { ReactNode } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import type { Movement, MovementType } from '../model';
 import { MovementList } from './movement-list';
+
+// Paper's menu opens only after measuring its anchor on a device, so it is replaced by one that shows its items at once.
+jest.mock('react-native-paper', () => {
+  const actual = jest.requireActual('react-native-paper');
+  const Menu = ({ visible, anchor, children }: { visible: boolean; anchor: ReactNode; children: ReactNode }) => (
+    <>
+      {anchor}
+      {visible && children}
+    </>
+  );
+  Menu.Item = actual.Menu.Item;
+  return { ...actual, Menu };
+});
 
 const metrics = { frame: { x: 0, y: 0, width: 390, height: 844 }, insets: { top: 0, left: 0, right: 0, bottom: 0 } };
 
@@ -26,8 +39,10 @@ const movement = (id: number, date: string, name: string, type: MovementType = '
   date,
 });
 
+const onEdit = jest.fn();
+
 async function renderList(movements: ReturnType<typeof movement>[]) {
-  return render(<MovementList movements={movements} />, { wrapper: Wrapper });
+  return render(<MovementList movements={movements} onEdit={onEdit} />, { wrapper: Wrapper });
 }
 
 const NOV_25 = 'miércoles, 25 de noviembre de 2026';
@@ -46,10 +61,20 @@ function expectRowNames(expected: string[]) {
 }
 
 beforeEach(async () => {
+  onEdit.mockClear();
   await (Storage as any).clear();
 });
 
 describe('MovementList', () => {
+  it('asks to edit the movement picked in its menu', async () => {
+    await renderList([movement(7, '2026-11-25', 'Almuerzo')]);
+
+    await fireEvent.press(screen.getByLabelText('Opciones de Almuerzo'));
+    await fireEvent.press(await screen.findByText('Editar'));
+
+    expect(onEdit).toHaveBeenCalledWith(7);
+  });
+
   it('shows the empty state when there are no movements', async () => {
     await renderList([]);
     expect(screen.getByText('Aún no hay gastos')).toBeTruthy();

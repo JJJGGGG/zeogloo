@@ -1,6 +1,6 @@
 import { movements } from '@/db/schema';
 import type { Db } from '@/db/types';
-import { asc, desc } from 'drizzle-orm';
+import { asc, desc, eq } from 'drizzle-orm';
 import type { Movement, NewMovement } from './model';
 
 export interface MovementRepository {
@@ -8,6 +8,8 @@ export interface MovementRepository {
   list(): Promise<Movement[]>;
   /** Saves a validated movement and returns it with its new id. */
   insert(movement: NewMovement): Promise<Movement>;
+  /** Replaces a saved movement's values with validated ones. Rejects if there is no movement with that id. */
+  update(id: number, movement: NewMovement): Promise<Movement>;
 }
 
 type MovementRow = typeof movements.$inferSelect;
@@ -27,6 +29,11 @@ export function createMovementRepository(db: Db): MovementRepository {
       const [row] = await db.insert(movements).values({ name, category, amount, type, date }).returning();
       // An insert always returns the row it wrote; this guard only narrows the type.
       if (!row) throw new Error('Insert returned no row');
+      return toMovement(row);
+    },
+    async update(id, { name, category, amount, type, date }) {
+      const [row] = await db.update(movements).set({ name, category, amount, type, date }).where(eq(movements.id, id)).returning();
+      if (!row) throw new Error('No movement to update');
       return toMovement(row);
     },
   };

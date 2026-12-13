@@ -13,7 +13,12 @@ import type { ReactNode } from 'react';
 import { AccessibilityInfo } from 'react-native';
 
 const mockBack = jest.fn();
-jest.mock('expo-router', () => ({ useRouter: () => ({ back: mockBack }) }));
+let mockParams: { id?: string } = {};
+jest.mock('expo-router', () => ({
+  Stack: { Screen: () => null },
+  useLocalSearchParams: () => mockParams,
+  useRouter: () => ({ back: mockBack }),
+}));
 jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);
 
 let services: Services;
@@ -27,6 +32,7 @@ const REAL_TIMERS = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval
 beforeEach(async () => {
   jest.useFakeTimers({ now: new Date(2026, 10, 25, 12), doNotFake: [...REAL_TIMERS] });
   mockBack.mockClear();
+  mockParams = {};
   await (Storage as any).clear();
   services = createServices(await createTestDb());
   queryClient = createQueryClient();
@@ -117,5 +123,59 @@ describe('Movement form modal', () => {
 
     expect(mockBack).toHaveBeenCalledTimes(1);
     expect(await services.movements.list()).toEqual([]);
+  });
+});
+
+describe('Movement form modal, editing', () => {
+  const lunch = { name: 'Almuerzo', amount: 4500, type: 'expense' as const, category: 'Comida', date: '2026-11-20' };
+
+  async function openSaved() {
+    const saved = await services.movements.record(lunch);
+    mockParams = { id: String(saved.id) };
+    await render(<MovementFormModal />, { wrapper: Wrapper });
+    return saved;
+  }
+
+  it('shows the saved values, amount included when amounts are hidden, and saves the changes', async () => {
+    await (Storage as any).setItem('mask-amounts', 'true');
+    const saved = await openSaved();
+
+    await fireEvent.changeText(await screen.findByDisplayValue('4500'), '8000');
+    await fireEvent.changeText(screen.getByDisplayValue('Almuerzo'), 'Cena');
+    await fireEvent.press(screen.getByLabelText('Guardar'));
+
+    await waitFor(() => expect(mockBack).toHaveBeenCalledTimes(1));
+    expect(await services.movements.list()).toEqual([{ ...saved, name: 'Cena', amount: 8000 }]);
+  });
+
+  it('leaves the movement as it was on cancel', async () => {
+    const saved = await openSaved();
+
+    await fireEvent.changeText(await screen.findByDisplayValue('Almuerzo'), 'Cena');
+    await fireEvent.press(screen.getByLabelText('Cancelar'));
+
+    expect(await services.movements.list()).toEqual([saved]);
+  });
+
+  it('shows the other movement when the id changes while the form is open', async () => {
+    const first = await services.movements.record(lunch);
+    const second = await services.movements.record({ ...lunch, name: 'Cine' });
+    mockParams = { id: String(first.id) };
+    const view = await render(<MovementFormModal />, { wrapper: Wrapper });
+    expect(await screen.findByDisplayValue('Almuerzo')).toBeTruthy();
+
+    mockParams = { id: String(second.id) };
+    await view.rerender(<MovementFormModal />);
+    await fireEvent.press(screen.getByLabelText('Guardar'));
+
+    await waitFor(() => expect(mockBack).toHaveBeenCalledTimes(1));
+    expect(await services.movements.list()).toEqual([first, second]);
+  });
+
+  it('says so when the movement no longer exists', async () => {
+    mockParams = { id: '99' };
+    await render(<MovementFormModal />, { wrapper: Wrapper });
+
+    expect(await screen.findByText('Ese gasto ya no existe.')).toBeTruthy();
   });
 });
