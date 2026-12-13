@@ -93,7 +93,7 @@ describe('MovementList', () => {
 
   it('shows the empty state when there are no movements', async () => {
     await renderList([]);
-    expect(screen.getByText('Aún no hay gastos')).toBeTruthy();
+    expect(screen.getByText('Aún no hay movimientos')).toBeTruthy();
   });
 
   // Dates and names are out of sorted order, so any re-sorting would fail these.

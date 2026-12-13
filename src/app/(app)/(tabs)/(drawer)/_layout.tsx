@@ -34,8 +34,9 @@ export default function DrawerLayout() {
     >
       <Drawer.Screen name="index" options={{ title: t.screens.home }} />
       <Drawer.Screen name="balance" options={{ title: t.screens.balance }} />
-      <Drawer.Screen name="ingresos" options={{ title: t.screens.income }} />
-      <Drawer.Screen name="gastos" options={{ title: t.screens.expenses }} />
+      {/* Hidden until income can be recorded. */}
+      <Drawer.Screen name="ingresos" options={{ title: t.screens.income, drawerItemStyle: { display: 'none' } }} />
+      <Drawer.Screen name="gastos" options={{ title: t.screens.movements }} />
       <Drawer.Screen name="compras-planeadas" options={{ title: t.screens.plannedPurchases }} />
       <Drawer.Screen name="gastos-recurrentes" options={{ title: t.screens.recurringExpenses }} />
       <Drawer.Screen name="ahorros" options={{ title: t.screens.savings }} />
