@@ -31,9 +31,6 @@ function Transcript({ agent }: { agent: VoiceAgent }) {
       ref={scrollRef}
       contentContainerStyle={styles.chatArea}
       onContentSizeChange={() => scrollRef.current?.scrollToEnd({ animated: true })}>
-      <AppText variant="caption" tone="tertiary" style={styles.center}>
-        {t.agent.historyNotice}
-      </AppText>
       {visible.length === 0 && (
         <View style={styles.intro}>
           <AppText variant="title" style={styles.center}>
@@ -73,6 +70,9 @@ function ControlBar({ agent }: { agent: VoiceAgent }) {
       )}
       <AgentStatus phase={phase} />
       <VoiceButton phase={phase} locked={draftOpen} onPressIn={startListening} onPressOut={stopListening} />
+      <AppText variant="caption" tone="tertiary" style={styles.center}>
+        {t.agent.historyNotice}
+      </AppText>
     </View>
   );
 }
@@ -92,13 +92,13 @@ export function VoiceAgentScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: color.background.canvas },
   chatArea: { padding: space[4], gap: space[3] },
-  intro: { gap: space[2], paddingBottom: space[8], paddingHorizontal: space[4] },
+  intro: { gap: space[2], paddingVertical: space[8], paddingHorizontal: space[4] },
   center: { textAlign: 'center' },
   controlBar: {
     gap: space[3],
     paddingHorizontal: space[4],
     paddingTop: space[3],
-    paddingBottom: space[1],
+    paddingBottom: space[4],
     backgroundColor: color.surface.default,
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: color.border.subtle,
