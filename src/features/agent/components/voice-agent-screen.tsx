@@ -2,6 +2,7 @@ import { AppText } from '@/components/ui/app-text';
 import { InlineBanner } from '@/components/ui/inline-banner';
 import { Messages, useT } from '@/i18n';
 import { color, space } from '@/theme';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { type ComponentRef, useRef } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -23,15 +24,15 @@ function describeError(err: unknown, t: Messages): string {
 function Transcript({ agent }: { agent: VoiceAgent }) {
   const t = useT();
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
-  const { messages, partialAnswer, draft, confirmDraft, discardDraft } = agent;
-  const visibleMessages = messages.filter(isDisplayable);
+  const { chat, partialAnswer, confirmDraft, discardDraft, changeCard } = agent;
+  const visible = chat.filter((item) => item.kind === 'draft' || isDisplayable(item.message));
 
   return (
     <ScrollView
       ref={scrollRef}
       contentContainerStyle={styles.chatArea}
       onContentSizeChange={() => scrollRef.current?.scrollToEnd({ animated: true })}>
-      {visibleMessages.length === 0 && !draft && (
+      {visible.length === 0 && (
         <View style={styles.intro}>
           <AppText variant="title" style={styles.center}>
             {t.agent.introTitle}
@@ -41,13 +42,35 @@ function Transcript({ agent }: { agent: VoiceAgent }) {
           </AppText>
         </View>
       )}
-      {visibleMessages.map((message, i) => (
-        <MessageBubble key={i} message={message} />
-      ))}
+      {/* The history only grows at the end, so a message's position is a stable key. */}
+      {visible.map((item, i) =>
+        item.kind === 'message' ? (
+          <MessageBubble key={i} message={item.message} />
+        ) : (
+          <ConfirmationCard
+            key={`draft-${item.draft.id}`}
+            draft={item.draft}
+            onConfirm={(values) => confirmDraft(item.draft.id, values)}
+            onDiscard={() => discardDraft(item.draft.id)}
+            onCardChange={(change) => changeCard(item.draft.id, change)}
+          />
+        ),
+      )}
       {partialAnswer ? <MessageBubble message={{ role: 'assistant', content: partialAnswer }} streaming /> : null}
-      {/* Keyed on the draft id so each new dictation resets the form. */}
-      {draft && <ConfirmationCard key={draft.id} draft={draft} onConfirm={confirmDraft} onDiscard={discardDraft} />}
     </ScrollView>
+  );
+}
+
+/** Pinned above the chat, so it stays in sight as the history grows. */
+function HistoryNotice() {
+  const t = useT();
+  return (
+    <View style={styles.notice}>
+      <MaterialCommunityIcons name="history" size={16} color={color.text.secondary} />
+      <AppText variant="caption" tone="secondary" style={styles.noticeText}>
+        {t.agent.historyNotice}
+      </AppText>
+    </View>
   );
 }
 
@@ -59,7 +82,7 @@ function ControlBar({ agent }: { agent: VoiceAgent }) {
       {phase === 'error' && error != null && (
         <InlineBanner tone="danger" message={describeError(error, t)} actionLabel={t.agent.retry} onAction={dismissError} />
       )}
-      <AgentStatus phase={phase} />
+      <AgentStatus phase={phase} locked={draftOpen} />
       <VoiceButton phase={phase} locked={draftOpen} onPressIn={startListening} onPressOut={stopListening} />
     </View>
   );
@@ -71,6 +94,7 @@ export function VoiceAgentScreen() {
   const agent = useVoiceAgent();
   return (
     <View style={[styles.container, { paddingBottom: insets.bottom }]}>
+      <HistoryNotice />
       <Transcript agent={agent} />
       <ControlBar agent={agent} />
     </View>
@@ -80,8 +104,17 @@ export function VoiceAgentScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: color.background.canvas },
   chatArea: { padding: space[4], gap: space[3] },
-  intro: { gap: space[2], paddingVertical: space[8], paddingHorizontal: space[4] },
+  intro: { gap: space[2], paddingBottom: space[8], paddingHorizontal: space[4] },
   center: { textAlign: 'center' },
+  notice: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: space[2],
+    paddingHorizontal: space[4],
+    paddingTop: space[2],
+  },
+  noticeText: { flexShrink: 1 },
   controlBar: {
     gap: space[3],
     paddingHorizontal: space[4],

@@ -8,7 +8,8 @@ import type { AgentPhase } from '../model';
 
 type Label = { icon: 'microphone' | 'text-recognition' | 'brain'; text: string };
 
-function labelFor(phase: AgentPhase, t: Messages): Label | undefined {
+/** What the agent is doing; nothing while it waits for the user. */
+function activityFor(phase: AgentPhase, t: Messages): Label | undefined {
   switch (phase) {
     case 'listening':
       return { icon: 'microphone', text: t.agent.statusListening };
@@ -35,22 +36,28 @@ function ListeningTimer() {
   );
 }
 
-export function AgentStatus({ phase }: { phase: AgentPhase }) {
+type AgentStatusProps = {
+  phase: AgentPhase;
+  // A draft is waiting in the ConfirmationCard, so the mic is off.
+  locked: boolean;
+};
+
+/** The one line above the mic button: what the agent is doing or, while it waits, what to do. */
+export function AgentStatus({ phase, locked }: AgentStatusProps) {
   const t = useT();
-  const label = labelFor(phase, t);
-  const announcement = label?.text;
+  const activity = activityFor(phase, t);
+  // Everything but the idle hint is announced, so the hint isn't read out after every message.
+  const announcement = activity?.text ?? (locked ? t.agent.captionDraftOpen : undefined);
 
   useEffect(() => {
     if (announcement) AccessibilityInfo.announceForAccessibility(announcement);
   }, [announcement]);
 
-  if (!label) return null;
-
   return (
-    <View style={styles.row} accessibilityLiveRegion="polite">
-      <MaterialCommunityIcons name={label.icon} size={16} color={color.text.secondary} />
-      <AppText variant="caption" tone="secondary">
-        {label.text}
+    <View style={styles.row} accessibilityLiveRegion={announcement ? 'polite' : 'none'}>
+      {activity && <MaterialCommunityIcons name={activity.icon} size={16} color={color.text.secondary} />}
+      <AppText variant="label" tone="secondary" style={styles.text}>
+        {announcement ?? t.agent.captionIdle}
       </AppText>
       {phase === 'listening' && <ListeningTimer />}
     </View>
@@ -59,5 +66,6 @@ export function AgentStatus({ phase }: { phase: AgentPhase }) {
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space[2] },
+  text: { flexShrink: 1, textAlign: 'center' },
   timer: { fontVariant: ['tabular-nums'] },
 });

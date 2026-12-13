@@ -10,7 +10,7 @@ import { createTestDb } from '@/test/testDb';
 import { addNewExpenseTurn, scriptedLLM } from '@/test/fake-llm';
 import { agentWrapper } from '@/test/agent-providers';
 import { QueryClient } from '@tanstack/react-query';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 
 const mockTranscribe = jest.fn();
 const mockStart = jest.fn(async () => {});
@@ -55,10 +55,12 @@ const expectLoggedError = () => jest.spyOn(console, 'error').mockImplementation(
 
 type AskLLM = ReturnType<typeof scriptedLLM>['askLLM'];
 
+// `closeScreen` and `reopenScreen` unmount and mount the screen under the same providers, as the modal does.
 async function renderScreen(askLLM: AskLLM) {
-  await render(<VoiceAgentApp />, {
+  const view = await render(<VoiceAgentApp />, {
     wrapper: agentWrapper({ askLLM, speechToText: { transcribe: mockTranscribe }, queryClient, services }),
   });
+  return { closeScreen: () => view.rerender(<></>), reopenScreen: () => view.rerender(<VoiceAgentApp />) };
 }
 
 async function speak() {
@@ -71,6 +73,7 @@ describe('voice agent screen', () => {
   it('turns speech into a draft, and saves it only when the user confirms', async () => {
     await renderScreen(scriptedLLM([addNewExpenseTurn({ name: 'Almuerzo', amount: '4.500' })]).askLLM);
     expect(screen.getByText('¿Qué gasto quieres registrar?')).toBeTruthy();
+    expect(screen.getByText('Mantén para hablar')).toBeTruthy();
 
     await speak();
 
@@ -80,16 +83,141 @@ describe('voice agent screen', () => {
     expect(screen.getByText('Revisa antes de guardar')).toBeTruthy();
     // The microphone stays locked while the draft is open, and nothing is saved yet.
     expect(screen.getByLabelText('Guarda o descarta el gasto primero').props.accessibilityState).toMatchObject({ disabled: true });
+    expect(screen.getByText('Guarda o descarta el gasto primero')).toBeTruthy();
+    expect(screen.queryByText('Mantén para hablar')).toBeNull();
     expect(await services.movements.list()).toEqual([]);
 
     await fireEvent.press(screen.getByLabelText('Comida'));
     await fireEvent.press(screen.getByLabelText('Guardar'));
 
     expect(await screen.findByText('Guardado: Almuerzo')).toBeTruthy();
+    expect(screen.getByText('Mantén para hablar')).toBeTruthy();
     expect(await services.movements.list()).toEqual([
       expect.objectContaining({ name: 'Almuerzo', amount: 4500, type: 'expense', category: 'Comida', date: '2026-11-25' }),
     ]);
     expect(screen.getByLabelText('Mantén presionado para dictar un gasto').props.accessibilityState).toMatchObject({ disabled: false });
+  });
+
+  it('keeps each resolved card under the message that created it', async () => {
+    const turn = addNewExpenseTurn({ name: 'Almuerzo', amount: '4.500' });
+    await renderScreen(scriptedLLM([turn, turn, turn]).askLLM);
+
+    await speak();
+    await fireEvent.press(await screen.findByLabelText('Descartar'));
+    await speak();
+    await fireEvent.press(await screen.findByLabelText('Comida'));
+    await fireEvent.press(screen.getByLabelText('Guardar'));
+    await screen.findByText('Guardado: Almuerzo');
+    await speak();
+    await fireEvent.press(await screen.findByLabelText('Descartar'));
+
+    // What was said and what became of each card, in the order on screen. Bubble text ends in a hair space.
+    const shown = screen.getAllByText(/^(Gasté 4\.500 en un almuerzo|Descartado|Guardado: Almuerzo)$/);
+    expect(shown.map((node) => String(node.props.children).trim())).toEqual([
+      TRANSCRIPT, 'Descartado',
+      TRANSCRIPT, 'Guardado: Almuerzo',
+      TRANSCRIPT, 'Descartado',
+    ]);
+  });
+
+  it('keeps the history when the screen is closed and reopened', async () => {
+    const { closeScreen, reopenScreen } = await renderScreen(
+      scriptedLLM([addNewExpenseTurn({ name: 'Almuerzo', amount: '4.500' })]).askLLM,
+    );
+    await speak();
+    await fireEvent.press(await screen.findByLabelText('Descartar'));
+
+    await closeScreen();
+    expect(screen.queryByText('Descartado')).toBeNull();
+    await reopenScreen();
+
+    expect(screen.getByLabelText(`Tú: ${TRANSCRIPT}`)).toBeTruthy();
+    expect(screen.getByText('Descartado')).toBeTruthy();
+    expect(screen.queryByText('¿Qué gasto quieres registrar?')).toBeNull();
+  });
+
+  it('keeps the edits of an open card when the screen is closed and reopened', async () => {
+    const { closeScreen, reopenScreen } = await renderScreen(
+      scriptedLLM([addNewExpenseTurn({ name: 'Almuerzo', amount: '4.500' })]).askLLM,
+    );
+    await speak();
+    await fireEvent.press(await screen.findByLabelText('Nombre: Almuerzo'));
+    await fireEvent.changeText(screen.getByDisplayValue('4500'), '8000');
+    await fireEvent.press(screen.getByLabelText('Comida'));
+
+    await closeScreen();
+    await reopenScreen();
+    expect(screen.getByDisplayValue('8000')).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText('Guardar'));
+
+    expect(await screen.findByText('Guardado: Almuerzo')).toBeTruthy();
+    expect(await services.movements.list()).toEqual([expect.objectContaining({ amount: 8000, category: 'Comida' })]);
+  });
+
+  it('still says why a save was refused after the screen is reopened', async () => {
+    const { closeScreen, reopenScreen } = await renderScreen(
+      scriptedLLM([addNewExpenseTurn({ name: 'Almuerzo', amount: '4.500' })]).askLLM,
+    );
+    await speak();
+    await fireEvent.press(await screen.findByLabelText('Nombre: Almuerzo'));
+    await fireEvent.changeText(screen.getByDisplayValue('4500'), '');
+    await fireEvent.press(screen.getByLabelText('Comida'));
+    await fireEvent.press(screen.getByLabelText('Guardar'));
+
+    await closeScreen();
+    await reopenScreen();
+
+    expect(screen.getByText('Ingresa un monto.')).toBeTruthy();
+    expect(screen.getByText('Revisa los campos marcados.')).toBeTruthy();
+  });
+
+  it('finishes a message sent before the screen closed, and keeps the mic busy until then', async () => {
+    let finish!: () => void;
+    const answer = scriptedLLM([addNewExpenseTurn({ name: 'Almuerzo', amount: '4.500' })]).askLLM;
+    const askLLM = jest.fn(async (...request: Parameters<AskLLM>) => {
+      await new Promise<void>((resolve) => (finish = resolve));
+      return answer(...request);
+    }) as unknown as AskLLM;
+    const { closeScreen, reopenScreen } = await renderScreen(askLLM);
+    await speak();
+
+    await closeScreen();
+    await reopenScreen();
+
+    expect(screen.getByText('Interpretando…')).toBeTruthy();
+    expect(screen.queryByText('Mantén para hablar')).toBeNull();
+    expect(screen.getByLabelText('Mantén presionado para dictar un gasto').props.accessibilityState).toMatchObject({ disabled: true });
+    await act(async () => finish());
+    expect(await screen.findByText('Revisa antes de guardar')).toBeTruthy();
+  });
+
+  it('keeps the error of a message that failed while the screen was closed, until retried', async () => {
+    expectLoggedError();
+    let fail!: () => void;
+    const askLLM = jest.fn(
+      () => new Promise((_resolve, reject) => (fail = () => reject(new Error('Agent is being used.')))),
+    ) as unknown as AskLLM;
+    const { closeScreen, reopenScreen } = await renderScreen(askLLM);
+    await speak();
+
+    await closeScreen();
+    await act(async () => fail());
+    await reopenScreen();
+
+    expect(screen.getByText('No se pudo procesar lo que dijiste. Inténtalo de nuevo.')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Reintentar'));
+    expect(screen.queryByText('No se pudo procesar lo que dijiste. Inténtalo de nuevo.')).toBeNull();
+  });
+
+  it('says the history ends with the app, before and after the first message', async () => {
+    await renderScreen(scriptedLLM([{ text: 'Hola' }]).askLLM);
+    const notice = 'El historial se borra al cerrar la app';
+    expect(screen.getByText(notice)).toBeTruthy();
+
+    await speak();
+
+    await screen.findByLabelText('Asistente: Hola');
+    expect(screen.getByText(notice)).toBeTruthy();
   });
 
   it('keeps a draft that fails validation open, shows the field error and saves nothing', async () => {

@@ -4,7 +4,7 @@ import { ScrollView, StyleSheet, View, ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 /** Height of the bottom tab bar, which holds the record button (the record bar), without the safe-area inset. */
-export const TAB_BAR_HEIGHT = 64;
+export const TAB_BAR_HEIGHT = 72;
 
 /** Space the floating record bar takes at the bottom of the screen: its height plus the bottom safe-area inset. */
 export function useRecordBarInset() {

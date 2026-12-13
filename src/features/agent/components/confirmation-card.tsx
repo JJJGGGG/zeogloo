@@ -5,13 +5,23 @@ import { InlineBanner } from '@/components/ui/inline-banner';
 import { MoneyText } from '@/components/ui/money-text';
 import { formatDate, fromIsoDate, toIsoDate } from '@/domain/dates';
 import { useLanguageSetting } from '@/hooks/use-language-setting';
-import type { MovementFieldErrors } from '@/features/movements';
 import { useT } from '@/i18n';
 import { minTouchTarget, space } from '@/theme';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { type Draft, type DraftForm, type DraftResult, type DraftValues, editedDraftValues, reviewedDraftValues, toDraftForm } from '../model';
+import {
+  type CardState,
+  type Draft,
+  type DraftFailure,
+  type DraftForm,
+  type DraftResult,
+  type DraftValues,
+  editedDraftValues,
+  reviewedDraftValues,
+  withCardField,
+  withSaveFailure,
+} from '../model';
 import { CategoryPicker, DraftEditForm, fieldErrorTexts, ReviewRow } from './draft-fields';
 import { DraftOutcome } from './draft-outcome';
 
@@ -19,49 +29,46 @@ type ConfirmationCardProps = {
   draft: Draft;
   onConfirm: (values: DraftValues) => Promise<DraftResult>;
   onDiscard: () => void;
+  onCardChange: (change: (card: CardState) => CardState) => void;
 };
 
-/** The draft form's state: values, translated field errors, the failure banner and edit mode. */
-function useDraftForm(draft: Draft, onConfirm: ConfirmationCardProps['onConfirm']) {
+/** The card's actions, and its failure banner and field errors in the current language. */
+function useDraftCard({ draft, onConfirm, onCardChange }: ConfirmationCardProps) {
   const t = useT();
-  const [editing, setEditing] = useState(false);
-  const [form, setForm] = useState<DraftForm>(() => toDraftForm(draft.values));
-  const [errors, setErrors] = useState<MovementFieldErrors>({});
-  const [message, setMessage] = useState<string | null>(null);
+  const { form, editing, fieldErrors, failure } = draft.card;
+  const banners = { invalid: t.confirmation.checkFields, saveFailed: t.confirmation.saveFailed };
 
-  const set = (field: keyof DraftForm) => (value: string) => {
-    setForm((f) => ({ ...f, [field]: value }));
-    setErrors((e) => ({ ...e, [field]: undefined }));
-  };
+  const fail = (result: DraftFailure) => onCardChange((card) => withSaveFailure(card, result));
 
   async function submit(values: DraftValues) {
     const result = await onConfirm(values);
-    if (result.ok) return;
-    if (result.reason === 'saveFailed') {
-      setMessage(t.confirmation.saveFailed);
-      return;
-    }
-    setErrors(result.fieldErrors);
-    setMessage(t.confirmation.checkFields);
-    setEditing(true);
+    if (!result.ok) fail(result);
   }
 
   async function save() {
-    setMessage(null);
+    onCardChange((card) => ({ ...card, failure: null }));
     if (!editing) return submit(reviewedDraftValues(draft.values, form));
     const edited = editedDraftValues(draft.values, form);
     if (edited.ok) return submit(edited.values);
-    setErrors(edited.fieldErrors);
-    setMessage(t.confirmation.checkFields);
+    fail({ ok: false, reason: 'invalid', fieldErrors: edited.fieldErrors });
   }
 
-  return { editing, startEditing: () => setEditing(true), form, errors: fieldErrorTexts(t, errors), message, set, save };
+  return {
+    form,
+    editing,
+    errors: fieldErrorTexts(t, fieldErrors),
+    message: failure && banners[failure],
+    startEditing: () => onCardChange((card) => ({ ...card, editing: true })),
+    set: (field: keyof DraftForm) => (value: string) => onCardChange((card) => withCardField(card, field, value)),
+    save,
+  };
 }
 
-export function ConfirmationCard({ draft, onConfirm, onDiscard }: ConfirmationCardProps) {
+export function ConfirmationCard(props: ConfirmationCardProps) {
+  const { draft, onDiscard } = props;
   const { language } = useLanguageSetting();
   const t = useT();
-  const { editing, startEditing, form, errors, message, set, save } = useDraftForm(draft, onConfirm);
+  const { editing, startEditing, form, errors, message, set, save } = useDraftCard(props);
   const [pickingDate, setPickingDate] = useState(false);
 
   if (draft.status === 'saved' || draft.status === 'discarded') return <DraftOutcome draft={draft} />;

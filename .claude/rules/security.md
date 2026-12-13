@@ -40,8 +40,8 @@ The `security-reviewer` agent checks these rules. How to work with secrets is in
 
 ## Known issues
 
-- `src/features/agent/hooks.ts:46` logs save errors in all builds, and those errors may include the query parameters (name, amount). Drizzle's `DrizzleQueryError` carries them, but in the installed version the `expo-sqlite` driver appears not to throw it (from reading the code, not run), and what the native error contains has not been checked. It is fixed in a separate `fix/` branch.
-- `src/features/agent/hooks.ts:84` also logs agent and recording errors in all builds; what native Whisper and llama errors contain has not been checked.
+- `confirmDraft` in `src/features/agent/hooks.ts` logs save errors in all builds, and those errors may include the query parameters (name, amount). Drizzle's `DrizzleQueryError` carries them, but in the installed version the `expo-sqlite` driver appears not to throw it (from reading the code, not run), and what the native error contains has not been checked. It is fixed in a separate `fix/` branch.
+- `useBusyPhase` in the same file also logs agent and recording errors in all builds; what native Whisper and llama errors contain has not been checked.
 - The security review skips `*.test.ts` and `*.test.tsx` files, but expo-router would load one placed under `src/app/` as a route and bundle it; none exists today. Not fixed and not accepted yet.
 
 ## Open items

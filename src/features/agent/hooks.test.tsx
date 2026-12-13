@@ -8,7 +8,7 @@ import { act, renderHook } from '@testing-library/react-native';
 import type { ContextType } from 'react';
 import { ZodError } from 'zod';
 import { useVoiceAgent } from './hooks';
-import { buildMovementsSystemPrompt, type DraftValues } from './model';
+import { buildMovementsSystemPrompt, type ChatItem, type DraftValues } from './model';
 
 let mockOnRecorded: (audio: ArrayBuffer) => Promise<void>;
 
@@ -48,6 +48,9 @@ async function setup(turns: ScriptedTurn[], transcript = 'gasté 4500 en almuerz
 
 const record = () => act(() => mockOnRecorded(new ArrayBuffer(8)));
 
+const draftsIn = (chat: ChatItem[]) => chat.flatMap((item) => (item.kind === 'draft' ? [item.draft] : []));
+const messagesIn = (chat: ChatItem[]) => chat.flatMap((item) => (item.kind === 'message' ? [item.message] : []));
+
 beforeEach(() => {
   jest.useFakeTimers({ now: new Date(2026, 10, 25, 12), doNotFake: [...REAL_TIMERS] });
   register.mockReset();
@@ -67,10 +70,10 @@ describe('useVoiceAgent', () => {
 
     await record();
 
-    expect(hook.result.current.draft).toEqual({ id: 1, status: 'review', values: staged });
-    expect(hook.result.current.messages).toEqual([
-      { role: 'user', content: 'gasté 4500 en almuerzo' },
-      { role: 'assistant', content: 'Revisa el gasto y confírmalo.' },
+    expect(hook.result.current.chat).toEqual([
+      { kind: 'message', message: { role: 'user', content: 'gasté 4500 en almuerzo' } },
+      { kind: 'message', message: { role: 'assistant', content: 'Revisa el gasto y confírmalo.' } },
+      { kind: 'draft', draft: expect.objectContaining({ id: 1, status: 'review', values: staged }) },
     ]);
     expect(hook.result.current.phase).toBe('idle');
     expect(requests).toHaveLength(1);
@@ -86,7 +89,7 @@ describe('useVoiceAgent', () => {
     expect(hook.result.current.draftOpen).toBe(true);
 
     await act(async () => {
-      await hook.result.current.confirmDraft(values);
+      await hook.result.current.confirmDraft(1, values);
     });
     expect(hook.result.current.draftOpen).toBe(false);
     await record();
@@ -112,12 +115,12 @@ describe('useVoiceAgent', () => {
 
     let result: any;
     await act(async () => {
-      result = await hook.result.current.confirmDraft(values);
+      result = await hook.result.current.confirmDraft(1, values);
     });
 
     expect(result).toEqual({ ok: true });
     expect(register).toHaveBeenCalledWith(values);
-    expect(hook.result.current.draft).toEqual({ id: 1, status: 'saved', values: { id: 7, ...values } });
+    expect(draftsIn(hook.result.current.chat)).toEqual([expect.objectContaining({ id: 1, status: 'saved', values: { id: 7, ...values } })]);
     expect(invalidate).toHaveBeenCalledWith({ queryKey: queryKeys.movements.all });
   });
 
@@ -128,11 +131,11 @@ describe('useVoiceAgent', () => {
 
     let result: any;
     await act(async () => {
-      result = await hook.result.current.confirmDraft({ ...values, name: 'P' });
+      result = await hook.result.current.confirmDraft(1, { ...values, name: 'P' });
     });
 
     expect(result).toEqual({ ok: false, reason: 'invalid', fieldErrors: { name: 'tooShort' } });
-    expect(hook.result.current.draft?.status).toBe('review');
+    expect(draftsIn(hook.result.current.chat)[0]?.status).toBe('review');
   });
 
   // record runs the real validation and "saves" only what passes it (service.test.ts checks nothing is stored).
@@ -144,11 +147,11 @@ describe('useVoiceAgent', () => {
     let result: any;
     await act(async () => {
       // Bypasses DraftValues on purpose: the validation must reject amounts the type would forbid.
-      result = await hook.result.current.confirmDraft({ ...values, amount } as unknown as DraftValues);
+      result = await hook.result.current.confirmDraft(1, { ...values, amount } as unknown as DraftValues);
     });
 
     expect(result).toEqual({ ok: false, reason: 'invalid', fieldErrors: { amount: 'invalid' } });
-    expect(hook.result.current.draft?.status).toBe('review');
+    expect(draftsIn(hook.result.current.chat)[0]?.status).toBe('review');
   });
 
   it('confirmDraft reports other errors as a save failure and logs them', async () => {
@@ -160,31 +163,33 @@ describe('useVoiceAgent', () => {
 
     let result: any;
     await act(async () => {
-      result = await hook.result.current.confirmDraft(values);
+      result = await hook.result.current.confirmDraft(1, values);
     });
 
     expect(result).toEqual({ ok: false, reason: 'saveFailed' });
     expect(log).toHaveBeenCalledWith('Failed to save the draft:', err);
-    expect(hook.result.current.draft?.status).toBe('review');
+    expect(draftsIn(hook.result.current.chat)[0]?.status).toBe('review');
     log.mockRestore();
   });
 
-  it('gives each staged draft a new id, even with the same values', async () => {
+  it('keeps a resolved card where it was and adds the new one below', async () => {
     const turn = addNewExpenseTurn({ name: 'Almuerzo', amount: '4500' });
     const { hook } = await setup([turn, turn]);
     await record();
-    await act(async () => hook.result.current.discardDraft());
+    await act(async () => hook.result.current.discardDraft(1));
     await record();
 
-    expect(hook.result.current.draft).toEqual({ id: 2, status: 'review', values: staged });
+    expect(hook.result.current.chat.map((item) => (item.kind === 'draft' ? item.draft.status : item.message.role))).toEqual([
+      'user', 'assistant', 'discarded', 'user', 'assistant', 'review',
+    ]);
   });
 
   it('discardDraft marks the draft discarded', async () => {
     const { hook } = await setup([addNewExpenseTurn(values)]);
     await record();
 
-    await act(async () => hook.result.current.discardDraft());
-    expect(hook.result.current.draft?.status).toBe('discarded');
+    await act(async () => hook.result.current.discardDraft(1));
+    expect(draftsIn(hook.result.current.chat)[0]?.status).toBe('discarded');
     expect(hook.result.current.draftOpen).toBe(false);
   });
 
@@ -223,7 +228,7 @@ describe('useVoiceAgent', () => {
 
     expect(hook.result.current.phase).toBe('error');
     expect(hook.result.current.error).toEqual(new Error('Agent is being used.'));
-    expect(hook.result.current.messages).toEqual([{ role: 'user', content: 'x' }]);
+    expect(messagesIn(hook.result.current.chat)).toEqual([{ role: 'user', content: 'x' }]);
     expect(hook.result.current.partialAnswer).toBe('');
 
     await act(async () => hook.result.current.dismissError());
@@ -240,7 +245,7 @@ describe('useVoiceAgent', () => {
 
     expect(hook.result.current.phase).toBe('error');
     expect(hook.result.current.error).toEqual(new Error('boom'));
-    expect(hook.result.current.messages).toEqual([]);
+    expect(hook.result.current.chat).toEqual([]);
     expect(askLLM).not.toHaveBeenCalled();
   });
 

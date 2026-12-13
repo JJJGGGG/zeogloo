@@ -6,6 +6,7 @@ import { loadWhisperModel } from '@/utils/whisper/load-whisper-model';
 import { createWhisperSpeechToText } from '@/utils/whisper/whisper-speech-to-text';
 import { type ReactNode, useEffect, useState } from 'react';
 import { AgentContext, type AgentModelsStatus, type ModelStatus } from './agent-context';
+import { ChatSessionProvider } from './chat-session';
 import { createAgentService, type LanguageModel, type SpeechToText } from './service';
 
 /** A loaded native model: the adapter the service uses, and how to free the native context. */
@@ -70,7 +71,12 @@ export function AgentServiceProvider({ speechToText, languageModel, models, chil
     speechToText && languageModel
       ? createAgentService({ speechToText, languageModel, today: getTodayDate, language: getLanguageSetting })
       : null;
-  return <AgentContext.Provider value={{ models, service }}>{children}</AgentContext.Provider>;
+  return (
+    <AgentContext.Provider value={{ models, service }}>
+      {/* A provider of its own, so streamed tokens don't re-render what only reads the models. */}
+      <ChatSessionProvider>{children}</ChatSessionProvider>
+    </AgentContext.Provider>
+  );
 }
 
 /** Downloads and loads Whisper and the LLM on app start, and releases them on unmount. */

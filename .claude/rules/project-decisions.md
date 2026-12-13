@@ -31,3 +31,10 @@ description: Decisions that apply to the whole app (on-device processing, React 
     - The file is a third-party quantization (`unsloth/Qwen3.5-2B-GGUF`), pinned as in `security.md`.
     - Installs that had the earlier model keep its file (about 1.1 GB); nothing deletes it.
     - Measures and the other candidates are in `docs/benchmarks/agent-benchmark.md`.
+- **Decision (2026-12-13):** The record screen's history (messages and draft cards) is kept in memory while the app runs and is never saved to disk. (user)
+  - **Why:** SCRUM-38 asks for a history that survives closing the record screen but not closing the app.
+  - **Implications:**
+    - Closing the app or restarting the phone clears it; this may change later.
+    - A message still being processed when the screen closes finishes into the history, and an open card keeps its edits.
+    - The history shows names and amounts as said or typed, even with amounts masked, and has no clear button.
+    - It is display only: each message still starts with no context (see the one-message decision above).

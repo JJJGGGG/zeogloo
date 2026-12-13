@@ -25,6 +25,8 @@ export default function TabLayout() {
           title: t.screens.home,
           // Not `href: null`: since expo-router 58 that hides the tab, and a focused hidden tab redirects to agent-trigger.
           tabBarButton: () => null,
+          // The empty item would still take half the bar and push the launcher off center.
+          tabBarItemStyle: styles.hiddenTab,
         }}
       />
 
@@ -40,6 +42,7 @@ export default function TabLayout() {
 }
 
 const styles = StyleSheet.create({
+  hiddenTab: { display: 'none' },
   tabBar: {
     position: 'absolute',
     left: 0,

@@ -1,20 +1,24 @@
 import { useRecordMovement } from '@/features/movements';
 import { useMicrophoneRecording } from '@/utils/audio/use-microphone-recording';
-import { useState } from 'react';
 import { type AgentModelsStatus, useAgentState } from './agent-context';
+import { useChatSession } from './chat-session';
 import {
   type AgentPhase,
+  type CardState,
   discardedDraft,
   type Draft,
   draftFailure,
   type DraftResult,
   type DraftValues,
-  isDraftOpen,
+  hasOpenDraft,
   type Message,
-  nextDraft,
   reopenedDraft,
   savedDraft,
   savingDraft,
+  withCard,
+  withChangedDraft,
+  withMessage,
+  withNewDraft,
 } from './model';
 import type { AgentService } from './service';
 
@@ -28,20 +32,33 @@ function requireService(service: AgentService | null): AgentService {
   return service;
 }
 
-/** The draft in the ConfirmationCard. Only confirmDraft saves, through the movements feature. */
-function useDraft() {
-  const recordMovement = useRecordMovement();
-  const [draft, setDraft] = useState<Draft | null>(null);
+/** Display-only history: nothing here is sent back to the model. */
+function useChatHistory() {
+  const { chat, setChat, partialAnswer, setPartialAnswer } = useChatSession();
 
-  async function confirmDraft(values: DraftValues): Promise<DraftResult> {
-    setDraft(savingDraft);
+  return {
+    /** What the screen shows of the history. */
+    view: { chat, partialAnswer, draftOpen: hasOpenDraft(chat) },
+    setPartialAnswer,
+    addMessage: (message: Message) => setChat((c) => withMessage(c, message)),
+    stageDraft: (values: DraftValues) => setChat((c) => withNewDraft(c, values)),
+    changeDraft: (id: number, change: (draft: Draft) => Draft) => setChat((c) => withChangedDraft(c, id, change)),
+  };
+}
+
+/** What the ConfirmationCards do. Only confirmDraft saves, through the movements feature. */
+function useDraftActions(changeDraft: ReturnType<typeof useChatHistory>['changeDraft']) {
+  const recordMovement = useRecordMovement();
+
+  async function confirmDraft(id: number, values: DraftValues): Promise<DraftResult> {
+    changeDraft(id, savingDraft);
     try {
       // Resolves after the movement list is refetched
       const movement = await recordMovement.mutateAsync(values);
-      setDraft((d) => savedDraft(d, movement));
+      changeDraft(id, (draft) => savedDraft(draft, movement));
       return { ok: true };
     } catch (err) {
-      setDraft(reopenedDraft);
+      changeDraft(id, reopenedDraft);
       const failure = draftFailure(err);
       if (failure.reason === 'saveFailed') console.error('Failed to save the draft:', err);
       return failure;
@@ -49,32 +66,14 @@ function useDraft() {
   }
 
   return {
-    draft,
-    draftOpen: isDraftOpen(draft),
-    stageDraft: (values: DraftValues) => setDraft((d) => nextDraft(d, values)),
     confirmDraft,
-    discardDraft: () => setDraft(discardedDraft),
+    discardDraft: (id: number) => changeDraft(id, discardedDraft),
+    changeCard: (id: number, change: (card: CardState) => CardState) => changeDraft(id, (draft) => withCard(draft, change)),
   };
 }
-
-/** Display-only transcript: nothing here is sent back to the model. */
-function useChatTranscript() {
-  const [messages, setMessages] = useState<Message[]>([]);
-  const [partialAnswer, setPartialAnswer] = useState('');
-
-  return {
-    messages,
-    partialAnswer,
-    addMessage: (message: Message) => setMessages((prev) => [...prev, message]),
-    setPartialAnswer,
-  };
-}
-
-type BusyPhase = Exclude<AgentPhase, 'listening'>;
 
 function useBusyPhase() {
-  const [busyPhase, setBusyPhase] = useState<BusyPhase>('idle');
-  const [error, setError] = useState<unknown>(null);
+  const { busyPhase, setBusyPhase, error, setError } = useChatSession();
 
   return {
     busyPhase,
@@ -117,22 +116,22 @@ function useListening(
  */
 export function useVoiceAgent() {
   const { service } = useAgentState();
-  const drafts = useDraft();
-  const chat = useChatTranscript();
+  const history = useChatHistory();
+  const drafts = useDraftActions(history.changeDraft);
   const busy = useBusyPhase();
 
   async function interpret(audio: ArrayBuffer) {
     const result = await requireService(service)
       .interpret(audio, {
         onTranscript: (text) => {
-          chat.addMessage({ role: 'user', content: text });
+          history.addMessage({ role: 'user', content: text });
           busy.setBusyPhase('processing');
         },
-        onToken: (token) => chat.setPartialAnswer(token.content || ''),
+        onToken: (token) => history.setPartialAnswer(token.content || ''),
       })
-      .finally(() => chat.setPartialAnswer(''));
-    if (result.draft) drafts.stageDraft(result.draft);
-    chat.addMessage({ role: 'assistant', content: result.reply });
+      .finally(() => history.setPartialAnswer(''));
+    history.addMessage({ role: 'assistant', content: result.reply });
+    if (result.draft) history.stageDraft(result.draft);
   }
 
   async function onRecorded(audio: ArrayBuffer) {
@@ -149,7 +148,7 @@ export function useVoiceAgent() {
   const phase: AgentPhase = isRecording ? 'listening' : busy.busyPhase;
 
   return {
-    ...chat,
+    ...history.view,
     ...drafts,
     phase,
     error: busy.error,

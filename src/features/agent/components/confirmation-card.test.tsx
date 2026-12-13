@@ -1,7 +1,8 @@
 import { SettingsProviders } from '@/test/providers';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import Storage from 'expo-sqlite/kv-store';
-import type { Draft, DraftResult, DraftValues } from '../model';
+import { useState } from 'react';
+import { type Draft, type DraftResult, type DraftValues, newCardState, withCard } from '../model';
 import { ConfirmationCard } from './confirmation-card';
 
 // The native picker is replaced by a button that "picks" 2026-11-20.
@@ -17,16 +18,30 @@ jest.mock('@react-native-community/datetimepicker', () => {
 });
 
 const values = { name: 'Almuerzo', amount: 4500, type: 'expense' as const, category: 'Comida', date: '2026-11-25' };
-const review: Draft = { id: 1, status: 'review', values };
+const draftOf = (status: Draft['status'], given: DraftValues = values): Draft => ({
+  id: 1,
+  status,
+  values: given,
+  card: newCardState(given),
+});
+const review = draftOf('review');
 // As the agent stages it: no category yet.
-const staged: Draft = { id: 1, status: 'review', values: { ...values, category: '' } };
+const staged = draftOf('review', { ...values, category: '' });
+
+type CardProps = Parameters<typeof ConfirmationCard>[0];
+
+// Holds the card's state, as the chat history does on the screen.
+function StatefulCard({ initial, ...actions }: Pick<CardProps, 'onConfirm' | 'onDiscard'> & { initial: Draft }) {
+  const [draft, setDraft] = useState(initial);
+  return <ConfirmationCard draft={draft} onCardChange={(change) => setDraft((d) => withCard(d, change))} {...actions} />;
+}
 
 async function renderCard(
   draft: Draft,
   onConfirm: (values: DraftValues) => Promise<DraftResult> = jest.fn(async () => ({ ok: true }) as DraftResult),
 ) {
   const onDiscard = jest.fn();
-  await render(<ConfirmationCard draft={draft} onConfirm={onConfirm} onDiscard={onDiscard} />, {
+  await render(<StatefulCard initial={draft} onConfirm={onConfirm} onDiscard={onDiscard} />, {
     wrapper: SettingsProviders,
   });
   return { onConfirm, onDiscard };
@@ -227,18 +242,18 @@ describe('ConfirmationCard', () => {
   });
 
   it('disables discard while saving', async () => {
-    await renderCard({ id: 1, status: 'saving', values });
+    await renderCard(draftOf('saving'));
     expect(screen.getByLabelText('Descartar').props.accessibilityState).toMatchObject({ disabled: true });
   });
 
   it('collapses to a saved confirmation', async () => {
-    await renderCard({ id: 1, status: 'saved', values });
+    await renderCard(draftOf('saved'));
     expect(screen.getByText('Guardado: Almuerzo')).toBeTruthy();
     expect(screen.queryByLabelText('Guardar')).toBeNull();
   });
 
   it('collapses to discarded', async () => {
-    await renderCard({ id: 1, status: 'discarded', values });
+    await renderCard(draftOf('discarded'));
     expect(screen.getByText('Descartado')).toBeTruthy();
   });
 });
