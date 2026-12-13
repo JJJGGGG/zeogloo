@@ -1,6 +1,5 @@
-import { AppText } from '@/components/ui/app-text';
 import { useT } from '@/i18n';
-import { color, elevation, radius, space } from '@/theme';
+import { color, elevation, radius } from '@/theme';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useEffect, useState } from 'react';
 import { AccessibilityInfo, ActivityIndicator, Animated, Pressable, StyleSheet, View } from 'react-native';
@@ -50,58 +49,44 @@ export function VoiceButton({ phase, locked = false, onPressIn, onPressOut }: Vo
     return () => loop.stop();
   }, [listening, reduceMotion, pulse]);
 
-  const caption = listening
-    ? t.agent.captionListening
-    : busy
-      ? t.agent.captionBusy
-      : locked
-        ? t.agent.captionDraftOpen
-        : t.agent.captionIdle;
-
   return (
-    <View style={styles.root}>
-      <View style={styles.stage}>
-        <Animated.View
-          pointerEvents="none"
-          style={[
-            styles.ring,
-            {
-              opacity: pulse,
-              transform: [{ scale: pulse.interpolate({ inputRange: [0, 1], outputRange: [1, 1.25] }) }],
-            },
-          ]}
-        />
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={listening ? t.agent.buttonListening : locked ? t.agent.captionDraftOpen : t.agent.buttonIdle}
-          accessibilityState={{ disabled, busy }}
-          disabled={disabled}
-          onPressIn={onPressIn}
-          onPressOut={onPressOut}
-          style={({ pressed }) => [
-            styles.button,
-            disabled ? styles.busy : elevation[2],
-            !disabled && { backgroundColor: pressed || listening ? color.action.primaryPressed : color.action.primary },
-          ]}>
-          {busy ? (
-            <ActivityIndicator color={color.text.secondary} />
-          ) : locked ? (
-            <MaterialCommunityIcons name="microphone-off" size={32} color={color.text.secondary} />
-          ) : (
-            <MaterialCommunityIcons name={listening ? 'stop' : 'microphone'} size={32} color={color.text.onAccent} />
-          )}
-        </Pressable>
-      </View>
-      <AppText variant="label" tone="secondary" compact>
-        {caption}
-      </AppText>
+    <View style={styles.stage}>
+      <Animated.View
+        pointerEvents="none"
+        style={[
+          styles.ring,
+          {
+            opacity: pulse,
+            transform: [{ scale: pulse.interpolate({ inputRange: [0, 1], outputRange: [1, 1.25] }) }],
+          },
+        ]}
+      />
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={listening ? t.agent.buttonListening : locked ? t.agent.captionDraftOpen : t.agent.buttonIdle}
+        accessibilityState={{ disabled, busy }}
+        disabled={disabled}
+        onPressIn={onPressIn}
+        onPressOut={onPressOut}
+        style={({ pressed }) => [
+          styles.button,
+          disabled ? styles.busy : elevation[2],
+          !disabled && { backgroundColor: pressed || listening ? color.action.primaryPressed : color.action.primary },
+        ]}>
+        {busy ? (
+          <ActivityIndicator color={color.text.secondary} />
+        ) : locked ? (
+          <MaterialCommunityIcons name="microphone-off" size={32} color={color.text.secondary} />
+        ) : (
+          <MaterialCommunityIcons name={listening ? 'stop' : 'microphone'} size={32} color={color.text.onAccent} />
+        )}
+      </Pressable>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { alignItems: 'center', gap: space[2] },
-  stage: { width: SIZE * 1.4, height: SIZE * 1.4, alignItems: 'center', justifyContent: 'center' },
+  stage: { width: SIZE * 1.4, height: SIZE * 1.4, alignSelf: 'center', alignItems: 'center', justifyContent: 'center' },
   ring: {
     position: 'absolute',
     width: SIZE,

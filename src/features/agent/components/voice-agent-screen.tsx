@@ -2,6 +2,7 @@ import { AppText } from '@/components/ui/app-text';
 import { InlineBanner } from '@/components/ui/inline-banner';
 import { Messages, useT } from '@/i18n';
 import { color, space } from '@/theme';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { type ComponentRef, useRef } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -60,6 +61,19 @@ function Transcript({ agent }: { agent: VoiceAgent }) {
   );
 }
 
+/** Pinned above the chat, so it stays in sight as the history grows. */
+function HistoryNotice() {
+  const t = useT();
+  return (
+    <View style={styles.notice}>
+      <MaterialCommunityIcons name="history" size={16} color={color.text.secondary} />
+      <AppText variant="caption" tone="secondary" style={styles.noticeText}>
+        {t.agent.historyNotice}
+      </AppText>
+    </View>
+  );
+}
+
 function ControlBar({ agent }: { agent: VoiceAgent }) {
   const t = useT();
   const { phase, error, dismissError, draftOpen, startListening, stopListening } = agent;
@@ -69,10 +83,13 @@ function ControlBar({ agent }: { agent: VoiceAgent }) {
         <InlineBanner tone="danger" message={describeError(error, t)} actionLabel={t.agent.retry} onAction={dismissError} />
       )}
       <AgentStatus phase={phase} />
+      {/* Above the button, like the status line, so the button doesn't move under the finger. */}
+      {draftOpen && (
+        <AppText variant="label" tone="secondary" style={styles.center}>
+          {t.agent.captionDraftOpen}
+        </AppText>
+      )}
       <VoiceButton phase={phase} locked={draftOpen} onPressIn={startListening} onPressOut={stopListening} />
-      <AppText variant="caption" tone="tertiary" style={styles.center}>
-        {t.agent.historyNotice}
-      </AppText>
     </View>
   );
 }
@@ -83,6 +100,7 @@ export function VoiceAgentScreen() {
   const agent = useVoiceAgent();
   return (
     <View style={[styles.container, { paddingBottom: insets.bottom }]}>
+      <HistoryNotice />
       <Transcript agent={agent} />
       <ControlBar agent={agent} />
     </View>
@@ -92,8 +110,17 @@ export function VoiceAgentScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: color.background.canvas },
   chatArea: { padding: space[4], gap: space[3] },
-  intro: { gap: space[2], paddingVertical: space[8], paddingHorizontal: space[4] },
+  intro: { gap: space[2], paddingBottom: space[8], paddingHorizontal: space[4] },
   center: { textAlign: 'center' },
+  notice: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: space[2],
+    paddingHorizontal: space[4],
+    paddingTop: space[2],
+  },
+  noticeText: { flexShrink: 1 },
   controlBar: {
     gap: space[3],
     paddingHorizontal: space[4],

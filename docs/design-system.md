@@ -142,11 +142,11 @@ Shadow rendering differs between the platforms:
 
 | State | Visual treatment |
 |---|---|
-| Idle | Green voice button with a mic icon and the caption "Mantén para hablar". The status line is hidden. |
+| Idle | Green voice button with a mic icon and no text under it. The status line is hidden. A grey line with a clock icon under the header says the history ends with the app. |
 | Listening (recording, then Whisper transcription) | The button keeps the green fill and adds an animated ring and a stop icon. The status line reads "Escuchando… suelta para enviar" with an elapsed timer, then "Transcribiendo en el dispositivo". With reduced motion, the ring is static. |
 | Processing (Qwen) | The button is disabled (muted fill, spinner). The status line reads "Interpretando…". The streamed partial answer shows as a dimmed assistant bubble. |
 | Error | An inline banner sits above the button with `status.danger` colors, an alert icon, a plain message and a "Reintentar" action that resets to idle. |
-| Locked (a draft is open) | The button is disabled with a mic-off icon until the draft is saved or discarded. |
+| Locked (a draft is open) | The button is disabled with a mic-off icon until the draft is saved or discarded, and "Guarda o descarta el gasto primero" sits above it. |
 
 Each state change is announced to screen readers (live region or announce).
 

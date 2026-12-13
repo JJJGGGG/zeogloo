@@ -82,6 +82,7 @@ describe('voice agent screen', () => {
     expect(screen.getByText('Revisa antes de guardar')).toBeTruthy();
     // The microphone stays locked while the draft is open, and nothing is saved yet.
     expect(screen.getByLabelText('Guarda o descarta el gasto primero').props.accessibilityState).toMatchObject({ disabled: true });
+    expect(screen.getByText('Guarda o descarta el gasto primero')).toBeTruthy();
     expect(await services.movements.list()).toEqual([]);
 
     await fireEvent.press(screen.getByLabelText('Comida'));
@@ -206,7 +207,7 @@ describe('voice agent screen', () => {
 
   it('says the history ends with the app, before and after the first message', async () => {
     await renderScreen(scriptedLLM([{ text: 'Hola' }]).askLLM);
-    const notice = 'El historial del chat se borra al cerrar la app.';
+    const notice = 'El historial se borra al cerrar la app';
     expect(screen.getByText(notice)).toBeTruthy();
 
     await speak();
