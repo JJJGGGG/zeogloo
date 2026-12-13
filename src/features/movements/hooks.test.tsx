@@ -72,13 +72,15 @@ describe('useRecordMovement', () => {
     await waitFor(() => expect(result.current.list.data).toEqual([]));
 
     let saved: Movement | undefined;
+    let cached: unknown;
     await act(async () => {
       saved = await result.current.record.mutateAsync(expense);
+      cached = queryClient.getQueryData(queryKeys.movements.all);
     });
 
     expect(saved).toEqual({ id: 1, ...expense });
     expect(invalidate).toHaveBeenCalledWith({ queryKey: queryKeys.movements.all });
-    expect(result.current.list.data).toEqual([saved]);
+    expect(cached).toEqual([saved]);
   });
 
   it('rejects with the ZodError of invalid input', async () => {
@@ -100,12 +102,14 @@ describe('useEditMovement', () => {
     const { result } = await renderHook(() => ({ list: useMovements(), edit: useEditMovement(1) }), { wrapper });
     await waitFor(() => expect(result.current.list.data).toEqual([saved]));
 
+    let cached: unknown;
     await act(async () => {
       await result.current.edit.mutateAsync({ ...expense, name: 'Cena' });
+      cached = queryClient.getQueryData(queryKeys.movements.all);
     });
 
     expect(invalidate).toHaveBeenCalledWith({ queryKey: queryKeys.movements.all });
-    expect(result.current.list.data).toEqual([{ ...saved, name: 'Cena' }]);
+    expect(cached).toEqual([{ ...saved, name: 'Cena' }]);
   });
 
   it('rejects with the ZodError of invalid input', async () => {
@@ -138,11 +142,13 @@ describe('useDeleteMovement', () => {
     const { result } = await renderHook(() => ({ list: useMovements(), remove: useDeleteMovement() }), { wrapper });
     await waitFor(() => expect(result.current.list.data).toHaveLength(1));
 
+    let cached: unknown;
     await act(async () => {
       await result.current.remove.mutateAsync(1);
+      cached = queryClient.getQueryData(queryKeys.movements.all);
     });
 
     expect(invalidate).toHaveBeenCalledWith({ queryKey: queryKeys.movements.all });
-    expect(result.current.list.data).toEqual([]);
+    expect(cached).toEqual([]);
   });
 });
