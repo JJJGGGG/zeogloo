@@ -31,6 +31,9 @@ function Transcript({ agent }: { agent: VoiceAgent }) {
       ref={scrollRef}
       contentContainerStyle={styles.chatArea}
       onContentSizeChange={() => scrollRef.current?.scrollToEnd({ animated: true })}>
+      <AppText variant="caption" tone="tertiary" style={styles.center}>
+        {t.agent.historyNotice}
+      </AppText>
       {visible.length === 0 && (
         <View style={styles.intro}>
           <AppText variant="title" style={styles.center}>

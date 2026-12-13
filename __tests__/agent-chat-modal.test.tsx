@@ -204,6 +204,17 @@ describe('voice agent screen', () => {
     expect(screen.queryByText('No se pudo procesar lo que dijiste. Inténtalo de nuevo.')).toBeNull();
   });
 
+  it('says the history ends with the app, before and after the first message', async () => {
+    await renderScreen(scriptedLLM([{ text: 'Hola' }]).askLLM);
+    const notice = 'El historial del chat se borra al cerrar la app.';
+    expect(screen.getByText(notice)).toBeTruthy();
+
+    await speak();
+
+    await screen.findByLabelText('Asistente: Hola');
+    expect(screen.getByText(notice)).toBeTruthy();
+  });
+
   it('keeps a draft that fails validation open, shows the field error and saves nothing', async () => {
     await renderScreen(scriptedLLM([addNewExpenseTurn({ name: 'Almuerzo', amount: '4.500' })]).askLLM);
     await speak();
