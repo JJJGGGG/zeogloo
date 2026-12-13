@@ -92,7 +92,7 @@ export function VoiceAgentScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: color.background.canvas },
   chatArea: { padding: space[4], gap: space[3] },
-  intro: { gap: space[2], paddingVertical: space[8], paddingHorizontal: space[4] },
+  intro: { gap: space[2], paddingBottom: space[8], paddingHorizontal: space[4] },
   center: { textAlign: 'center' },
   controlBar: {
     gap: space[3],
