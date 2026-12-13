@@ -98,7 +98,7 @@ const styles = StyleSheet.create({
     gap: space[3],
     paddingHorizontal: space[4],
     paddingTop: space[3],
-    paddingBottom: space[4],
+    paddingBottom: space[1],
     backgroundColor: color.surface.default,
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: color.border.subtle,
