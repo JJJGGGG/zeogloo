@@ -1,5 +1,5 @@
-import type { AmountError } from '@/domain/money';
-import { z, type ZodError } from 'zod';
+import { type AmountError, parseAmount } from '@/domain/money';
+import { z, ZodError } from 'zod';
 
 export const ALLOWED_CATEGORIES = ['Salud', 'Comida', 'Entretención', 'Otros'];
 
@@ -77,4 +77,71 @@ export function groupByDate(movements: Movement[]): MovementDay[] {
     else days.push({ date: movement.date, movements: [movement] });
   }
   return days;
+}
+
+/** What the user has done on an open movement card. Its owner holds it, so it can outlive the screen. */
+export type CardState = {
+  form: MovementForm;
+  editing: boolean;
+  fieldErrors: MovementFieldErrors;
+  // Why the last save attempt was refused; the card words it in the current language.
+  failure: SaveFailure['reason'] | null;
+};
+
+export function newCardState(values: NewMovement): CardState {
+  return { form: toMovementForm(values), editing: false, fieldErrors: {}, failure: null };
+}
+
+/** The card with one field changed; that field's error no longer applies. */
+export function withCardField(card: CardState, field: keyof MovementForm, value: string): CardState {
+  return { ...card, form: { ...card.form, [field]: value }, fieldErrors: { ...card.fieldErrors, [field]: undefined } };
+}
+
+/** The card after a refused save. Invalid fields open the edit form so they can be fixed. */
+export function withSaveFailure(card: CardState, failure: SaveFailure): CardState {
+  if (failure.reason === 'saveFailed') return { ...card, failure: failure.reason };
+  return { ...card, failure: failure.reason, fieldErrors: failure.fieldErrors, editing: true };
+}
+
+/** A failed save is either invalid fields, which the card marks, or anything else, which only gets a generic message. */
+export type SaveFailure = { ok: false; reason: 'invalid'; fieldErrors: MovementFieldErrors } | { ok: false; reason: 'saveFailed' };
+export type SaveResult = { ok: true } | SaveFailure;
+
+/** Why saving failed, for the card: an error code per invalid field, or a failure whose text the user never sees. */
+export function toSaveFailure(err: unknown): SaveFailure {
+  if (err instanceof ZodError) return { ok: false, reason: 'invalid', fieldErrors: movementFieldErrors(err) };
+  return { ok: false, reason: 'saveFailed' };
+}
+
+/** The movement card's editable values, as the inputs hold them. */
+export type MovementForm = { name: string; amount: string; category: string; date: string };
+
+export function toMovementForm(values: NewMovement): MovementForm {
+  return { name: values.name, amount: String(values.amount), category: values.category, date: values.date };
+}
+
+/**
+ * The edited values to save, or why the edited amount can't be saved, with the other fields' errors
+ * so the card marks every invalid field at once.
+ */
+export type EditedValues = { ok: true; values: NewMovement } | { ok: false; fieldErrors: MovementFieldErrors };
+
+const EditedFieldsSchema = NewMovementSchema.pick({ name: true, category: true, date: true });
+
+/** What the card saves after the user edited the fields: the original type with the edited values. */
+export function editedValues(values: NewMovement, form: MovementForm): EditedValues {
+  const amount = parseAmount(form.amount);
+  if (amount.ok) return { ok: true, values: { ...form, type: values.type, amount: amount.value } };
+  const fields = EditedFieldsSchema.safeParse(form);
+  return { ok: false, fieldErrors: { ...(fields.success ? {} : movementFieldErrors(fields.error)), amount: amount.error } };
+}
+
+/** What the amount field keeps of what was typed or pasted: its digits ("$ 4.500" → "4500"). */
+export function amountFieldText(typed: string): string {
+  return typed.replace(/\D/g, '');
+}
+
+/** What the card saves without the edit form: the original values plus the category and date picked on the card. */
+export function reviewedValues(values: NewMovement, form: MovementForm): NewMovement {
+  return { ...values, category: form.category, date: form.date };
 }

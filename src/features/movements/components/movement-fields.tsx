@@ -1,6 +1,5 @@
 import { AppText } from '@/components/ui/app-text';
 import { formatNumber, parseAmount } from '@/domain/money';
-import { ALLOWED_CATEGORIES, type MovementFieldErrors } from '@/features/movements';
 import { useLanguageSetting } from '@/hooks/use-language-setting';
 import { categoryLabel, type Messages, useT } from '@/i18n';
 import { color, compactMaxFontScale, minTouchTarget, radius, space, type } from '@/theme';
@@ -8,7 +7,7 @@ import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { HelperText, TextInput } from 'react-native-paper';
-import { amountFieldText, type DraftForm } from '../model';
+import { ALLOWED_CATEGORIES, amountFieldText, type MovementForm, type MovementFieldErrors } from '../model';
 
 type FieldErrors = Partial<Record<keyof MovementFieldErrors, string>>;
 
@@ -90,15 +89,15 @@ export function ReviewRow({ label, value, error, onEdit }: ReviewRowProps) {
   );
 }
 
-type DraftEditFormProps = {
-  form: DraftForm;
+type MovementEditFormProps = {
+  form: MovementForm;
   errors: FieldErrors;
-  onChange: (field: keyof DraftForm) => (value: string) => void;
+  onChange: (field: keyof MovementForm) => (value: string) => void;
   children: ReactNode;
 };
 
 /** The amount and name inputs, shown when the user taps a field; `children` adds the date and category. */
-export function DraftEditForm({ form, errors, onChange, children }: DraftEditFormProps) {
+export function MovementEditForm({ form, errors, onChange, children }: MovementEditFormProps) {
   const t = useT();
   const { language } = useLanguageSetting();
   const amountPreview = parseAmount(form.amount);

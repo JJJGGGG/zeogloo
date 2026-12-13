@@ -1,7 +1,6 @@
 import type { Language } from '@/domain/language';
 import { type AmountResult, parseAmount } from '@/domain/money';
-import { type MovementFieldErrors, movementFieldErrors, type MovementType, NewMovementSchema } from '@/features/movements/model';
-import { ZodError } from 'zod';
+import { type CardState, newCardState, type NewMovement, NewMovementSchema } from '@/features/movements/model';
 
 // The voice agent's pure parts: types, the movements prompt and tool, and the decisions
 // runAgent (service.ts) makes after each model turn. No React, I/O or native imports,
@@ -185,7 +184,7 @@ export function endingReply(tools: readonly ToolDefinition[], results: ToolResul
 export const MAX_TURNS_MESSAGE = 'Se alcanzó el límite de pasos del agente sin obtener una respuesta final.';
 
 // `category` is '' until the user picks one in the ConfirmationCard.
-export type DraftValues = { name: string; amount: number; type: MovementType; category: string; date: string };
+export type DraftValues = NewMovement;
 
 const REPLY_LANGUAGE: Record<Language, string> = { es: 'Spanish', en: 'English' };
 
@@ -299,34 +298,6 @@ export type Draft = {
   card: CardState;
 };
 
-/** What the user has done on an open card, kept with the draft so it outlives the screen. */
-export type CardState = {
-  form: DraftForm;
-  editing: boolean;
-  fieldErrors: MovementFieldErrors;
-  // Why the last save attempt was refused; the card words it in the current language.
-  failure: DraftFailure['reason'] | null;
-};
-
-export function newCardState(values: DraftValues): CardState {
-  return { form: toDraftForm(values), editing: false, fieldErrors: {}, failure: null };
-}
-
-/** The card with one field changed; that field's error no longer applies. */
-export function withCardField(card: CardState, field: keyof DraftForm, value: string): CardState {
-  return { ...card, form: { ...card.form, [field]: value }, fieldErrors: { ...card.fieldErrors, [field]: undefined } };
-}
-
-/** The card after a refused save. Invalid fields open the edit form so they can be fixed. */
-export function withSaveFailure(card: CardState, failure: DraftFailure): CardState {
-  if (failure.reason === 'saveFailed') return { ...card, failure: failure.reason };
-  return { ...card, failure: failure.reason, fieldErrors: failure.fieldErrors, editing: true };
-}
-
-/** A failed save is either invalid fields, which the card marks, or anything else, which only gets a generic message. */
-export type DraftFailure = { ok: false; reason: 'invalid'; fieldErrors: MovementFieldErrors } | { ok: false; reason: 'saveFailed' };
-export type DraftResult = { ok: true } | DraftFailure;
-
 /** The record screen's history, in the order shown: each card stays after the reply to the message that created it. */
 export type ChatItem = { kind: 'message'; message: Message } | { kind: 'draft'; draft: Draft };
 
@@ -373,43 +344,4 @@ export function withCard(draft: Draft, change: (card: CardState) => CardState): 
 /** The draft the user dismissed without saving. */
 export function discardedDraft(draft: Draft): Draft {
   return { ...draft, status: 'discarded' };
-}
-
-/** Why saving failed, for the card: an error code per invalid field, or a failure whose text the user never sees. */
-export function draftFailure(err: unknown): DraftFailure {
-  if (err instanceof ZodError) return { ok: false, reason: 'invalid', fieldErrors: movementFieldErrors(err) };
-  return { ok: false, reason: 'saveFailed' };
-}
-
-/** The ConfirmationCard's editable values, as the inputs hold them. */
-export type DraftForm = { name: string; amount: string; category: string; date: string };
-
-export function toDraftForm(values: DraftValues): DraftForm {
-  return { name: values.name, amount: String(values.amount), category: values.category, date: values.date };
-}
-
-/**
- * The edited values to save, or why the edited amount can't be saved, with the other fields' errors
- * so the card marks every invalid field at once.
- */
-export type EditedDraft = { ok: true; values: DraftValues } | { ok: false; fieldErrors: MovementFieldErrors };
-
-const EditedFieldsSchema = NewMovementSchema.pick({ name: true, category: true, date: true });
-
-/** What the card saves after the user edited the fields: the staged type with the edited values. */
-export function editedDraftValues(values: DraftValues, form: DraftForm): EditedDraft {
-  const amount = parseAmount(form.amount);
-  if (amount.ok) return { ok: true, values: { ...form, type: values.type, amount: amount.value } };
-  const fields = EditedFieldsSchema.safeParse(form);
-  return { ok: false, fieldErrors: { ...(fields.success ? {} : movementFieldErrors(fields.error)), amount: amount.error } };
-}
-
-/** What the amount field keeps of what was typed or pasted: its digits ("$ 4.500" → "4500"). */
-export function amountFieldText(typed: string): string {
-  return typed.replace(/\D/g, '');
-}
-
-/** What the card saves without the edit form: the staged values plus the category and date picked on the card. */
-export function reviewedDraftValues(values: DraftValues, form: DraftForm): DraftValues {
-  return { ...values, category: form.category, date: form.date };
 }
