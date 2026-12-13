@@ -82,13 +82,7 @@ function ControlBar({ agent }: { agent: VoiceAgent }) {
       {phase === 'error' && error != null && (
         <InlineBanner tone="danger" message={describeError(error, t)} actionLabel={t.agent.retry} onAction={dismissError} />
       )}
-      <AgentStatus phase={phase} />
-      {/* Above the button, like the status line, so the button doesn't move under the finger. */}
-      {draftOpen && (
-        <AppText variant="label" tone="secondary" style={styles.center}>
-          {t.agent.captionDraftOpen}
-        </AppText>
-      )}
+      <AgentStatus phase={phase} locked={draftOpen} />
       <VoiceButton phase={phase} locked={draftOpen} onPressIn={startListening} onPressOut={stopListening} />
     </View>
   );

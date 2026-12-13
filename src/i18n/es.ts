@@ -30,6 +30,7 @@ export const es = {
     statusListening: 'Escuchando… suelta para enviar',
     statusTranscribing: 'Transcribiendo en el dispositivo',
     statusProcessing: 'Interpretando…',
+    captionIdle: 'Mantén para hablar',
     captionDraftOpen: 'Guarda o descarta el gasto primero',
     buttonListening: 'Grabando. Suelta para enviar',
     buttonIdle: 'Mantén presionado para dictar un gasto',

@@ -1,5 +1,5 @@
 import { useT } from '@/i18n';
-import { color, elevation, radius } from '@/theme';
+import { color, elevation, radius, space } from '@/theme';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useEffect, useState } from 'react';
 import { AccessibilityInfo, ActivityIndicator, Animated, Pressable, StyleSheet, View } from 'react-native';
@@ -14,7 +14,7 @@ type VoiceButtonProps = {
   onPressOut: () => void;
 };
 
-const SIZE = 72;
+const HEIGHT = 72;
 
 function useReduceMotion() {
   const [reduce, setReduce] = useState(false);
@@ -51,15 +51,10 @@ export function VoiceButton({ phase, locked = false, onPressIn, onPressOut }: Vo
 
   return (
     <View style={styles.stage}>
+      {/* Fades instead of growing: scaled up, a button this wide would spill over the bar. */}
       <Animated.View
         pointerEvents="none"
-        style={[
-          styles.ring,
-          {
-            opacity: pulse,
-            transform: [{ scale: pulse.interpolate({ inputRange: [0, 1], outputRange: [1, 1.25] }) }],
-          },
-        ]}
+        style={[styles.halo, { opacity: pulse.interpolate({ inputRange: [0, 1], outputRange: [0, 0.35] }) }]}
       />
       <Pressable
         accessibilityRole="button"
@@ -86,18 +81,15 @@ export function VoiceButton({ phase, locked = false, onPressIn, onPressOut }: Vo
 }
 
 const styles = StyleSheet.create({
-  stage: { width: SIZE * 1.4, height: SIZE * 1.4, alignSelf: 'center', alignItems: 'center', justifyContent: 'center' },
-  ring: {
-    position: 'absolute',
-    width: SIZE,
-    height: SIZE,
+  // The padding is the room the halo shows in.
+  stage: { alignSelf: 'stretch', padding: space[2] },
+  halo: {
+    ...StyleSheet.absoluteFill,
     borderRadius: radius.full,
     backgroundColor: color.action.primary,
-    opacity: 0.35,
   },
   button: {
-    width: SIZE,
-    height: SIZE,
+    height: HEIGHT,
     borderRadius: radius.full,
     // Ink ring gives the green control a 3:1 boundary against white.
     borderWidth: 2,

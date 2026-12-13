@@ -73,6 +73,7 @@ describe('voice agent screen', () => {
   it('turns speech into a draft, and saves it only when the user confirms', async () => {
     await renderScreen(scriptedLLM([addNewExpenseTurn({ name: 'Almuerzo', amount: '4.500' })]).askLLM);
     expect(screen.getByText('¿Qué gasto quieres registrar?')).toBeTruthy();
+    expect(screen.getByText('Mantén para hablar')).toBeTruthy();
 
     await speak();
 
@@ -83,12 +84,14 @@ describe('voice agent screen', () => {
     // The microphone stays locked while the draft is open, and nothing is saved yet.
     expect(screen.getByLabelText('Guarda o descarta el gasto primero').props.accessibilityState).toMatchObject({ disabled: true });
     expect(screen.getByText('Guarda o descarta el gasto primero')).toBeTruthy();
+    expect(screen.queryByText('Mantén para hablar')).toBeNull();
     expect(await services.movements.list()).toEqual([]);
 
     await fireEvent.press(screen.getByLabelText('Comida'));
     await fireEvent.press(screen.getByLabelText('Guardar'));
 
     expect(await screen.findByText('Guardado: Almuerzo')).toBeTruthy();
+    expect(screen.getByText('Mantén para hablar')).toBeTruthy();
     expect(await services.movements.list()).toEqual([
       expect.objectContaining({ name: 'Almuerzo', amount: 4500, type: 'expense', category: 'Comida', date: '2026-11-25' }),
     ]);
@@ -182,6 +185,7 @@ describe('voice agent screen', () => {
     await reopenScreen();
 
     expect(screen.getByText('Interpretando…')).toBeTruthy();
+    expect(screen.queryByText('Mantén para hablar')).toBeNull();
     expect(screen.getByLabelText('Mantén presionado para dictar un gasto').props.accessibilityState).toMatchObject({ disabled: true });
     await act(async () => finish());
     expect(await screen.findByText('Revisa antes de guardar')).toBeTruthy();

@@ -49,7 +49,7 @@ When an Expo API fails, read the Expo v57 docs (see `.claude/rules/expo.md`).
 | color.text.onAccent | #111827 | Text and icons on the green fill |
 | color.text.onInverse | #FFFFFF | Text on the inverse surface |
 | color.text.accent | #127A3E | Links and selected text (never use the bright green as text) |
-| color.action.primary | #2EE86F | Primary button, voice button, listening ring |
+| color.action.primary | #2EE86F | Primary button, voice button, listening halo |
 | color.action.primaryPressed | #1FC060 | Pressed state |
 | color.border.subtle | #D5DAE0 | Dividers, card hairlines (decorative only) |
 | color.border.strong | #7D8794 | Input outlines, unselected control borders (≥3:1) |
@@ -142,11 +142,11 @@ Shadow rendering differs between the platforms:
 
 | State | Visual treatment |
 |---|---|
-| Idle | Green voice button with a mic icon and no text under it. The status line is hidden. A grey line with a clock icon under the header says the history ends with the app. |
-| Listening (recording, then Whisper transcription) | The button keeps the green fill and adds an animated ring and a stop icon. The status line reads "Escuchando… suelta para enviar" with an elapsed timer, then "Transcribiendo en el dispositivo". With reduced motion, the ring is static. |
+| Idle | A wide green voice button with a mic icon and no text in or under it. The line above it reads "Mantén para hablar", and is not announced. A grey line with a clock icon under the header says the history ends with the app. |
+| Listening (recording, then Whisper transcription) | The button keeps the green fill and adds a fading halo and a stop icon. The status line reads "Escuchando… suelta para enviar" with an elapsed timer, then "Transcribiendo en el dispositivo". With reduced motion, the halo is static. |
 | Processing (Qwen) | The button is disabled (muted fill, spinner). The status line reads "Interpretando…". The streamed partial answer shows as a dimmed assistant bubble. |
 | Error | An inline banner sits above the button with `status.danger` colors, an alert icon, a plain message and a "Reintentar" action that resets to idle. |
-| Locked (a draft is open) | The button is disabled with a mic-off icon until the draft is saved or discarded, and "Guarda o descarta el gasto primero" sits above it. |
+| Locked (a draft is open) | The button is disabled with a mic-off icon until the draft is saved or discarded, and the line above it reads "Guarda o descarta el gasto primero". |
 
 Each state change is announced to screen readers (live region or announce).
 
@@ -210,7 +210,7 @@ The progress bar fill is green on an ink-tinted track (`surface.inverse` at 15%)
 | AgentLauncher | `src/features/agent/components/agent-launcher.tsx` | The green center tab button that opens the agent modal |
 | VoiceAgentScreen | `src/features/agent/components/voice-agent-screen.tsx` | The agent modal's content: messages, the draft card, the status line and the voice button |
 | VoiceButton | `src/features/agent/components/voice-button.tsx` | Hold-to-talk button; takes `phase`, `locked`, `onPressIn`, `onPressOut` |
-| AgentStatus | `src/features/agent/components/agent-status.tsx` | Status line and listening timer for the current phase |
+| AgentStatus | `src/features/agent/components/agent-status.tsx` | The line above the mic: the idle hint, the draft-open message (`locked`) or the current phase with the listening timer |
 | MessageBubble | `src/features/agent/components/message-bubble.tsx` | User and assistant bubbles (`streaming` dims the partial answer) |
 | ConfirmationCard, DraftOutcome | `src/features/agent/components/confirmation-card.tsx`, `draft-outcome.tsx` | Draft review, edit and save; the collapsed saved or discarded state |
 | CategoryPicker, ReviewRow, DraftEditForm | `src/features/agent/components/draft-fields.tsx` | The card's fields |
