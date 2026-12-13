@@ -1,10 +1,9 @@
 import { useRecordMovement } from '@/features/movements';
 import { useMicrophoneRecording } from '@/utils/audio/use-microphone-recording';
-import { useState } from 'react';
 import { type AgentModelsStatus, useAgentState } from './agent-context';
+import { useChatSession } from './chat-session';
 import {
   type AgentPhase,
-  type ChatItem,
   discardedDraft,
   type Draft,
   draftFailure,
@@ -33,8 +32,7 @@ function requireService(service: AgentService | null): AgentService {
 
 /** Display-only history: nothing here is sent back to the model. */
 function useChatHistory() {
-  const [chat, setChat] = useState<ChatItem[]>([]);
-  const [partialAnswer, setPartialAnswer] = useState('');
+  const { chat, setChat, partialAnswer, setPartialAnswer } = useChatSession();
 
   return {
     /** What the screen shows of the history. */
@@ -68,11 +66,8 @@ function useDraftActions(changeDraft: ReturnType<typeof useChatHistory>['changeD
   return { confirmDraft, discardDraft: (id: number) => changeDraft(id, discardedDraft) };
 }
 
-type BusyPhase = Exclude<AgentPhase, 'listening'>;
-
 function useBusyPhase() {
-  const [busyPhase, setBusyPhase] = useState<BusyPhase>('idle');
-  const [error, setError] = useState<unknown>(null);
+  const { busyPhase, setBusyPhase, error, setError } = useChatSession();
 
   return {
     busyPhase,
