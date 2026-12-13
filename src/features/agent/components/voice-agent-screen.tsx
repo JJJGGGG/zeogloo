@@ -23,15 +23,15 @@ function describeError(err: unknown, t: Messages): string {
 function Transcript({ agent }: { agent: VoiceAgent }) {
   const t = useT();
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
-  const { messages, partialAnswer, draft, confirmDraft, discardDraft } = agent;
-  const visibleMessages = messages.filter(isDisplayable);
+  const { chat, partialAnswer, confirmDraft, discardDraft } = agent;
+  const visible = chat.filter((item) => item.kind === 'draft' || isDisplayable(item.message));
 
   return (
     <ScrollView
       ref={scrollRef}
       contentContainerStyle={styles.chatArea}
       onContentSizeChange={() => scrollRef.current?.scrollToEnd({ animated: true })}>
-      {visibleMessages.length === 0 && !draft && (
+      {visible.length === 0 && (
         <View style={styles.intro}>
           <AppText variant="title" style={styles.center}>
             {t.agent.introTitle}
@@ -41,12 +41,20 @@ function Transcript({ agent }: { agent: VoiceAgent }) {
           </AppText>
         </View>
       )}
-      {visibleMessages.map((message, i) => (
-        <MessageBubble key={i} message={message} />
-      ))}
+      {/* The history only grows at the end, so a message's position is a stable key. */}
+      {visible.map((item, i) =>
+        item.kind === 'message' ? (
+          <MessageBubble key={i} message={item.message} />
+        ) : (
+          <ConfirmationCard
+            key={`draft-${item.draft.id}`}
+            draft={item.draft}
+            onConfirm={(values) => confirmDraft(item.draft.id, values)}
+            onDiscard={() => discardDraft(item.draft.id)}
+          />
+        ),
+      )}
       {partialAnswer ? <MessageBubble message={{ role: 'assistant', content: partialAnswer }} streaming /> : null}
-      {/* Keyed on the draft id so each new dictation resets the form. */}
-      {draft && <ConfirmationCard key={draft.id} draft={draft} onConfirm={confirmDraft} onDiscard={discardDraft} />}
     </ScrollView>
   );
 }

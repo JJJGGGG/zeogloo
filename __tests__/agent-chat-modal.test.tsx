@@ -92,6 +92,28 @@ describe('voice agent screen', () => {
     expect(screen.getByLabelText('Mantén presionado para dictar un gasto').props.accessibilityState).toMatchObject({ disabled: false });
   });
 
+  it('keeps each resolved card under the message that created it', async () => {
+    const turn = addNewExpenseTurn({ name: 'Almuerzo', amount: '4.500' });
+    await renderScreen(scriptedLLM([turn, turn, turn]).askLLM);
+
+    await speak();
+    await fireEvent.press(await screen.findByLabelText('Descartar'));
+    await speak();
+    await fireEvent.press(await screen.findByLabelText('Comida'));
+    await fireEvent.press(screen.getByLabelText('Guardar'));
+    await screen.findByText('Guardado: Almuerzo');
+    await speak();
+    await fireEvent.press(await screen.findByLabelText('Descartar'));
+
+    // What was said and what became of each card, in the order on screen. Bubble text ends in a hair space.
+    const shown = screen.getAllByText(/^(Gasté 4\.500 en un almuerzo|Descartado|Guardado: Almuerzo)$/);
+    expect(shown.map((node) => String(node.props.children).trim())).toEqual([
+      TRANSCRIPT, 'Descartado',
+      TRANSCRIPT, 'Guardado: Almuerzo',
+      TRANSCRIPT, 'Descartado',
+    ]);
+  });
+
   it('keeps a draft that fails validation open, shows the field error and saves nothing', async () => {
     await renderScreen(scriptedLLM([addNewExpenseTurn({ name: 'Almuerzo', amount: '4.500' })]).askLLM);
     await speak();

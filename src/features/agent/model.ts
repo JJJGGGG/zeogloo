@@ -292,7 +292,7 @@ export function createMovementsToolFunctions({ stageDraft, getToday, language }:
 export type AgentPhase = 'idle' | 'listening' | 'transcribing' | 'processing' | 'error';
 
 export type Draft = {
-  // New for each staged draft, so the card resets even when the values repeat.
+  // Unique in the history, so each card is saved, discarded and rendered on its own.
   id: number;
   status: 'review' | 'saving' | 'saved' | 'discarded';
   values: DraftValues;
@@ -302,34 +302,47 @@ export type Draft = {
 export type DraftFailure = { ok: false; reason: 'invalid'; fieldErrors: MovementFieldErrors } | { ok: false; reason: 'saveFailed' };
 export type DraftResult = { ok: true } | DraftFailure;
 
-/** A new draft to review, replacing the previous one. */
-export function nextDraft(previous: Draft | null, values: DraftValues): Draft {
-  return { id: (previous?.id ?? 0) + 1, status: 'review', values };
+/** The record screen's history, in the order shown: each card stays after the reply to the message that created it. */
+export type ChatItem = { kind: 'message'; message: Message } | { kind: 'draft'; draft: Draft };
+
+export function withMessage(chat: ChatItem[], message: Message): ChatItem[] {
+  return [...chat, { kind: 'message', message }];
+}
+
+/** The history with a new draft to review at the end. */
+export function withNewDraft(chat: ChatItem[], values: DraftValues): ChatItem[] {
+  const id = chat.filter((item) => item.kind === 'draft').length + 1;
+  return [...chat, { kind: 'draft', draft: { id, status: 'review', values } }];
+}
+
+/** The history with one draft changed and everything else where it was. */
+export function withChangedDraft(chat: ChatItem[], id: number, change: (draft: Draft) => Draft): ChatItem[] {
+  return chat.map((item) => (item.kind === 'draft' && item.draft.id === id ? { kind: 'draft', draft: change(item.draft) } : item));
 }
 
 /** While a draft is open, the agent input stays locked (see project-decisions.md). */
-export function isDraftOpen(draft: Draft | null): boolean {
-  return draft?.status === 'review' || draft?.status === 'saving';
+export function hasOpenDraft(chat: ChatItem[]): boolean {
+  return chat.some((item) => item.kind === 'draft' && (item.draft.status === 'review' || item.draft.status === 'saving'));
 }
 
 /** The confirmed draft while its save runs; the agent input stays locked. */
-export function savingDraft(draft: Draft | null): Draft | null {
-  return draft && { ...draft, status: 'saving' };
+export function savingDraft(draft: Draft): Draft {
+  return { ...draft, status: 'saving' };
 }
 
 /** The draft once saved, holding the values as stored. */
-export function savedDraft(draft: Draft | null, values: DraftValues): Draft | null {
-  return draft && { ...draft, status: 'saved', values };
+export function savedDraft(draft: Draft, values: DraftValues): Draft {
+  return { ...draft, status: 'saved', values };
 }
 
 /** The draft after a failed save, open again so the user can fix it. */
-export function reopenedDraft(draft: Draft | null): Draft | null {
-  return draft && { ...draft, status: 'review' };
+export function reopenedDraft(draft: Draft): Draft {
+  return { ...draft, status: 'review' };
 }
 
 /** The draft the user dismissed without saving. */
-export function discardedDraft(draft: Draft | null): Draft | null {
-  return draft && { ...draft, status: 'discarded' };
+export function discardedDraft(draft: Draft): Draft {
+  return { ...draft, status: 'discarded' };
 }
 
 /** Why saving failed, for the card: an error code per invalid field, or a failure whose text the user never sees. */
