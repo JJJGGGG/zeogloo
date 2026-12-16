@@ -14,6 +14,7 @@ paths:
   - **Why:** Amounts look and read the same everywhere.
   - **Implications:**
     - Raw numbers are never shown in the UI.
+    - An amount being typed is shown by `AmountInput`, with the same sign, arrow and color.
     - Income and expense are told apart by sign and arrow, not only by color (see the WCAG decision in `accessibility.md`).
 - **Decision:** A masked amount hides only the figure: the sign, direction arrow and color stay. (user)
   - **Why:** In a list that mixes income and expenses, plain dots would make them look the same.

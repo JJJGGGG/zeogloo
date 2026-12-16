@@ -50,3 +50,11 @@ description: Decisions that apply to the whole app (on-device processing, React 
     - The edit form offers no type change; a wrong type is deleted and recorded again. (user)
     - Income has its own categories: Sueldo, Transferencia, Venta and Otros. (user)
     - The voice assistant still records expenses only; ZEO-24 leaves income by voice to a separate Jira card. (user)
+- **Decision (2026-12-15):** The Movements filter is a button that opens a menu, not tabs above the list, and the add button stays floating. (user)
+  - **Why:** The user did not like how the tabs looked.
+  - **Implications:** While a filter is on, a clear button next to it returns to All.
+- **Decision (2026-12-15):** The movement card shows its amount large and edits it in place, and the type switch uses the money colors. (user)
+  - **Why:** The user preferred the look of the assistant's card and wanted the value to look editable, with less jumping.
+  - **Implications:**
+    - On the assistant's card, pressing the amount or the name opens only that field; in the manual form both are always inputs.
+    - The amount groups its digits as they are typed, so its cursor stays at the end.
