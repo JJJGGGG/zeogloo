@@ -229,7 +229,7 @@ describe('Movement form modal, editing', () => {
     await fireEvent.press(screen.getByLabelText('Guardar'));
 
     await waitFor(() => expect(mockBack).toHaveBeenCalledTimes(1));
-    expect(await services.movements.list()).toEqual([first, second]);
+    expect(await services.movements.list()).toEqual([second, first]);
   });
 
   it('says so when the movement no longer exists', async () => {

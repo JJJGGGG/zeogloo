@@ -2,8 +2,8 @@ import { createInMemoryStore } from '@/test/inMemoryStore';
 import type { Movement } from './model';
 import type { MovementRepository } from './repository';
 
-// Same order as the SQL repository: newest date first, then by id (insertion order).
-const newestDateFirst = (a: Movement, b: Movement) => b.date.localeCompare(a.date) || a.id - b.id;
+// Same order as the SQL repository: newest date first, then the last one added first.
+const newestDateFirst = (a: Movement, b: Movement) => b.date.localeCompare(a.date) || b.id - a.id;
 
 export function createFakeMovementRepository(initial: Movement[] = []): MovementRepository {
   const store = createInMemoryStore(initial);
