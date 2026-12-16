@@ -1,4 +1,4 @@
-// The expenses screen's loading, error and empty states, through its route entry.
+// The movements screen's loading, error and empty states, through its route entry.
 // Lives outside src/app/ because expo-router would load a test file there as a route.
 import Gastos from '@/app/(app)/(tabs)/(drawer)/gastos';
 import { createServices, type Services } from '@/container';
@@ -15,12 +15,16 @@ import type { ReactNode } from 'react';
 import { AccessibilityInfo } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+const mockPush = jest.fn();
+jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush }) }));
+
 const metrics = { frame: { x: 0, y: 0, width: 390, height: 844 }, insets: { top: 0, left: 0, right: 0, bottom: 0 } };
 
 let services: Services;
 let queryClient: QueryClient;
 
 beforeEach(async () => {
+  mockPush.mockClear();
   await (Storage as any).clear();
   services = createServices(await createTestDb());
   queryClient = createQueryClient();
@@ -46,18 +50,26 @@ function Wrapper({ children }: { children: ReactNode }) {
 
 const renderScreen = () => render(<Gastos />, { wrapper: Wrapper });
 
-describe('Expenses screen', () => {
+describe('Movements screen', () => {
+  it('opens the form for a new expense from the add button', async () => {
+    await renderScreen();
+
+    await fireEvent.press(screen.getByLabelText('Agregar gasto'));
+
+    expect(mockPush).toHaveBeenCalledWith('/movement-form-modal');
+  });
+
   it('shows and announces a spinner while the movements load', async () => {
     const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
     jest.spyOn(services.movements, 'list').mockReturnValue(new Promise<Movement[]>(() => {}));
     await renderScreen();
-    expect(screen.getByLabelText('Cargando gastos')).toBeTruthy();
-    expect(announce).toHaveBeenCalledWith('Cargando gastos');
+    expect(screen.getByLabelText('Cargando movimientos')).toBeTruthy();
+    expect(announce).toHaveBeenCalledWith('Cargando movimientos');
   });
 
   it('shows the empty state when there are no movements', async () => {
     await renderScreen();
-    expect(await screen.findByText('Aún no hay gastos')).toBeTruthy();
+    expect(await screen.findByText('Aún no hay movimientos')).toBeTruthy();
     expect(screen.getByText('Agrega uno.')).toBeTruthy();
   });
 
@@ -69,14 +81,14 @@ describe('Expenses screen', () => {
     const list = jest.spyOn(services.movements, 'list').mockRejectedValueOnce(new Error('db locked')).mockReturnValueOnce(retry);
     await renderScreen();
 
-    expect(await screen.findByText('No se pudieron cargar los gastos.')).toBeTruthy();
+    expect(await screen.findByText('No se pudieron cargar los movimientos.')).toBeTruthy();
     await fireEvent.press(screen.getByText('Reintentar'));
 
-    expect(await screen.findByLabelText('Cargando gastos')).toBeTruthy();
-    expect(screen.queryByText('No se pudieron cargar los gastos.')).toBeNull();
+    expect(await screen.findByLabelText('Cargando movimientos')).toBeTruthy();
+    expect(screen.queryByText('No se pudieron cargar los movimientos.')).toBeNull();
 
     await act(async () => resolveRetry([]));
-    expect(await screen.findByText('Aún no hay gastos')).toBeTruthy();
+    expect(await screen.findByText('Aún no hay movimientos')).toBeTruthy();
     expect(list).toHaveBeenCalledTimes(2);
   });
 
@@ -88,7 +100,7 @@ describe('Expenses screen', () => {
 
     await act(() => queryClient.invalidateQueries({ queryKey: queryKeys.movements.all }));
 
-    expect(await screen.findByText('No se pudieron cargar los gastos.')).toBeTruthy();
+    expect(await screen.findByText('No se pudieron cargar los movimientos.')).toBeTruthy();
     expect(screen.getByText('Almuerzo')).toBeTruthy();
   });
 });

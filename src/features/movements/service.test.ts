@@ -43,6 +43,39 @@ describe('record', () => {
   });
 });
 
+describe('edit', () => {
+  const saved = { id: 1, ...expense };
+
+  it('saves the new values under the same id', async () => {
+    const { service, movements } = setup([saved]);
+    expect(await service.edit(1, { ...expense, name: 'Cena' })).toEqual({ ...saved, name: 'Cena' });
+    expect(await movements.list()).toEqual([{ ...saved, name: 'Cena' }]);
+  });
+
+  it('throws a ZodError and leaves the movement as it was on invalid input', async () => {
+    const { service, movements } = setup([saved]);
+    await expect(service.edit(1, { ...expense, amount: 0 })).rejects.toBeInstanceOf(ZodError);
+    expect(await movements.list()).toEqual([saved]);
+  });
+
+  it('rejects an id that does not exist', async () => {
+    const { service } = setup();
+    await expect(service.edit(1, expense)).rejects.toThrow('No movement to update');
+  });
+});
+
+describe('delete', () => {
+  it('removes that movement only', async () => {
+    const first = { id: 1, ...expense };
+    const second = { id: 2, ...expense };
+    const { service, movements } = setup([first, second]);
+
+    await service.delete(1);
+
+    expect(await movements.list()).toEqual([second]);
+  });
+});
+
 describe('list', () => {
   it('returns the saved movements, newest date first', async () => {
     const older = { id: 1, ...expense, date: '2026-11-20' };

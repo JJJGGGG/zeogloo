@@ -1,13 +1,8 @@
 import {
-  amountFieldText,
   buildMovementsAgentTools,
   buildMovementsSystemPrompt,
   createMovementsToolFunctions,
   discardedDraft,
-  draftFailure,
-  editedDraftValues,
-  reviewedDraftValues,
-  toDraftForm,
   endingReply,
   hasOpenDraft,
   normalizeModelAmount,
@@ -16,11 +11,8 @@ import {
   savedDraft,
   savingDraft,
   type Draft,
-  newCardState,
   withCard,
-  withCardField,
   withChangedDraft,
-  withSaveFailure,
   withMessage,
   withNewDraft,
   STAGED_REPLY,
@@ -33,7 +25,7 @@ import {
   withCallIds,
 } from './model';
 import type { Language } from '@/domain/language';
-import { ZodError } from 'zod';
+import { newCardState } from '@/features/movements/model';
 
 const TODAY = '2026-11-25';
 const LANGUAGES: Language[] = ['es', 'en'];
@@ -310,97 +302,11 @@ describe('drafts', () => {
     expect(discardedDraft(review)).toEqual({ ...review, status: 'discarded' });
   });
 
-  it('newCardState starts from the values, not editing and with no errors', () => {
-    expect(newCardState(values)).toEqual({ form: toDraftForm(values), editing: false, fieldErrors: {}, failure: null });
-  });
-
-  it('withCardField changes the field and clears only its error', () => {
-    const card = { ...newCardState(values), fieldErrors: { name: 'tooShort' as const, date: 'invalid' as const } };
-    const changed = withCardField(card, 'name', 'Farmacia');
-    expect(changed.form).toEqual({ ...card.form, name: 'Farmacia' });
-    expect(changed.fieldErrors).toEqual({ date: 'invalid' });
-  });
-
-  it('withSaveFailure marks the invalid fields and opens the edit form', () => {
-    const fieldErrors = { amount: 'invalid' as const };
-    expect(withSaveFailure(newCardState(values), { ok: false, reason: 'invalid', fieldErrors })).toEqual({
-      ...newCardState(values),
-      failure: 'invalid',
-      fieldErrors,
-      editing: true,
-    });
-  });
-
-  it('withSaveFailure keeps the card as it was when the save itself failed', () => {
-    expect(withSaveFailure(newCardState(values), { ok: false, reason: 'saveFailed' })).toEqual({
-      ...newCardState(values),
-      failure: 'saveFailed',
-    });
-  });
-
   it('withCard changes only the card', () => {
     expect(withCard(review, (card) => ({ ...card, editing: true }))).toEqual({
       ...review,
       card: { ...review.card, editing: true },
     });
-  });
-
-  it('draftFailure returns an error code per invalid field of a ZodError', () => {
-    const err = new ZodError([
-      { code: 'custom', path: ['name'], message: 'x', input: 'P' },
-      { code: 'custom', path: ['date'], message: 'y', input: 'ayer' },
-      { code: 'custom', path: ['id'], message: 'z', input: 1 },
-      { code: 'custom', path: [0], message: 'w', input: 1 },
-    ] as any);
-
-    expect(draftFailure(err)).toEqual({ ok: false, reason: 'invalid', fieldErrors: { name: 'tooShort', date: 'invalid' } });
-  });
-
-  it('toDraftForm shows the amount as digits', () => {
-    expect(toDraftForm(values)).toEqual({ name: 'Almuerzo', amount: '4500', category: '', date: '2026-11-25' });
-  });
-
-  it('editedDraftValues saves the edited values with the staged type', () => {
-    const form = { name: 'Farmacia', amount: '8000', category: 'Salud', date: '2026-11-20' };
-    expect(editedDraftValues(values, form)).toEqual({
-      ok: true,
-      values: { name: 'Farmacia', amount: 8000, type: 'expense', category: 'Salud', date: '2026-11-20' },
-    });
-  });
-
-  it.each([
-    ['', 'empty'],
-    ['0', 'zero'],
-    ['8.000', 'invalid'],
-    ['-8000', 'invalid'],
-  ])('editedDraftValues reports amount %p as %s', (amount, amountError) => {
-    const form = { ...toDraftForm(values), category: 'Comida', amount };
-    expect(editedDraftValues(values, form)).toEqual({ ok: false, fieldErrors: { amount: amountError } });
-  });
-
-  it('editedDraftValues reports the other invalid fields along with the amount', () => {
-    const result = editedDraftValues(values, { ...toDraftForm(values), name: 'P', category: 'Comida', amount: '' });
-    expect(result).toEqual({ ok: false, fieldErrors: { name: 'tooShort', amount: 'empty' } });
-  });
-
-  it.each([
-    ['4500', '4500'],
-    ['4.500', '4500'],
-    ['$ 4.500', '4500'],
-    ['-12', '12'],
-    ['abc', ''],
-    ['', ''],
-  ])('amountFieldText keeps only the digits of %p', (typed, kept) => {
-    expect(amountFieldText(typed)).toBe(kept);
-  });
-
-  it('reviewedDraftValues keeps the staged name and amount and takes the picked category and date', () => {
-    const form = { name: 'ignored', amount: '1', category: 'Comida', date: '2026-11-20' };
-    expect(reviewedDraftValues(values, form)).toEqual({ ...values, category: 'Comida', date: '2026-11-20' });
-  });
-
-  it.each([new Error('disk full'), 'boom'])('draftFailure reports %p as a save failure without its text', (err) => {
-    expect(draftFailure(err)).toEqual({ ok: false, reason: 'saveFailed' });
   });
 });
 

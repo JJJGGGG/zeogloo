@@ -27,7 +27,7 @@ Stack: Expo SDK v58, expo-router, react-native-paper, Drizzle (SQLite), `whisper
 - `src/i18n/`: UI copy (`es.ts` is the source, `en.ts` mirrors it).
 - `src/db/`: Drizzle client and schema; migrations are in `drizzle/`.
 - `src/hooks/`: app-wide providers (settings, query client, services), the database migrations hook and query keys.
-- `src/utils/`: platform adapters and their pure helpers (audio, clock, files, llama, settings storage, whisper). Build variants swap some of these files at bundle time.
+- `src/utils/`: platform adapters and their pure helpers (audio, clock, files, links from outside the app, llama, settings storage, whisper). Build variants swap some of these files at bundle time.
 - `src/config/`: app configuration (model names, database name).
 - `src/container.ts`: builds every repository and service (composition root), except the agent's (see `.claude/rules/architecture.md`).
 - `src/test/`: test fixtures and helpers.

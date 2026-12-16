@@ -1,14 +1,11 @@
-import { useRecordMovement } from '@/features/movements';
+import { type CardState, type SaveResult, toSaveFailure, useRecordMovement } from '@/features/movements';
 import { useMicrophoneRecording } from '@/utils/audio/use-microphone-recording';
 import { type AgentModelsStatus, useAgentState } from './agent-context';
 import { useChatSession } from './chat-session';
 import {
   type AgentPhase,
-  type CardState,
   discardedDraft,
   type Draft,
-  draftFailure,
-  type DraftResult,
   type DraftValues,
   hasOpenDraft,
   type Message,
@@ -50,7 +47,7 @@ function useChatHistory() {
 function useDraftActions(changeDraft: ReturnType<typeof useChatHistory>['changeDraft']) {
   const recordMovement = useRecordMovement();
 
-  async function confirmDraft(id: number, values: DraftValues): Promise<DraftResult> {
+  async function confirmDraft(id: number, values: DraftValues): Promise<SaveResult> {
     changeDraft(id, savingDraft);
     try {
       // Resolves after the movement list is refetched
@@ -59,7 +56,7 @@ function useDraftActions(changeDraft: ReturnType<typeof useChatHistory>['changeD
       return { ok: true };
     } catch (err) {
       changeDraft(id, reopenedDraft);
-      const failure = draftFailure(err);
+      const failure = toSaveFailure(err);
       if (failure.reason === 'saveFailed') console.error('Failed to save the draft:', err);
       return failure;
     }

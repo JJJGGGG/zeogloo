@@ -1,11 +1,22 @@
 import { ZodError } from 'zod';
 import {
   ALLOWED_CATEGORIES,
+  amountFieldText,
+  editedValues,
+  editingCardState,
+  emptyCardState,
+  emptyExpense,
   groupByDate,
   type Movement,
   movementFieldErrors,
   NewMovementSchema,
+  newCardState,
   parseNewMovement,
+  reviewedValues,
+  toMovementForm,
+  toSaveFailure,
+  withCardField,
+  withSaveFailure,
 } from './model';
 
 const valid = { name: 'Almuerzo', amount: 4500, type: 'expense' as const, category: 'Comida', date: '2026-11-25' };
@@ -119,5 +130,112 @@ describe('groupByDate', () => {
   it('starts a new group when a date reappears after another date', () => {
     const [a, b, c] = [movement(1, '2026-11-25'), movement(2, '2026-11-20'), movement(3, '2026-11-25')];
     expect(groupByDate([a, b, c]).map((day) => day.date)).toEqual(['2026-11-25', '2026-11-20', '2026-11-25']);
+  });
+});
+
+describe('movement card', () => {
+  const values = { name: 'Almuerzo', amount: 4500, type: 'expense' as const, category: '', date: '2026-11-25' };
+
+  it('newCardState starts from the values, not editing and with no errors', () => {
+    expect(newCardState(values)).toEqual({ form: toMovementForm(values), editing: false, fieldErrors: {}, failure: null });
+  });
+
+  it('emptyCardState opens the inputs with everything but the date empty', () => {
+    expect(emptyCardState('2026-11-25')).toEqual({
+      form: { name: '', amount: '', category: '', date: '2026-11-25' },
+      editing: true,
+      fieldErrors: {},
+      failure: null,
+    });
+  });
+
+  it('emptyExpense is an expense with nothing filled in', () => {
+    expect(emptyExpense('2026-11-25')).toEqual({ name: '', amount: 0, type: 'expense', category: '', date: '2026-11-25' });
+  });
+
+  it('editingCardState holds the values with the inputs open', () => {
+    expect(editingCardState(values)).toEqual({ ...newCardState(values), editing: true });
+  });
+
+  it('withCardField changes the field and clears only its error', () => {
+    const card = { ...newCardState(values), fieldErrors: { name: 'tooShort' as const, date: 'invalid' as const } };
+    const changed = withCardField(card, 'name', 'Farmacia');
+    expect(changed.form).toEqual({ ...card.form, name: 'Farmacia' });
+    expect(changed.fieldErrors).toEqual({ date: 'invalid' });
+  });
+
+  it('withSaveFailure marks the invalid fields and opens the edit form', () => {
+    const fieldErrors = { amount: 'invalid' as const };
+    expect(withSaveFailure(newCardState(values), { ok: false, reason: 'invalid', fieldErrors })).toEqual({
+      ...newCardState(values),
+      failure: 'invalid',
+      fieldErrors,
+      editing: true,
+    });
+  });
+
+  it('withSaveFailure keeps the card as it was when the save itself failed', () => {
+    expect(withSaveFailure(newCardState(values), { ok: false, reason: 'saveFailed' })).toEqual({
+      ...newCardState(values),
+      failure: 'saveFailed',
+    });
+  });
+
+  it('toSaveFailure returns an error code per invalid field of a ZodError', () => {
+    const err = new ZodError([
+      { code: 'custom', path: ['name'], message: 'x', input: 'P' },
+      { code: 'custom', path: ['date'], message: 'y', input: 'ayer' },
+      { code: 'custom', path: ['id'], message: 'z', input: 1 },
+      { code: 'custom', path: [0], message: 'w', input: 1 },
+    ] as any);
+
+    expect(toSaveFailure(err)).toEqual({ ok: false, reason: 'invalid', fieldErrors: { name: 'tooShort', date: 'invalid' } });
+  });
+
+  it('toMovementForm shows the amount as digits', () => {
+    expect(toMovementForm(values)).toEqual({ name: 'Almuerzo', amount: '4500', category: '', date: '2026-11-25' });
+  });
+
+  it('editedValues saves the edited values with the original type', () => {
+    const form = { name: 'Farmacia', amount: '8000', category: 'Salud', date: '2026-11-20' };
+    expect(editedValues(values, form)).toEqual({
+      ok: true,
+      values: { name: 'Farmacia', amount: 8000, type: 'expense', category: 'Salud', date: '2026-11-20' },
+    });
+  });
+
+  it.each([
+    ['', 'empty'],
+    ['0', 'zero'],
+    ['8.000', 'invalid'],
+    ['-8000', 'invalid'],
+  ])('editedValues reports amount %p as %s', (amount, amountError) => {
+    const form = { ...toMovementForm(values), category: 'Comida', amount };
+    expect(editedValues(values, form)).toEqual({ ok: false, fieldErrors: { amount: amountError } });
+  });
+
+  it('editedValues reports the other invalid fields along with the amount', () => {
+    const result = editedValues(values, { ...toMovementForm(values), name: 'P', category: 'Comida', amount: '' });
+    expect(result).toEqual({ ok: false, fieldErrors: { name: 'tooShort', amount: 'empty' } });
+  });
+
+  it.each([
+    ['4500', '4500'],
+    ['4.500', '4500'],
+    ['$ 4.500', '4500'],
+    ['-12', '12'],
+    ['abc', ''],
+    ['', ''],
+  ])('amountFieldText keeps only the digits of %p', (typed, kept) => {
+    expect(amountFieldText(typed)).toBe(kept);
+  });
+
+  it('reviewedValues keeps the original name and amount and takes the picked category and date', () => {
+    const form = { name: 'ignored', amount: '1', category: 'Comida', date: '2026-11-20' };
+    expect(reviewedValues(values, form)).toEqual({ ...values, category: 'Comida', date: '2026-11-20' });
+  });
+
+  it.each([new Error('disk full'), 'boom'])('toSaveFailure reports %p as a save failure without its text', (err) => {
+    expect(toSaveFailure(err)).toEqual({ ok: false, reason: 'saveFailed' });
   });
 });

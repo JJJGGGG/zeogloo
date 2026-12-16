@@ -15,5 +15,12 @@ export function createFakeMovementRepository(initial: Movement[] = []): Movement
       store.put(saved);
       return saved;
     },
+    update: async (id, { name, category, amount, type, date }) => {
+      if (!store.all().some((movement) => movement.id === id)) throw new Error('No movement to update');
+      const saved = { id, name, category, amount, type, date };
+      store.put(saved);
+      return saved;
+    },
+    remove: async (id) => void store.remove(id),
   };
 }

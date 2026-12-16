@@ -13,6 +13,12 @@ export function createMovementService({ movements }: Deps) {
      * (async, so it rejects instead of throwing synchronously).
      */
     record: async (input: unknown): Promise<Movement> => movements.insert(parseNewMovement(input)),
+
+    /** Changes a saved movement, with the same validation as record: an invalid field leaves it as it was. */
+    edit: async (id: number, input: unknown): Promise<Movement> => movements.update(id, parseNewMovement(input)),
+
+    /** Removes a saved movement for good. */
+    delete: (id: number): Promise<void> => movements.remove(id),
   };
 }
 

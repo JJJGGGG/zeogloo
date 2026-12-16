@@ -65,6 +65,6 @@ Feature-first: each domain lives in src/features/<domain>/. Routes in src/app/ c
 - src/components/ui/: design system, domain-free, plus the app-shell components moved out of route files (see the app-shell decision above).
 - src/hooks/: app-wide providers, the database migrations hook and queryKeys.ts. services.ts holds the context and useServices(). ServicesProvider.tsx and use-database-migrations.ts are the two files that may import db/client; ServicesProvider.tsx is the only one that imports container.ts.
 - src/container.ts: composition root. createServices(db) builds every repository and service. Never imports db/client.
-- src/utils/: platform adapters and their pure helpers (audio, clock, files, llama, settings storage, whisper).
+- src/utils/: platform adapters and their pure helpers (audio, clock, files, links from outside the app, llama, settings storage, whisper).
 - src/db/, src/theme/, src/i18n/, src/config/: unchanged.
 - Screen-level flow tests live in __tests__/ at the repo root, because expo-router treats test files in src/app/ as routes. They go through the screen's route entry so they survive refactors underneath. Component tests live next to the component (see `code-style.md`, "Testable by design").
