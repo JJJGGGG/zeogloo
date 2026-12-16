@@ -11,6 +11,8 @@ type ButtonProps = {
   onPress?: () => void;
   variant?: Variant;
   icon?: ComponentProps<typeof MaterialCommunityIcons>['name'];
+  /** An icon after the label, such as the arrow of a button that opens a menu. */
+  trailingIcon?: ComponentProps<typeof MaterialCommunityIcons>['name'];
   disabled?: boolean;
   loading?: boolean;
   accessibilityHint?: string;
@@ -35,7 +37,7 @@ const pressedFill: Record<Variant, string> = {
 };
 
 export function Button(props: ButtonProps) {
-  const { label, onPress, variant = 'primary', icon, disabled, loading, accessibilityHint, accessibilityLabel = label } = props;
+  const { label, onPress, variant = 'primary', icon, trailingIcon, disabled, loading, accessibilityHint, accessibilityLabel = label } = props;
   const inactive = disabled || loading;
   const textColor = inactive ? color.text.tertiary : fg[variant];
 
@@ -60,6 +62,7 @@ export function Button(props: ButtonProps) {
           icon && <MaterialCommunityIcons name={icon} size={18} color={textColor} />
         )}
         <Text style={[type.label, { color: textColor }]}>{label}</Text>
+        {trailingIcon && <MaterialCommunityIcons name={trailingIcon} size={18} color={textColor} />}
       </View>
     </Pressable>
   );

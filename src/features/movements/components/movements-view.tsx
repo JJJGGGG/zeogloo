@@ -1,12 +1,12 @@
 import { InlineBanner } from '@/components/ui/inline-banner';
-import { SegmentedControl } from '@/components/ui/segmented-control';
 import { useT } from '@/i18n';
 import { color, space } from '@/theme';
 import { useEffect, useState } from 'react';
 import { AccessibilityInfo, ActivityIndicator, StyleSheet, View } from 'react-native';
 import { useMovements } from '../hooks';
-import { filterMovements, MOVEMENT_FILTERS, type MovementFilter, type MovementType, toMovementType } from '../model';
+import { filterMovements, type MovementFilter, type MovementType, toMovementType } from '../model';
 import { AddMovementButton } from './add-movement-button';
+import { MovementFilterMenu } from './movement-filter-menu';
 import { MovementList } from './movement-list';
 
 function LoadingState({ label }: { label: string }) {
@@ -57,14 +57,12 @@ type MovementsViewProps = {
 
 /** The movements with their filter and add button. The filter isn't saved: it starts on all. */
 export function MovementsView({ onEdit, onAdd }: MovementsViewProps) {
-  const t = useT();
   const [filter, setFilter] = useState<MovementFilter>('all');
-  const options = MOVEMENT_FILTERS.map((value) => ({ value, label: t.movements.filters[value] }));
 
   return (
     <View style={styles.fill}>
       <View style={styles.filters}>
-        <SegmentedControl value={filter} options={options} onChange={setFilter} />
+        <MovementFilterMenu value={filter} onChange={setFilter} />
       </View>
       <FilteredMovements filter={filter} onEdit={onEdit} />
       <AddMovementButton onPress={() => onAdd(toMovementType(filter))} />

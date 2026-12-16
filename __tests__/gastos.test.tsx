@@ -15,6 +15,19 @@ import type { ReactNode } from 'react';
 import { AccessibilityInfo } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+// Paper's menu opens only after measuring its anchor on a device, so it is replaced by one that shows its items at once.
+jest.mock('react-native-paper', () => {
+  const actual = jest.requireActual('react-native-paper');
+  const Menu = ({ visible, anchor, children }: { visible: boolean; anchor: ReactNode; children: ReactNode }) => (
+    <>
+      {anchor}
+      {visible && children}
+    </>
+  );
+  Menu.Item = actual.Menu.Item;
+  return { ...actual, Menu };
+});
+
 const mockPush = jest.fn();
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush }) }));
 
@@ -50,6 +63,11 @@ function Wrapper({ children }: { children: ReactNode }) {
 
 const renderScreen = () => render(<Gastos />, { wrapper: Wrapper });
 
+async function pickFilter(name: string) {
+  await fireEvent.press(screen.getByLabelText(/^Filtrar: /));
+  await fireEvent.press(screen.getByLabelText(name));
+}
+
 describe('Movements screen', () => {
   it.each([
     ['Todos', 'expense'],
@@ -58,7 +76,7 @@ describe('Movements screen', () => {
   ])('opens the form from the add button, under the %s filter, for a new %s', async (filter, type) => {
     await renderScreen();
 
-    await fireEvent.press(screen.getByLabelText(filter));
+    await pickFilter(filter);
     await fireEvent.press(screen.getByLabelText('Agregar movimiento'));
 
     expect(mockPush).toHaveBeenCalledWith({ pathname: '/movement-form-modal', params: { type } });
@@ -71,20 +89,30 @@ describe('Movements screen', () => {
     expect(await screen.findByText('Almuerzo')).toBeTruthy();
     expect(screen.getByText('Pago')).toBeTruthy();
 
-    await fireEvent.press(screen.getByLabelText('Ingresos'));
+    await pickFilter('Ingresos');
     expect(screen.queryByText('Almuerzo')).toBeNull();
     expect(screen.getByText('Pago')).toBeTruthy();
 
-    await fireEvent.press(screen.getByLabelText('Gastos'));
+    await pickFilter('Gastos');
     expect(screen.getByText('Almuerzo')).toBeTruthy();
     expect(screen.queryByText('Pago')).toBeNull();
+  });
+
+  it('offers to clear the filter only while one is on', async () => {
+    await renderScreen();
+    expect(screen.queryByLabelText('Quitar filtro')).toBeNull();
+
+    await pickFilter('Ingresos');
+    await fireEvent.press(screen.getByLabelText('Quitar filtro'));
+
+    expect(screen.getByLabelText('Filtrar: Todos')).toBeTruthy();
   });
 
   it('says which kind is missing when a filter has nothing to show', async () => {
     await renderScreen();
     await screen.findByText('Aún no hay movimientos');
 
-    await fireEvent.press(screen.getByLabelText('Ingresos'));
+    await pickFilter('Ingresos');
 
     expect(screen.getByText('Aún no hay ingresos')).toBeTruthy();
   });

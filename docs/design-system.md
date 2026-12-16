@@ -184,7 +184,7 @@ These are domain-free: they read no settings or data. A value that comes from a 
 |---|---|---|---|
 | Screen | `screen.tsx` | `scroll?`, `padded?` (default on), `withTabBar?` (default on), `style?` | `background.canvas`, gutter `space.4`, reserves `TAB_BAR_HEIGHT` + safe area for the floating tab bar |
 | AppText | `app-text.tsx` | `variant?` (a type role, default `body`), `tone?` (`primary`, `secondary`, `tertiary`, `accent`, `danger`, `onAccent`, `onInverse`), `compact?` | `compact` caps font scaling at `compactMaxFontScale` |
-| Button | `button.tsx` | `label`, `onPress?`, `variant?` (`primary`, `secondary`, `tertiary`, `destructive`, `floating`), `icon?`, `disabled?`, `loading?`, `accessibilityHint?`, `accessibilityLabel?` (default `label`) | Min height `minTouchTarget`. `floating` sits over content: white, `radius.lg`, `border.emphasis` ring |
+| Button | `button.tsx` | `label`, `onPress?`, `variant?` (`primary`, `secondary`, `tertiary`, `destructive`, `floating`), `icon?`, `trailingIcon?`, `disabled?`, `loading?`, `accessibilityHint?`, `accessibilityLabel?` (default `label`) | Min height `minTouchTarget`. `floating` sits over content: white, `radius.lg`, `border.emphasis` ring |
 | IconButton | `icon-button.tsx` | `icon`, `accessibilityLabel` (required), `onPress?`, `disabled?`, `selected?`, `tone?` (`standard`, `onAccent`), `size?` | Hit area at least `minTouchTarget` |
 | Card, Divider | `card.tsx` | Card: `variant?` (`default`, `raised`), `radiusSize?` (`md`, `lg`), `style?`. Divider: `inset?` | Card keeps a `border.subtle` hairline on both platforms |
 | InlineBanner | `inline-banner.tsx` | `tone` (`danger`, `warning`, `success`), `message`, `actionLabel?`, `onAction?` | `status.*` colors |
@@ -214,7 +214,7 @@ The progress bar fill is green on an ink-tinted track (`surface.inverse` at 15%)
 | AgentStatus | `src/features/agent/components/agent-status.tsx` | The line above the mic: the idle hint, the draft-open message (`locked`) or the current phase with the listening timer |
 | MessageBubble | `src/features/agent/components/message-bubble.tsx` | User and assistant bubbles (`streaming` dims the partial answer) |
 | ConfirmationCard, DraftOutcome | `src/features/agent/components/confirmation-card.tsx`, `draft-outcome.tsx` | The agent's draft on the movement card; the collapsed saved or discarded state |
-| MovementsView | `src/features/movements/components/movements-view.tsx` | The All / Expenses / Income filter (a SegmentedControl, not saved), the list with its loading, error and per-filter empty states, and the add button |
+| MovementsView | `src/features/movements/components/movements-view.tsx` | A button with the current filter that opens the All / Expenses / Income menu (`MovementFilterMenu`, with a clear button while filtered; not saved), the list with its loading, error and per-filter empty states, and the add button |
 | AddMovementButton, MovementFormScreen | `src/features/movements/components/add-movement-button.tsx`, `movement-form-screen.tsx` | The floating "Agregar" button that opens the manual form on the filtered type (bottom right, above the record bar; lists add `ADD_BUTTON_CLEARANCE` below their last row), and that form's screen, where a new movement has a Gasto/Ingreso switch (`MovementTypeSwitch`) |
 | DeleteMovementDialog | `src/features/movements/components/delete-movement-dialog.tsx` | Confirms before deleting a movement |
 | MovementFormCard | `src/features/movements/components/movement-form-card.tsx` | The card to review or fill in a movement |
