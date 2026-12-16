@@ -1,4 +1,4 @@
-import { formatDate, fromIsoDate } from './dates';
+import { formatDate, fromIsoDate, latestDateWithDay, toIsoDate } from './dates';
 
 describe('formatDate', () => {
   it('keeps the calendar day (no UTC shift)', () => {
@@ -22,5 +22,18 @@ describe('fromIsoDate', () => {
   it('throws on a string that is not year-month-day', () => {
     expect(() => fromIsoDate('2026-03')).toThrow('Invalid ISO date');
     expect(() => fromIsoDate('')).toThrow('Invalid ISO date');
+  });
+});
+
+describe('latestDateWithDay', () => {
+  it.each([
+    ['today', 16, '2026-12-16', '2026-12-16'],
+    ['earlier this month', 5, '2026-12-16', '2026-12-05'],
+    ['last month when the day is still to come', 30, '2026-12-16', '2026-11-30'],
+    ['a month long enough for the day', 31, '2026-12-16', '2026-10-31'],
+    ['two months back across February', 30, '2026-03-29', '2026-01-30'],
+    ['the year before', 20, '2027-01-10', '2026-12-20'],
+  ])('finds %s', (_, day, today, expected) => {
+    expect(toIsoDate(latestDateWithDay(day, fromIsoDate(today)))).toBe(expected);
   });
 });

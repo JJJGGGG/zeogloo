@@ -10,12 +10,18 @@ export const en: Messages = {
     plannedPurchases: 'Planned purchases',
     recurringExpenses: 'Recurring expenses',
     savings: 'Savings',
+    settings: 'Settings',
     recordExpense: 'Record expense',
     editMovement: 'Edit transaction',
     newMovement: 'New transaction',
     underConstruction: 'This section is under construction.',
   },
   settings: {
+    general: 'General',
+    payday: 'Payday',
+    paydayValue: (day: number) => `Day ${day}`,
+    paydayUnset: 'Not set',
+    paydaySaved: (day: number) => `Payday saved: day ${day}`,
     language: 'Language',
     languageChanged: 'Language changed to English',
     /** Before the app version in the drawer footer: "Version 1.0.0 (7)". */

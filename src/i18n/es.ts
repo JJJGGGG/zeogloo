@@ -8,12 +8,18 @@ export const es = {
     plannedPurchases: 'Compras planeadas',
     recurringExpenses: 'Gastos recurrentes',
     savings: 'Ahorros',
+    settings: 'Ajustes',
     recordExpense: 'Registrar gasto',
     editMovement: 'Editar movimiento',
     newMovement: 'Nuevo movimiento',
     underConstruction: 'Esta sección está en construcción.',
   },
   settings: {
+    general: 'General',
+    payday: 'Día de pago',
+    paydayValue: (day: number) => `Día ${day}`,
+    paydayUnset: 'Sin definir',
+    paydaySaved: (day: number) => `Día de pago guardado: día ${day}`,
     language: 'Idioma',
     languageChanged: 'Idioma cambiado a español',
     /** Before the app version in the drawer footer: "Versión 1.0.0 (7)". */

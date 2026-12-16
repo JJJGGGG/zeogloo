@@ -17,17 +17,17 @@ function renderFooter(versionInfo: VersionInfo = normalBuild) {
   return render(
     <SafeAreaProvider initialMetrics={metrics}>
       <SettingsProviders>
-        <DrawerFooter language="es" onLanguageChange={async () => {}} versionInfo={versionInfo} />
+        <DrawerFooter versionInfo={versionInfo} />
       </SettingsProviders>
     </SafeAreaProvider>,
   );
 }
 
-it('keeps the language toggle above the record bar', async () => {
+it('keeps the version line above the record bar', async () => {
   await renderFooter();
 
   const footer = screen.getByTestId('drawer-footer');
-  expect(footer).toHaveTextContent('Idioma', { exact: false });
+  expect(footer).toHaveTextContent('Versión', { exact: false });
   expect(StyleSheet.flatten(footer.props.style).paddingBottom).toBeGreaterThanOrEqual(TAB_BAR_HEIGHT + BOTTOM_INSET);
 });
 

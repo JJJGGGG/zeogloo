@@ -1,7 +1,5 @@
 import { AppText } from '@/components/ui/app-text';
-import { LanguageToggle } from '@/components/ui/language-toggle';
 import { useRecordBarInset } from '@/components/ui/screen';
-import { Language } from '@/domain/language';
 import { useT } from '@/i18n';
 import { color, space } from '@/theme';
 import { StyleSheet, View } from 'react-native';
@@ -14,8 +12,6 @@ export type VersionInfo = {
 };
 
 type DrawerFooterProps = {
-  language: Language;
-  onLanguageChange: (language: Language) => Promise<void>;
   versionInfo: VersionInfo;
 };
 
@@ -27,16 +23,15 @@ function formatVersionLine(prefix: string, { version, buildNumber, buildLabel }:
   return `${prefix} ${version}${build}${label}`;
 }
 
-/** The drawer's footer with the language toggle and the version line, kept above the floating record bar. */
-export function DrawerFooter({ language, onLanguageChange, versionInfo }: DrawerFooterProps) {
+/** The drawer's footer with the version line, kept above the floating record bar. */
+export function DrawerFooter({ versionInfo }: DrawerFooterProps) {
   const recordBarInset = useRecordBarInset();
   const t = useT();
   const versionLine = formatVersionLine(t.settings.version, versionInfo);
   return (
     <View testID="drawer-footer" style={[styles.footer, { paddingBottom: recordBarInset + space[4] }]}>
-      <LanguageToggle language={language} onChange={onLanguageChange} />
       {versionLine && (
-        <AppText variant="caption" tone="tertiary" style={styles.version}>
+        <AppText variant="caption" tone="tertiary">
           {versionLine}
         </AppText>
       )}
@@ -50,8 +45,5 @@ const styles = StyleSheet.create({
     paddingTop: space[4],
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: color.border.subtle,
-  },
-  version: {
-    marginTop: space[2],
   },
 });
