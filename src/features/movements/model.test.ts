@@ -14,6 +14,7 @@ import {
   parseNewMovement,
   reviewedValues,
   toMovementForm,
+  toMovementType,
   toSaveFailure,
   withCardField,
   withSaveFailure,
@@ -83,6 +84,17 @@ describe('movementFieldErrors', () => {
 
   it('drops issues on fields the user cannot edit', () => {
     expect(errorsFor({ type: 'gasto' })).toEqual({});
+  });
+});
+
+describe('toMovementType', () => {
+  it.each([
+    ['income', 'income'],
+    ['expense', 'expense'],
+    ['gasto', 'expense'],
+    [undefined, 'expense'],
+  ])('reads %p as %s', (value, type) => {
+    expect(toMovementType(value)).toBe(type);
   });
 });
 

@@ -4,6 +4,11 @@ import { z, ZodError } from 'zod';
 export const MOVEMENT_TYPES = ['expense', 'income'] as const;
 export type MovementType = (typeof MOVEMENT_TYPES)[number];
 
+/** The type a link or route param asks for; anything that isn't income is an expense. */
+export function toMovementType(value: unknown): MovementType {
+  return value === 'income' ? 'income' : 'expense';
+}
+
 /** The categories a movement can have, by its type. These are the values the database stores. */
 export const CATEGORIES = {
   expense: ['Salud', 'Comida', 'Entretención', 'Otros'],

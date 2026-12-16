@@ -9,7 +9,7 @@ paths:
 
 # UI components
 
-- **Decision:** UI is built from the shared components in `src/components/ui/` and the domain components: `AppText`, `Button`, `IconButton`, `Screen`, `Card`, `Divider`, `InlineBanner`, `EmptyState`, `MoneyText`, `PrivacyBadge`, `MaskToggle`, `MovementList`, `VoiceButton`, `ConfirmationCard` and `MovementFormCard`.
+- **Decision:** UI is built from the shared components in `src/components/ui/` and the domain components: `AppText`, `Button`, `IconButton`, `SegmentedControl`, `Screen`, `Card`, `Divider`, `InlineBanner`, `EmptyState`, `MoneyText`, `PrivacyBadge`, `MaskToggle`, `MovementList`, `VoiceButton`, `ConfirmationCard` and `MovementFormCard`.
   - **Why:** Reusing them keeps the design rules (tokens, accessibility, money display) in one place.
   - **Implications:**
     - When something is missing, one of these is extended instead of creating a parallel component.

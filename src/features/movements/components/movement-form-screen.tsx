@@ -7,15 +7,17 @@ import { AccessibilityInfo, ScrollView, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useEditFromCard, useMovement, useRecordFromCard } from '../hooks';
 import {
-  type CardState,
   editingCardState,
   emptyCardState,
   emptyMovement,
   type Movement,
+  type MovementType,
   type NewMovement,
-  type SaveResult,
+  toMovementType,
+  withCardField,
 } from '../model';
 import { MovementFormCard } from './movement-form-card';
+import { MovementTypeSwitch } from './movement-type-switch';
 
 /** Closes the form after a save. Nothing visible is left then, so a screen reader is told. */
 function useSavedThenDone(onDone: () => void) {
@@ -26,39 +28,50 @@ function useSavedThenDone(onDone: () => void) {
   };
 }
 
-type ManualCardProps = {
-  values: NewMovement;
-  initialCard: () => CardState;
-  onSave: (input: NewMovement) => Promise<SaveResult>;
-  saving: boolean;
-  onCancel: () => void;
-};
-
-/** The movement card as filled in by hand: it holds the card's state and words its cancel button. */
-function ManualCard({ initialCard, ...props }: ManualCardProps) {
+function NewMovementForm({ initialType, onDone }: { initialType: MovementType; onDone: () => void }) {
   const t = useT();
-  const [card, setCard] = useState(initialCard);
-  return <MovementFormCard {...props} card={card} cancelLabel={t.movements.cancel} onCardChange={setCard} />;
-}
-
-function NewExpenseForm({ onDone }: { onDone: () => void }) {
   const [today] = useState(getTodayDate);
+  const [type, setType] = useState(initialType);
+  const [card, setCard] = useState(() => emptyCardState(today));
   const { save, saving } = useRecordFromCard(useSavedThenDone(onDone));
+
+  // The amount, name and date carry over; the category doesn't, as each type has its own.
+  function changeType(next: MovementType) {
+    if (next === type) return;
+    setType(next);
+    setCard((current) => withCardField(current, 'category', ''));
+  }
+
   return (
-    <ManualCard
-      values={emptyMovement('expense', today)}
-      initialCard={() => emptyCardState(today)}
-      onSave={save}
-      saving={saving}
-      onCancel={onDone}
-    />
+    <>
+      <MovementTypeSwitch value={type} disabled={saving} onChange={changeType} />
+      <MovementFormCard
+        values={emptyMovement(type, today)}
+        card={card}
+        saving={saving}
+        cancelLabel={t.movements.cancel}
+        onSave={save}
+        onCancel={onDone}
+        onCardChange={setCard}
+      />
+    </>
   );
 }
 
 function EditForm({ movement, onDone }: { movement: Movement; onDone: () => void }) {
+  const t = useT();
+  const [card, setCard] = useState(() => editingCardState(movement));
   const { save, saving } = useEditFromCard(movement.id, useSavedThenDone(onDone));
   return (
-    <ManualCard values={movement} initialCard={() => editingCardState(movement)} onSave={save} saving={saving} onCancel={onDone} />
+    <MovementFormCard
+      values={movement}
+      card={card}
+      saving={saving}
+      cancelLabel={t.movements.cancel}
+      onSave={save}
+      onCancel={onDone}
+      onCardChange={setCard}
+    />
   );
 }
 
@@ -73,26 +86,32 @@ function EditMovementForm({ id, onDone }: { id: number; onDone: () => void }) {
 }
 
 type MovementFormScreenProps = {
-  /** The movement to change; left out to record a new expense. */
+  /** The movement to change; left out to record a new one. */
   editingId?: number;
+  /** For a new movement, the type the switch starts on; anything but 'income' starts on expense. */
+  initialType?: string;
   /** Runs after it is saved or the user cancels. */
   onDone: () => void;
 };
 
-/** Records an expense by hand, or changes a saved movement. */
-export function MovementFormScreen({ editingId, onDone }: MovementFormScreenProps) {
+/** Records a movement by hand, or changes a saved one, whose type stays as it is. */
+export function MovementFormScreen({ editingId, initialType, onDone }: MovementFormScreenProps) {
   const insets = useSafeAreaInsets();
   return (
     <ScrollView
       style={styles.root}
       keyboardShouldPersistTaps="handled"
       contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + space[4] }]}>
-      {editingId === undefined ? <NewExpenseForm onDone={onDone} /> : <EditMovementForm id={editingId} onDone={onDone} />}
+      {editingId === undefined ? (
+        <NewMovementForm initialType={toMovementType(initialType)} onDone={onDone} />
+      ) : (
+        <EditMovementForm id={editingId} onDone={onDone} />
+      )}
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: color.background.canvas },
-  content: { padding: space[4] },
+  content: { padding: space[4], gap: space[3] },
 });

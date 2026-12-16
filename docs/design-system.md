@@ -193,7 +193,8 @@ These are domain-free: they read no settings or data. A value that comes from a 
 | PrivacyBadge | `privacy-controls.tsx` | none | Opens the privacy dialog |
 | MaskToggle | `privacy-controls.tsx` | `masked`, `onChange(masked)` | Value/onChange pattern; the drawer layout passes `useMaskSetting()` |
 | PrivacyHeaderActions | `privacy-controls.tsx` | MaskToggle's props | PrivacyBadge + MaskToggle, for `headerRight` |
-| LanguageToggle | `language-toggle.tsx` | `language`, `onChange(language)` (async) | Paper SegmentedButtons in the drawer footer; announces the change in the new language. The drawer layout passes `useLanguageSetting()` |
+| SegmentedControl | `segmented-control.tsx` | `value`, `options` (value and label), `disabled?`, `onChange(value)` | Paper SegmentedButtons; the selected segment uses `status.success.surface`, not electric green |
+| LanguageToggle | `language-toggle.tsx` | `language`, `onChange(language)` (async) | A SegmentedControl in the drawer footer; announces the change in the new language. The drawer layout passes `useLanguageSetting()` |
 | SetupProgress | `setup-progress.tsx` | `steps: SetupStep[]`, each `{ label, isReady, progress?, error? }` | Shows each step as pending, active (with a progress bar when `progress` is set), done or error. `isSetupDone(steps)` tells `SetupGate` (`setup-gate.tsx`) when to show the app |
 | SetupGate | `setup-gate.tsx` | `migrations` `{ success, error? }`, `speech` and `language` `{ isReady, error?, downloadProgress }`, `children` | Builds the three setup steps and shows `SetupProgress` until they're done, then `children`. The `(app)` layout passes the migrations hook and `useAgentModels()` |
 | RootStack | `root-stack.tsx` | none | The root `Stack`: the tabs and the record-expense modal, with the modal title from `useT()` |
@@ -213,7 +214,7 @@ The progress bar fill is green on an ink-tinted track (`surface.inverse` at 15%)
 | AgentStatus | `src/features/agent/components/agent-status.tsx` | The line above the mic: the idle hint, the draft-open message (`locked`) or the current phase with the listening timer |
 | MessageBubble | `src/features/agent/components/message-bubble.tsx` | User and assistant bubbles (`streaming` dims the partial answer) |
 | ConfirmationCard, DraftOutcome | `src/features/agent/components/confirmation-card.tsx`, `draft-outcome.tsx` | The agent's draft on the movement card; the collapsed saved or discarded state |
-| AddMovementButton, MovementFormScreen | `src/features/movements/components/add-movement-button.tsx`, `movement-form-screen.tsx` | The floating button that opens the manual form (bottom right, above the record bar; lists add `ADD_BUTTON_CLEARANCE` below their last row), and that form's screen |
+| AddMovementButton, MovementFormScreen | `src/features/movements/components/add-movement-button.tsx`, `movement-form-screen.tsx` | The floating button that opens the manual form (bottom right, above the record bar; lists add `ADD_BUTTON_CLEARANCE` below their last row), and that form's screen, where a new movement has a Gasto/Ingreso switch (`MovementTypeSwitch`) |
 | DeleteMovementDialog | `src/features/movements/components/delete-movement-dialog.tsx` | Confirms before deleting a movement |
 | MovementFormCard | `src/features/movements/components/movement-form-card.tsx` | The card to review or fill in a movement |
 | CategoryPicker, ReviewRow, MovementEditForm | `src/features/movements/components/movement-fields.tsx` | The card's fields |

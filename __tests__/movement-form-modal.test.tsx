@@ -13,12 +13,23 @@ import type { ReactNode } from 'react';
 import { AccessibilityInfo } from 'react-native';
 
 const mockBack = jest.fn();
-let mockParams: { id?: string } = {};
+let mockParams: { id?: string; type?: string } = {};
 jest.mock('expo-router', () => ({
   Stack: { Screen: () => null },
   useLocalSearchParams: () => mockParams,
   useRouter: () => ({ back: mockBack }),
 }));
+// The native picker is replaced by a button that "picks" 2026-11-20.
+jest.mock('@react-native-community/datetimepicker', () => {
+  const { Pressable, Text } = require('react-native');
+  return function MockDateTimePicker({ onChange }: { onChange: (e: { type: string }, d?: Date) => void }) {
+    return (
+      <Pressable accessibilityLabel="mock-pick-date" onPress={() => onChange({ type: 'set' }, new Date(2026, 10, 20))}>
+        <Text>picker</Text>
+      </Pressable>
+    );
+  };
+});
 jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);
 
 let services: Services;
@@ -76,6 +87,39 @@ describe('Movement form modal', () => {
     expect(await services.movements.list()).toEqual([
       { id: 1, name: 'Almuerzo', amount: 4500, type: 'expense', category: 'Comida', date: '2026-11-25' },
     ]);
+  });
+
+  it('saves an income after switching to it, keeping what was typed and asking for its category', async () => {
+    await fillIn('Sueldo de noviembre', '900000');
+    await fireEvent.press(screen.getByLabelText(/^Fecha: /));
+    await fireEvent.press(screen.getByLabelText('mock-pick-date'));
+
+    await fireEvent.press(screen.getByLabelText('Ingreso'));
+
+    expect(screen.getByLabelText('Guardar').props.accessibilityState).toMatchObject({ disabled: true });
+    await fireEvent.press(screen.getByLabelText('Sueldo'));
+    await fireEvent.press(screen.getByLabelText('Guardar'));
+
+    await waitFor(() => expect(mockBack).toHaveBeenCalledTimes(1));
+    expect(await services.movements.list()).toEqual([
+      { id: 1, name: 'Sueldo de noviembre', amount: 900000, type: 'income', category: 'Sueldo', date: '2026-11-20' },
+    ]);
+  });
+
+  it('starts on income when the route asks for it', async () => {
+    mockParams = { type: 'income' };
+    await render(<MovementFormModal />, { wrapper: Wrapper });
+
+    expect(screen.getByLabelText('Sueldo')).toBeTruthy();
+    expect(screen.queryByLabelText('Comida')).toBeNull();
+  });
+
+  it('keeps the category when the selected type is pressed again', async () => {
+    await fillIn('Almuerzo', '4500');
+
+    await fireEvent.press(screen.getByLabelText('Gasto'));
+
+    expect(screen.getByLabelText('Guardar').props.accessibilityState).toMatchObject({ disabled: false });
   });
 
   it('marks the invalid fields and saves nothing', async () => {
@@ -151,6 +195,19 @@ describe('Movement form modal, editing', () => {
     expect(await services.movements.list()).toEqual([{ ...saved, name: 'Cena', amount: 8000 }]);
   });
 
+  it('offers no type switch, and edits an income with its own categories', async () => {
+    const saved = await services.movements.record({ ...lunch, type: 'income', category: 'Sueldo' });
+    mockParams = { id: String(saved.id) };
+    await render(<MovementFormModal />, { wrapper: Wrapper });
+
+    await fireEvent.press(await screen.findByLabelText('Venta'));
+    expect(screen.queryByLabelText('Ingreso')).toBeNull();
+    await fireEvent.press(screen.getByLabelText('Guardar'));
+
+    await waitFor(() => expect(mockBack).toHaveBeenCalledTimes(1));
+    expect(await services.movements.list()).toEqual([{ ...saved, category: 'Venta' }]);
+  });
+
   it('leaves the movement as it was on cancel', async () => {
     const saved = await openSaved();
 
@@ -179,6 +236,6 @@ describe('Movement form modal, editing', () => {
     mockParams = { id: '99' };
     await render(<MovementFormModal />, { wrapper: Wrapper });
 
-    expect(await screen.findByText('Ese gasto ya no existe.')).toBeTruthy();
+    expect(await screen.findByText('Ese movimiento ya no existe.')).toBeTruthy();
   });
 });
