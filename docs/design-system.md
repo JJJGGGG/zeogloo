@@ -129,8 +129,9 @@ Shadow rendering differs between the platforms:
 
 ### Money semantics
 - **MoneyText:** every amount renders through `MoneyText`, which uses `formatMoney` (`src/domain/money.ts`, Intl.NumberFormat).
+  - Without a `direction`, for an amount that is neither income nor expense (what is left of a period), it has no arrow and no money color, and shows a minus only when negative.
   - The caller passes `language` (from `useLanguageSetting()`), which picks the locale.
-  - Currency is CLP with 0 decimals: amounts are positive whole pesos (`parseAmount` in `src/domain/money.ts`), and the movement's `type` gives the direction.
+  - Currency is CLP with 0 decimals: movement amounts are positive whole pesos (`parseAmount` in `src/domain/money.ts`), and the movement's `type` gives the direction.
 - **Direction is never shown by color alone:**
 
   | Direction | Sign | Icon | Color | Spoken label |
@@ -194,7 +195,7 @@ These are domain-free: they read no settings or data. A value that comes from a 
 | InlineBanner | `inline-banner.tsx` | `tone` (`danger`, `warning`, `success`), `message`, `actionLabel?`, `onAction?` | `status.*` colors |
 | EmptyState | `empty-state.tsx` | `icon`, `title`, `description?` | Used by the screens that aren't built yet |
 | AmountInput | `amount-input.tsx` | `value`, `direction`, `language`, `label`, `accessibilityLabel`, `invalid`, `autoFocus`, `onChangeText(typed)` | A `type.display` amount with the direction's sign, arrow and color, grouped digits, an underline and a pencil; the cursor stays at the end |
-| MoneyText | `money-text.tsx` | `amount`, `language`, `masked`, `size?` (`amount`, `display`) | See Money semantics. `ConfirmationCard` passes `masked={false}` |
+| MoneyText | `money-text.tsx` | `amount`, `direction?`, `language`, `masked`, `size?` (`amount`, `display`) | See Money semantics. `ConfirmationCard` passes `masked={false}` |
 | PrivacyBadge | `privacy-controls.tsx` | none | Opens the privacy dialog |
 | MaskToggle | `privacy-controls.tsx` | `masked`, `onChange(masked)` | Value/onChange pattern; the drawer layout passes `useMaskSetting()` |
 | PrivacyHeaderActions | `privacy-controls.tsx` | MaskToggle's props | PrivacyBadge + MaskToggle, for `headerRight` |
