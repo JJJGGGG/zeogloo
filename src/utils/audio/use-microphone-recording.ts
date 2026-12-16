@@ -1,7 +1,7 @@
 import { PAD_MS, padPcm16 } from "./pad-pcm";
 import { extractAudioData, RecordingConfig, useAudioRecorder } from "@siteed/audio-studio";
 import { requestRecordingPermissionsAsync } from 'expo-audio';
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 
 const SAMPLE_RATE = 16000;
 
@@ -11,9 +11,28 @@ const AUDIO_STUDIO_SETTINGS: RecordingConfig = {
   encoding: 'pcm_16bit',
 };
 
+/** The native recorder outlives the screen, so closing it has to stop the mic. */
+function useStopOnClose(stop: () => Promise<unknown>) {
+  const closedRef = useRef(false);
+
+  useEffect(() => {
+    closedRef.current = false;
+    return () => {
+      closedRef.current = true;
+      // Rejects when nothing is recording, which is fine.
+      stop().catch(() => {});
+    };
+    // Unmount only: a re-run would cut a recording in progress.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  return closedRef;
+}
+
 /** Records 16 kHz mono PCM; `onRecorded` gets the padded audio when recording stops. */
 export function useMicrophoneRecording(onRecorded: (audio: ArrayBuffer) => void): [() => Promise<void>, () => Promise<void>, boolean] {
   const { startRecording: startAudioRecorder, stopRecording: stopAudioRecorder, prepareRecording, isRecording } = useAudioRecorder();
+  const closedRef = useStopOnClose(stopAudioRecorder);
 
   async function requestPermission() {
     const status = await requestRecordingPermissionsAsync();
@@ -35,7 +54,7 @@ export function useMicrophoneRecording(onRecorded: (audio: ArrayBuffer) => void)
   async function startRecording() {
     await requestPermission();
 
-    if(isRecording) {
+    if(closedRef.current || isRecording) {
       return;
     }
     await startAudioRecorder(AUDIO_STUDIO_SETTINGS);

@@ -61,3 +61,8 @@ description: Decisions that apply to the whole app (on-device processing, React 
 - **Decision (2026-12-15):** Movements are listed by date, newest first, and within a date by id, newest first. (user)
   - **Why:** A movement just added has to show at the top of its day.
   - **Implications:** Editing a movement keeps its id, so it doesn't move within its day unless its date changes.
+- **Decision (2026-12-15):** Closing the assistant while it is recording stops the microphone and drops the audio, and sending the app to the background keeps recording. (user)
+  - **Why:** A recording that outlives the screen can't be stopped from it (ZEO-79), and the user is fine with recording going on in the background.
+  - **Implications:**
+    - A message already released when the screen closes is still processed into the history.
+    - Nothing deletes recording files, whether the audio is transcribed or dropped.
