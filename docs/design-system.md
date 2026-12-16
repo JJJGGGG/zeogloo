@@ -56,6 +56,8 @@ When an Expo API fails, read the Expo v57 docs (see `.claude/rules/expo.md`).
 | color.border.emphasis | #111827 | Ring of the floating button |
 | color.money.income | #127A3E | Income amounts |
 | color.money.expense | #B42318 | Expense amounts |
+| color.money.incomeSurface | #E7F9EE | Behind the selected Ingreso segment |
+| color.money.expenseSurface | #FDECEA | Behind the selected Gasto segment |
 | color.status.danger | #B42318 / surface #FDECEA | Errors |
 | color.status.success | #127A3E / surface #E7F9EE | Saved state |
 | color.status.warning | #8A5A00 / surface #FFF4E0 | Missing or ambiguous parsed field |
@@ -193,7 +195,7 @@ These are domain-free: they read no settings or data. A value that comes from a 
 | PrivacyBadge | `privacy-controls.tsx` | none | Opens the privacy dialog |
 | MaskToggle | `privacy-controls.tsx` | `masked`, `onChange(masked)` | Value/onChange pattern; the drawer layout passes `useMaskSetting()` |
 | PrivacyHeaderActions | `privacy-controls.tsx` | MaskToggle's props | PrivacyBadge + MaskToggle, for `headerRight` |
-| SegmentedControl | `segmented-control.tsx` | `value`, `options` (value and label), `disabled?`, `onChange(value)` | Paper SegmentedButtons; the selected segment uses `status.success.surface`, not electric green |
+| SegmentedControl | `segmented-control.tsx` | `value`, `options` (value, label, `icon?`, `tone?`), `disabled?`, `onChange(value)` | Paper SegmentedButtons; the selected segment uses `status.success.surface`, not electric green, or its option's `tone` with a heavier label and border |
 | LanguageToggle | `language-toggle.tsx` | `language`, `onChange(language)` (async) | A SegmentedControl in the drawer footer; announces the change in the new language. The drawer layout passes `useLanguageSetting()` |
 | SetupProgress | `setup-progress.tsx` | `steps: SetupStep[]`, each `{ label, isReady, progress?, error? }` | Shows each step as pending, active (with a progress bar when `progress` is set), done or error. `isSetupDone(steps)` tells `SetupGate` (`setup-gate.tsx`) when to show the app |
 | SetupGate | `setup-gate.tsx` | `migrations` `{ success, error? }`, `speech` and `language` `{ isReady, error?, downloadProgress }`, `children` | Builds the three setup steps and shows `SetupProgress` until they're done, then `children`. The `(app)` layout passes the migrations hook and `useAgentModels()` |
@@ -215,7 +217,7 @@ The progress bar fill is green on an ink-tinted track (`surface.inverse` at 15%)
 | MessageBubble | `src/features/agent/components/message-bubble.tsx` | User and assistant bubbles (`streaming` dims the partial answer) |
 | ConfirmationCard, DraftOutcome | `src/features/agent/components/confirmation-card.tsx`, `draft-outcome.tsx` | The agent's draft on the movement card; the collapsed saved or discarded state |
 | MovementsView | `src/features/movements/components/movements-view.tsx` | A button with the current filter that opens the All / Expenses / Income menu (`MovementFilterMenu`, with a clear button while filtered; not saved), the list with its loading, error and per-filter empty states, and the add button |
-| AddMovementButton, MovementFormScreen | `src/features/movements/components/add-movement-button.tsx`, `movement-form-screen.tsx` | The floating "Agregar" button that opens the manual form on the filtered type (bottom right, above the record bar; lists add `ADD_BUTTON_CLEARANCE` below their last row), and that form's screen, where a new movement has a Gasto/Ingreso switch (`MovementTypeSwitch`) |
+| AddMovementButton, MovementFormScreen | `src/features/movements/components/add-movement-button.tsx`, `movement-form-screen.tsx` | The floating "Agregar" button that opens the manual form on the filtered type (bottom right, above the record bar; lists add `ADD_BUTTON_CLEARANCE` below their last row), and that form's screen, where a new movement has a Gasto/Ingreso switch in the money colors and arrows (`MovementTypeSwitch`) |
 | DeleteMovementDialog | `src/features/movements/components/delete-movement-dialog.tsx` | Confirms before deleting a movement |
 | MovementFormCard | `src/features/movements/components/movement-form-card.tsx` | The card to review or fill in a movement |
 | CategoryPicker, ReviewRow, MovementEditForm | `src/features/movements/components/movement-fields.tsx` | The card's fields |
