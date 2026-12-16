@@ -66,3 +66,11 @@ description: Decisions that apply to the whole app (on-device processing, React 
   - **Implications:**
     - A message already released when the screen closes is still processed into the history.
     - Nothing deletes recording files, whether the audio is transcribed or dropped.
+- **Decision (2026-12-16):** Balance is summed up by pay period, which runs from a payday the user sets to the day before the next payday. (user)
+  - **Why:** A period that starts with the pay answers whether there is money left of it.
+  - **Implications:**
+    - A payday of 29 to 31 means the last day in months that don't have that day, and a payday on a weekend doesn't move. (user)
+    - Without a payday, Balance shows no charts: it asks for one and then says it can be changed in Settings. (user)
+    - The payday is picked with the native date picker (user), and only the picked date's day is kept.
+- **Decision (2026-12-16):** Settings is in the drawer, grouped into General (language, moved from the drawer footer) and Balance (payday). (user)
+  - **Why:** Each setting sits with what it affects, and the payday needs a place to be changed.
