@@ -38,6 +38,13 @@ The `security-reviewer` agent checks these rules. How to work with secrets is in
     - `evals/whisper/whisper.eval.ts` builds its URLs with `whisperModelUrl`, so the models it downloads come from the same commit; files already in `evals/models/` are not downloaded again or checked.
     - The manual Qwen download in `evals/README.md` repeats the commit by hand, so a change to the Qwen commit needs that URL updated too.
 
+- **Decision:** A link from outside the app can only open Home; every other link is blocked unless it is added to an allowlist. (user)
+  - **Why:** A web page or another app has no reason to open the app's screens, some of which show saved names and amounts.
+  - **Implications:**
+    - `src/app/+native-intent.ts` sends every outside link through `redirectExternalLink` (`src/utils/links/external-link.ts`), which holds the list; the app's own navigation doesn't go through it.
+    - A feature that needs a link from outside, such as a widget or a shortcut, adds it to the list with the screen it opens.
+    - A blocked link opens Home when it launches the app and does nothing while the app is running.
+
 ## Known issues
 
 - `confirmDraft` in `src/features/agent/hooks.ts` logs save errors in all builds, and those errors may include the query parameters (name, amount). Drizzle's `DrizzleQueryError` carries them, but in the installed version the `expo-sqlite` driver appears not to throw it (from reading the code, not run), and what the native error contains has not been checked. It is fixed in a separate `fix/` branch.

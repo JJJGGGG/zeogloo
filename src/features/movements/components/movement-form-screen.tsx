@@ -68,7 +68,7 @@ function EditMovementForm({ id, onDone }: { id: number; onDone: () => void }) {
 
   if (isLoading) return null;
   if (!movement) return <InlineBanner tone="danger" message={isLoadingError ? t.movements.loadError : t.movements.notFound} />;
-  // A link can change the id while the form is open; the key keeps one movement's values from being saved over another.
+  // If the id changes while the form is open, the key keeps one movement's values from being saved over another.
   return <EditForm key={movement.id} movement={movement} onDone={onDone} />;
 }
 
