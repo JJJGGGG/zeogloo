@@ -166,8 +166,9 @@ Each state change is announced to screen readers (live region or announce).
    - The amount in type.display, never masked (the user is reviewing what they just dictated).
    - Name, category chip and a formatted date as rows that can each be edited.
 3. **Correcting fields:**
-   - Tapping the amount or a row opens the edit form (Paper TextInput, a `CategoryChip` group with `CATEGORIES` of the movement's type, a date picker).
-   - Errors from `parseNewMovement` and `editedValues` show under the field they belong to, in `status.danger`.
+   - Tapping the amount or the name turns only that field into its input, where it is; the rest of the card stays.
+   - The amount is typed in `AmountInput`; the name in a Paper TextInput; the category is a `CategoryChip` group with `CATEGORIES` of the movement's type; the date opens a picker.
+   - Errors from `parseNewMovement` and `editedValues` show under the field they belong to, in `status.danger`, and take space only when there is one.
    - Corrections happen only in the card: voice input is locked while the draft is open.
 4. **Actions:**
    - "Guardar" (primary): calls `useRecordMovement` (`movements.record`).
@@ -191,6 +192,7 @@ These are domain-free: they read no settings or data. A value that comes from a 
 | Card, Divider | `card.tsx` | Card: `variant?` (`default`, `raised`), `radiusSize?` (`md`, `lg`), `style?`. Divider: `inset?` | Card keeps a `border.subtle` hairline on both platforms |
 | InlineBanner | `inline-banner.tsx` | `tone` (`danger`, `warning`, `success`), `message`, `actionLabel?`, `onAction?` | `status.*` colors |
 | EmptyState | `empty-state.tsx` | `icon`, `title`, `description?` | Used by the screens that aren't built yet |
+| AmountInput | `amount-input.tsx` | `value`, `direction`, `language`, `label`, `accessibilityLabel`, `invalid`, `autoFocus`, `onChangeText(typed)` | A `type.display` amount with the direction's sign, arrow and color, grouped digits, an underline and a pencil; the cursor stays at the end |
 | MoneyText | `money-text.tsx` | `amount`, `language`, `masked`, `size?` (`amount`, `display`) | See Money semantics. `ConfirmationCard` passes `masked={false}` |
 | PrivacyBadge | `privacy-controls.tsx` | none | Opens the privacy dialog |
 | MaskToggle | `privacy-controls.tsx` | `masked`, `onChange(masked)` | Value/onChange pattern; the drawer layout passes `useMaskSetting()` |

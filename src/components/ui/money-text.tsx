@@ -15,7 +15,8 @@ type MoneyTextProps = {
   size?: 'amount' | 'display';
 };
 
-const SIGN = { income: '+', expense: '−' } as const;
+/** The sign of each direction; the minus is the true minus sign. */
+export const MONEY_SIGN = { income: '+', expense: '−' } as const;
 /** The arrow that stands for each direction, wherever income and expenses are told apart. */
 export const MONEY_ICON = { income: 'arrow-up-left', expense: 'arrow-down-right' } as const;
 
@@ -31,9 +32,9 @@ export function MoneyText({ amount, direction, language, masked, size = 'amount'
       accessible
       accessibilityLabel={masked ? HIDDEN[direction] : `${SPOKEN[direction]} ${formatted}`}
       style={styles.row}>
-      <MaterialCommunityIcons name={MONEY_ICON[direction]} size={size === 'display' ? 24 : 16} color={tint} />
+      <MaterialCommunityIcons name={MONEY_ICON[direction]} size={size === 'display' ? 28 : 16} color={tint} />
       <Text style={[type[size], { color: tint }]}>
-        {SIGN[direction]}
+        {MONEY_SIGN[direction]}
         {masked ? '••••' : formatted}
       </Text>
     </View>

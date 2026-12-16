@@ -1,13 +1,13 @@
+import { AmountInput } from '@/components/ui/amount-input';
 import { AppText } from '@/components/ui/app-text';
-import { formatNumber, parseAmount } from '@/domain/money';
+import { MoneyText } from '@/components/ui/money-text';
 import { useLanguageSetting } from '@/hooks/use-language-setting';
 import { categoryLabel, type Messages, useT } from '@/i18n';
 import { color, compactMaxFontScale, minTouchTarget, radius, space, type } from '@/theme';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { HelperText, TextInput } from 'react-native-paper';
-import { amountFieldText, CATEGORIES, type MovementFieldErrors, type MovementForm, type MovementType } from '../model';
+import { amountFieldText, CATEGORIES, type MovementFieldErrors, type MovementType } from '../model';
 
 type FieldErrors = Partial<Record<keyof MovementFieldErrors, string>>;
 
@@ -95,47 +95,64 @@ export function ReviewRow({ label, value, error, onEdit }: ReviewRowProps) {
   );
 }
 
-type MovementEditFormProps = {
-  form: MovementForm;
-  errors: FieldErrors;
-  onChange: (field: keyof MovementForm) => (value: string) => void;
-  children: ReactNode;
-};
+type AmountReviewProps = { amount: number; type: MovementType; onEdit: () => void };
 
-/** The amount and name inputs, shown when the user taps a field; `children` adds the date and category. */
-export function MovementEditForm({ form, errors, onChange, children }: MovementEditFormProps) {
+/** The amount as the card first shows it: large, and opening its input when pressed. */
+export function AmountReview({ amount, type: direction, onEdit }: AmountReviewProps) {
   const t = useT();
   const { language } = useLanguageSetting();
-  const amountPreview = parseAmount(form.amount);
   return (
-    <View style={styles.form}>
-      <View>
-        <TextInput
-          mode="outlined"
-          label={t.confirmation.fields.amount}
-          value={form.amount}
-          onChangeText={(typed) => onChange('amount')(amountFieldText(typed))}
-          keyboardType="number-pad"
-          error={!!errors.amount}
-          right={amountPreview.ok ? <TextInput.Affix text={formatNumber(amountPreview.value, language)} /> : undefined}
-        />
-        <HelperText type="error" visible={!!errors.amount}>
-          {errors.amount}
-        </HelperText>
-      </View>
-      <View>
-        <TextInput
-          mode="outlined"
-          label={t.confirmation.fields.name}
-          value={form.name}
-          onChangeText={onChange('name')}
-          error={!!errors.name}
-        />
-        <HelperText type="error" visible={!!errors.name}>
-          {errors.name}
-        </HelperText>
-      </View>
-      {children}
+    <Pressable accessibilityRole="button" accessibilityHint={t.confirmation.editAmountHint} onPress={onEdit} style={styles.amount}>
+      {/* Never masked: the user is reviewing this amount. */}
+      <MoneyText amount={amount} direction={direction} language={language} masked={false} size="display" />
+      <MaterialCommunityIcons name="pencil-outline" size={18} color={color.text.secondary} />
+    </Pressable>
+  );
+}
+
+type AmountEditorProps = {
+  value: string;
+  type: MovementType;
+  error?: string;
+  autoFocus: boolean;
+  onChange: (amount: string) => void;
+};
+
+export function AmountEditor({ value, type: direction, error, autoFocus, onChange }: AmountEditorProps) {
+  const t = useT();
+  const { language } = useLanguageSetting();
+  return (
+    <View>
+      <AmountInput
+        value={value}
+        direction={direction}
+        language={language}
+        label={t.confirmation.fields.amount}
+        accessibilityLabel={t.confirmation.amountOf[direction]}
+        invalid={!!error}
+        autoFocus={autoFocus}
+        onChangeText={(typed) => onChange(amountFieldText(typed))}
+      />
+      {error && <HelperText type="error">{error}</HelperText>}
+    </View>
+  );
+}
+
+type NameEditorProps = { value: string; error?: string; autoFocus: boolean; onChange: (name: string) => void };
+
+export function NameEditor({ value, error, autoFocus, onChange }: NameEditorProps) {
+  const t = useT();
+  return (
+    <View>
+      <TextInput
+        mode="outlined"
+        label={t.confirmation.fields.name}
+        value={value}
+        onChangeText={onChange}
+        autoFocus={autoFocus}
+        error={!!error}
+      />
+      {error && <HelperText type="error">{error}</HelperText>}
     </View>
   );
 }
@@ -152,7 +169,7 @@ const styles = StyleSheet.create({
   },
   reviewLabel: { width: 72 },
   flex: { flex: 1 },
-  form: { gap: space[1] },
+  amount: { flexDirection: 'row', alignItems: 'center', gap: space[3], minHeight: minTouchTarget, paddingVertical: space[2] },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space[2], marginTop: space[2] },
   chip: {
     flexDirection: 'row',

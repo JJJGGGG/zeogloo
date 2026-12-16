@@ -2,26 +2,26 @@ import { AppText } from '@/components/ui/app-text';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { InlineBanner } from '@/components/ui/inline-banner';
-import { MoneyText } from '@/components/ui/money-text';
 import { formatDate, fromIsoDate, toIsoDate } from '@/domain/dates';
 import { useLanguageSetting } from '@/hooks/use-language-setting';
 import { useT } from '@/i18n';
-import { minTouchTarget, space } from '@/theme';
+import { space } from '@/theme';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import {
   type CardState,
   editedValues,
   type MovementForm,
   type NewMovement,
-  reviewedValues,
+  type OpenableField,
   type SaveFailure,
   type SaveResult,
   withCardField,
+  withOpenField,
   withSaveFailure,
 } from '../model';
-import { CategoryPicker, fieldErrorTexts, MovementEditForm, ReviewRow } from './movement-fields';
+import { AmountEditor, AmountReview, CategoryPicker, fieldErrorTexts, NameEditor, ReviewRow } from './movement-fields';
 
 type MovementFormCardProps = {
   /** The heading and the line under it; left out where the screen's own header names the card. */
@@ -39,7 +39,9 @@ type MovementFormCardProps = {
 /** The card's actions, and its failure banner and field errors in the current language. */
 function useMovementCard({ values, card, onSave, onCardChange }: MovementFormCardProps) {
   const t = useT();
-  const { form, editing, fieldErrors, failure } = card;
+  const { form, open, fieldErrors, failure } = card;
+  // Only a field the user just pressed takes the focus, not one that was already open or opened by a refused save.
+  const [pressed, setPressed] = useState<OpenableField | null>(null);
   const banners = { invalid: t.confirmation.checkFields, saveFailed: t.confirmation.saveFailed };
 
   const fail = (result: SaveFailure) => onCardChange((current) => withSaveFailure(current, result));
@@ -51,18 +53,23 @@ function useMovementCard({ values, card, onSave, onCardChange }: MovementFormCar
 
   async function save() {
     onCardChange((current) => ({ ...current, failure: null }));
-    if (!editing) return submit(reviewedValues(values, form));
     const edited = editedValues(values, form);
     if (edited.ok) return submit(edited.values);
     fail({ ok: false, reason: 'invalid', fieldErrors: edited.fieldErrors });
   }
 
+  function openField(field: OpenableField) {
+    setPressed(field);
+    onCardChange((current) => withOpenField(current, field));
+  }
+
   return {
     form,
-    editing,
+    open,
+    pressed,
     errors: fieldErrorTexts(t, fieldErrors),
     message: failure && banners[failure],
-    startEditing: () => onCardChange((current) => ({ ...current, editing: true })),
+    openField,
     set: (field: keyof MovementForm) => (value: string) => onCardChange((current) => withCardField(current, field, value)),
     save,
   };
@@ -86,7 +93,7 @@ export function MovementFormCard(props: MovementFormCardProps) {
   const { heading, values, saving, cancelLabel, onCancel } = props;
   const { language } = useLanguageSetting();
   const t = useT();
-  const { editing, startEditing, form, errors, message, set, save } = useMovementCard(props);
+  const { form, open, pressed, errors, message, openField, set, save } = useMovementCard(props);
   const [pickingDate, setPickingDate] = useState(false);
 
   const categoryPicker = <CategoryPicker type={values.type} value={form.category} error={errors.category} onChange={set('category')} />;
@@ -103,34 +110,26 @@ export function MovementFormCard(props: MovementFormCardProps) {
     <Card variant="raised" radiusSize="lg" style={styles.card}>
       {heading && <CardHeading {...heading} />}
 
-      {editing ? (
-        <MovementEditForm form={form} errors={errors} onChange={set}>
-          {dateRow}
-          {categoryPicker}
-        </MovementEditForm>
+      {open.amount ? (
+        <AmountEditor
+          value={form.amount}
+          type={values.type}
+          error={errors.amount}
+          autoFocus={pressed === 'amount'}
+          onChange={set('amount')}
+        />
       ) : (
-        <>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityHint={t.confirmation.editAmountHint}
-            onPress={startEditing}
-            style={styles.amount}>
-            {/* Never masked: the user is reviewing this amount. */}
-            <MoneyText
-              amount={values.amount}
-              direction={values.type}
-              language={language}
-              masked={false}
-              size="display"
-            />
-          </Pressable>
-          <View>
-            <ReviewRow label={t.confirmation.fields.name} value={values.name} onEdit={startEditing} />
-            {dateRow}
-          </View>
-          {categoryPicker}
-        </>
+        <AmountReview amount={values.amount} type={values.type} onEdit={() => openField('amount')} />
       )}
+      <View>
+        {open.name ? (
+          <NameEditor value={form.name} error={errors.name} autoFocus={pressed === 'name'} onChange={set('name')} />
+        ) : (
+          <ReviewRow label={t.confirmation.fields.name} value={values.name} onEdit={() => openField('name')} />
+        )}
+        {dateRow}
+      </View>
+      {categoryPicker}
 
       {pickingDate && (
         <DateTimePicker
@@ -157,6 +156,5 @@ export function MovementFormCard(props: MovementFormCardProps) {
 const styles = StyleSheet.create({
   card: { gap: space[3], alignSelf: 'stretch' },
   header: { gap: space[1] },
-  amount: { paddingVertical: space[2], minHeight: minTouchTarget, justifyContent: 'center' },
   actions: { flexDirection: 'row', justifyContent: 'flex-end', gap: space[2] },
 });

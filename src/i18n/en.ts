@@ -45,6 +45,7 @@ export const en: Messages = {
     notSavedYet: 'Nothing has been saved yet.',
     fields: { name: 'Name', amount: 'Amount', category: 'Category', date: 'Date' },
     pickCategory: 'Pick a category to save.',
+    amountOf: { expense: 'Expense amount', income: 'Income amount' },
     editHint: 'Tap to edit',
     editAmountHint: 'Tap to edit the amount',
     checkFields: 'Check the highlighted fields.',

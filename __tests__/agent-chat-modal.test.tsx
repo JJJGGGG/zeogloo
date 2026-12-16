@@ -141,13 +141,13 @@ describe('voice agent screen', () => {
       scriptedLLM([addNewExpenseTurn({ name: 'Almuerzo', amount: '4.500' })]).askLLM,
     );
     await speak();
-    await fireEvent.press(await screen.findByLabelText('Nombre: Almuerzo'));
-    await fireEvent.changeText(screen.getByDisplayValue('4500'), '8000');
+    await fireEvent.press(await screen.findByLabelText('Gasto de $4.500'));
+    await fireEvent.changeText(screen.getByDisplayValue('4.500'), '8000');
     await fireEvent.press(screen.getByLabelText('Comida'));
 
     await closeScreen();
     await reopenScreen();
-    expect(screen.getByDisplayValue('8000')).toBeTruthy();
+    expect(screen.getByDisplayValue('8.000')).toBeTruthy();
     await fireEvent.press(screen.getByLabelText('Guardar'));
 
     expect(await screen.findByText('Guardado: Almuerzo')).toBeTruthy();
@@ -159,8 +159,8 @@ describe('voice agent screen', () => {
       scriptedLLM([addNewExpenseTurn({ name: 'Almuerzo', amount: '4.500' })]).askLLM,
     );
     await speak();
-    await fireEvent.press(await screen.findByLabelText('Nombre: Almuerzo'));
-    await fireEvent.changeText(screen.getByDisplayValue('4500'), '');
+    await fireEvent.press(await screen.findByLabelText('Gasto de $4.500'));
+    await fireEvent.changeText(screen.getByDisplayValue('4.500'), '');
     await fireEvent.press(screen.getByLabelText('Comida'));
     await fireEvent.press(screen.getByLabelText('Guardar'));
 
@@ -225,8 +225,8 @@ describe('voice agent screen', () => {
     await speak();
     await screen.findByText('Revisa antes de guardar');
 
-    await fireEvent.press(screen.getByLabelText('Nombre: Almuerzo'));
-    await fireEvent.changeText(screen.getByDisplayValue('4500'), '');
+    await fireEvent.press(screen.getByLabelText('Gasto de $4.500'));
+    await fireEvent.changeText(screen.getByDisplayValue('4.500'), '');
     await fireEvent.press(screen.getByLabelText('Comida'));
     await fireEvent.press(screen.getByLabelText('Guardar'));
 

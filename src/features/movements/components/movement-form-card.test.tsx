@@ -87,6 +87,24 @@ describe('MovementFormCard', () => {
     expect(screen.getByLabelText('Gasto de $4.500')).toBeTruthy();
   });
 
+  it('opens only the amount when it is pressed, with the focus on it', async () => {
+    await renderCard(values);
+
+    await fireEvent.press(screen.getByLabelText('Gasto de $4.500'));
+
+    expect(screen.getByLabelText('Monto del gasto').props.autoFocus).toBe(true);
+    expect(screen.getByLabelText('Nombre: Almuerzo')).toBeTruthy();
+  });
+
+  it('opens only the name when it is pressed', async () => {
+    await renderCard(values);
+
+    await fireEvent.press(screen.getByLabelText('Nombre: Almuerzo'));
+
+    expect(screen.getByDisplayValue('Almuerzo')).toBeTruthy();
+    expect(screen.queryByLabelText('Monto del gasto')).toBeNull();
+  });
+
   it('confirms edited values from the form', async () => {
     const { onSave } = await renderCard(values);
 
@@ -101,8 +119,8 @@ describe('MovementFormCard', () => {
   it('edits the amount keeping only its digits, and saves it with the staged type', async () => {
     const { onSave } = await renderCard(values);
 
-    await fireEvent.press(screen.getByLabelText('Nombre: Almuerzo'));
-    await fireEvent.changeText(screen.getByDisplayValue('4500'), '8.000');
+    await fireEvent.press(screen.getByLabelText('Gasto de $4.500'));
+    await fireEvent.changeText(screen.getByDisplayValue('4.500'), '8.000');
     await fireEvent.press(screen.getByLabelText('Guardar'));
 
     expect(onSave).toHaveBeenCalledWith({ ...values, amount: 8000 });
@@ -114,8 +132,8 @@ describe('MovementFormCard', () => {
   ])('does not save the edited amount %p and says why', async (amount, message) => {
     const { onSave } = await renderCard(values);
 
-    await fireEvent.press(screen.getByLabelText('Nombre: Almuerzo'));
-    await fireEvent.changeText(screen.getByDisplayValue('4500'), amount);
+    await fireEvent.press(screen.getByLabelText('Gasto de $4.500'));
+    await fireEvent.changeText(screen.getByDisplayValue('4.500'), amount);
     await fireEvent.press(screen.getByLabelText('Guardar'));
 
     expect(onSave).not.toHaveBeenCalled();
@@ -126,8 +144,9 @@ describe('MovementFormCard', () => {
   it('marks an invalid name along with an empty amount', async () => {
     await renderCard(values);
 
+    await fireEvent.press(screen.getByLabelText('Gasto de $4.500'));
+    await fireEvent.changeText(screen.getByDisplayValue('4.500'), '');
     await fireEvent.press(screen.getByLabelText('Nombre: Almuerzo'));
-    await fireEvent.changeText(screen.getByDisplayValue('4500'), '');
     await fireEvent.changeText(screen.getByDisplayValue('Almuerzo'), 'P');
     await fireEvent.press(screen.getByLabelText('Guardar'));
 
@@ -139,8 +158,8 @@ describe('MovementFormCard', () => {
     await Storage.setItem('language', 'en');
     await renderCard(values);
 
-    await fireEvent.press(screen.getByLabelText('Name: Almuerzo'));
-    await fireEvent.changeText(screen.getByDisplayValue('4500'), '0');
+    await fireEvent.press(screen.getByLabelText(/^Expense of /));
+    await fireEvent.changeText(screen.getByDisplayValue('4,500'), '0');
     await fireEvent.press(screen.getByLabelText('Save'));
 
     expect(screen.getByText('The amount must be more than 0.')).toBeTruthy();
@@ -199,17 +218,17 @@ describe('MovementFormCard', () => {
     await fireEvent.press(screen.getByLabelText(save));
 
     expect(screen.getByText(message)).toBeTruthy();
-    expect(screen.queryByDisplayValue('4500')).toBeNull();
+    expect(screen.queryByDisplayValue('4.500')).toBeNull();
   });
 
-  it('stays in the edit form when a save fails there', async () => {
+  it('keeps a field open when a save fails', async () => {
     await renderCard(values, jest.fn(async (): Promise<SaveResult> => ({ ok: false, reason: 'saveFailed' })));
 
     await fireEvent.press(screen.getByLabelText('Nombre: Almuerzo'));
     await fireEvent.press(screen.getByLabelText('Guardar'));
 
     expect(screen.getByText('No se pudo guardar. Intenta de nuevo.')).toBeTruthy();
-    expect(screen.getByDisplayValue('4500')).toBeTruthy();
+    expect(screen.getByDisplayValue('Almuerzo')).toBeTruthy();
   });
 
   it('clears the date error once a new date is picked', async () => {

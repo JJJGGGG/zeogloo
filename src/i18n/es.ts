@@ -43,6 +43,7 @@ export const es = {
     notSavedYet: 'Aún no se ha guardado nada.',
     fields: { name: 'Nombre', amount: 'Monto', category: 'Categoría', date: 'Fecha' },
     pickCategory: 'Elige una categoría para guardar.',
+    amountOf: { expense: 'Monto del gasto', income: 'Monto del ingreso' },
     editHint: 'Toca para editar',
     editAmountHint: 'Toca para editar el monto',
     checkFields: 'Revisa los campos marcados.',

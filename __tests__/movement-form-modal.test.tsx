@@ -187,7 +187,7 @@ describe('Movement form modal, editing', () => {
     await (Storage as any).setItem('mask-amounts', 'true');
     const saved = await openSaved();
 
-    await fireEvent.changeText(await screen.findByDisplayValue('4500'), '8000');
+    await fireEvent.changeText(await screen.findByDisplayValue('4.500'), '8000');
     await fireEvent.changeText(screen.getByDisplayValue('Almuerzo'), 'Cena');
     await fireEvent.press(screen.getByLabelText('Guardar'));
 

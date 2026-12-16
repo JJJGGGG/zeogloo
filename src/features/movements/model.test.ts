@@ -13,11 +13,11 @@ import {
   MovementFieldsSchema,
   newCardState,
   parseNewMovement,
-  reviewedValues,
   toMovementForm,
   toMovementType,
   toSaveFailure,
   withCardField,
+  withOpenField,
   withSaveFailure,
 } from './model';
 
@@ -177,14 +177,17 @@ describe('groupByDate', () => {
 describe('movement card', () => {
   const values = { name: 'Almuerzo', amount: 4500, type: 'expense' as const, category: '', date: '2026-11-25' };
 
-  it('newCardState starts from the values, not editing and with no errors', () => {
-    expect(newCardState(values)).toEqual({ form: toMovementForm(values), editing: false, fieldErrors: {}, failure: null });
+  const closed = { amount: false, name: false };
+  const opened = { amount: true, name: true };
+
+  it('newCardState starts from the values, with nothing open and no errors', () => {
+    expect(newCardState(values)).toEqual({ form: toMovementForm(values), open: closed, fieldErrors: {}, failure: null });
   });
 
   it('emptyCardState opens the inputs with everything but the date empty', () => {
     expect(emptyCardState('2026-11-25')).toEqual({
       form: { name: '', amount: '', category: '', date: '2026-11-25' },
-      editing: true,
+      open: opened,
       fieldErrors: {},
       failure: null,
     });
@@ -195,7 +198,13 @@ describe('movement card', () => {
   });
 
   it('editingCardState holds the values with the inputs open', () => {
-    expect(editingCardState(values)).toEqual({ ...newCardState(values), editing: true });
+    expect(editingCardState(values)).toEqual({ ...newCardState(values), open: opened });
+  });
+
+  it('withOpenField opens that field and leaves the others as they were', () => {
+    const amountOpen = withOpenField(newCardState(values), 'amount');
+    expect(amountOpen).toEqual({ ...newCardState(values), open: { amount: true, name: false } });
+    expect(withOpenField(amountOpen, 'name').open).toEqual(opened);
   });
 
   it('withCardField changes the field and clears only its error', () => {
@@ -205,14 +214,20 @@ describe('movement card', () => {
     expect(changed.fieldErrors).toEqual({ date: 'invalid' });
   });
 
-  it('withSaveFailure marks the invalid fields and opens the edit form', () => {
+  it('withSaveFailure marks the invalid fields and opens the ones that need typing', () => {
     const fieldErrors = { amount: 'invalid' as const };
     expect(withSaveFailure(newCardState(values), { ok: false, reason: 'invalid', fieldErrors })).toEqual({
       ...newCardState(values),
       failure: 'invalid',
       fieldErrors,
-      editing: true,
+      open: { amount: true, name: false },
     });
+  });
+
+  it('withSaveFailure opens an invalid name and leaves an open amount open', () => {
+    const card = withOpenField(newCardState(values), 'amount');
+    const failed = withSaveFailure(card, { ok: false, reason: 'invalid', fieldErrors: { name: 'tooShort' } });
+    expect(failed.open).toEqual({ amount: true, name: true });
   });
 
   it('withSaveFailure keeps the card as it was when the save itself failed', () => {
@@ -274,11 +289,6 @@ describe('movement card', () => {
     ['', ''],
   ])('amountFieldText keeps only the digits of %p', (typed, kept) => {
     expect(amountFieldText(typed)).toBe(kept);
-  });
-
-  it('reviewedValues keeps the original name and amount and takes the picked category and date', () => {
-    const form = { name: 'ignored', amount: '1', category: 'Comida', date: '2026-11-20' };
-    expect(reviewedValues(values, form)).toEqual({ ...values, category: 'Comida', date: '2026-11-20' });
   });
 
   it.each([new Error('disk full'), 'boom'])('toSaveFailure reports %p as a save failure without its text', (err) => {

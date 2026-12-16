@@ -106,17 +106,24 @@ export function groupByDate(movements: Movement[]): MovementDay[] {
   return days;
 }
 
-/** What the user has done on an open movement card. Its owner holds it, so it can outlive the screen. */
+/** The card's fields that show as text until the user opens them; the date and category have their own pickers. */
+export type OpenableField = 'amount' | 'name';
+
+/** What the user has done on a movement card. Its owner holds it, so it can outlive the screen. */
 export type CardState = {
   form: MovementForm;
-  editing: boolean;
+  /** Which fields show their input. An opened field stays open. */
+  open: Record<OpenableField, boolean>;
   fieldErrors: MovementFieldErrors;
   // Why the last save attempt was refused; the card words it in the current language.
   failure: SaveFailure['reason'] | null;
 };
 
+const ALL_CLOSED = { amount: false, name: false };
+const ALL_OPEN = { amount: true, name: true };
+
 export function newCardState(values: NewMovement): CardState {
-  return { form: toMovementForm(values), editing: false, fieldErrors: {}, failure: null };
+  return { form: toMovementForm(values), open: ALL_CLOSED, fieldErrors: {}, failure: null };
 }
 
 /** What a card filled in by hand starts from. Only the type is read: every other value comes from the form. */
@@ -126,12 +133,17 @@ export function emptyMovement(type: MovementType, date: string): NewMovement {
 
 /** The card to fill in a movement by hand: every field empty except the date, with the inputs open. */
 export function emptyCardState(date: string): CardState {
-  return { form: { name: '', amount: '', category: '', date }, editing: true, fieldErrors: {}, failure: null };
+  return { form: { name: '', amount: '', category: '', date }, open: ALL_OPEN, fieldErrors: {}, failure: null };
 }
 
 /** The card to change a saved movement: its values, with the inputs open. */
 export function editingCardState(values: NewMovement): CardState {
-  return { ...newCardState(values), editing: true };
+  return { ...newCardState(values), open: ALL_OPEN };
+}
+
+/** The card with one more field showing its input. */
+export function withOpenField(card: CardState, field: OpenableField): CardState {
+  return { ...card, open: { ...card.open, [field]: true } };
 }
 
 /** The card with one field changed; that field's error no longer applies. */
@@ -139,10 +151,12 @@ export function withCardField(card: CardState, field: keyof MovementForm, value:
   return { ...card, form: { ...card.form, [field]: value }, fieldErrors: { ...card.fieldErrors, [field]: undefined } };
 }
 
-/** The card after a refused save. Invalid fields open the edit form so they can be fixed. */
+/** The card after a refused save. An invalid amount or name opens so it can be fixed. */
 export function withSaveFailure(card: CardState, failure: SaveFailure): CardState {
   if (failure.reason === 'saveFailed') return { ...card, failure: failure.reason };
-  return { ...card, failure: failure.reason, fieldErrors: failure.fieldErrors, editing: true };
+  const { fieldErrors } = failure;
+  const open = { amount: card.open.amount || !!fieldErrors.amount, name: card.open.name || !!fieldErrors.name };
+  return { ...card, failure: failure.reason, fieldErrors, open };
 }
 
 /** A failed save is either invalid fields, which the card marks, or anything else, which only gets a generic message. */
@@ -168,7 +182,7 @@ export function toMovementForm(values: NewMovement): MovementForm {
  */
 export type EditedValues = { ok: true; values: NewMovement } | { ok: false; fieldErrors: MovementFieldErrors };
 
-/** What the card saves after the user edited the fields: the original type with the edited values. */
+/** What the card saves: the original type with the form's values, which start as the original ones. */
 export function editedValues(values: NewMovement, form: MovementForm): EditedValues {
   const amount = parseAmount(form.amount);
   if (amount.ok) return { ok: true, values: { ...form, type: values.type, amount: amount.value } };
@@ -179,9 +193,4 @@ export function editedValues(values: NewMovement, form: MovementForm): EditedVal
 /** What the amount field keeps of what was typed or pasted: its digits ("$ 4.500" → "4500"). */
 export function amountFieldText(typed: string): string {
   return typed.replace(/\D/g, '');
-}
-
-/** What the card saves without the edit form: the original values plus the category and date picked on the card. */
-export function reviewedValues(values: NewMovement, form: MovementForm): NewMovement {
-  return { ...values, category: form.category, date: form.date };
 }
