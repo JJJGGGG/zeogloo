@@ -69,6 +69,9 @@ export const en: Messages = {
     Salud: 'Health',
     Comida: 'Food',
     Entretención: 'Entertainment',
+    Sueldo: 'Salary',
+    Transferencia: 'Transfer',
+    Venta: 'Sale',
     Otros: 'Other',
   },
   movements: {

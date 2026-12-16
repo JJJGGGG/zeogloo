@@ -89,7 +89,7 @@ export function MovementFormCard(props: MovementFormCardProps) {
   const { editing, startEditing, form, errors, message, set, save } = useMovementCard(props);
   const [pickingDate, setPickingDate] = useState(false);
 
-  const categoryPicker = <CategoryPicker value={form.category} error={errors.category} onChange={set('category')} />;
+  const categoryPicker = <CategoryPicker type={values.type} value={form.category} error={errors.category} onChange={set('category')} />;
   const dateRow = (
     <ReviewRow
       label={t.confirmation.fields.date}

@@ -1,6 +1,6 @@
 // Public API. Everything outside this feature imports from here (pure code may import model.ts).
 export {
-  ALLOWED_CATEGORIES,
+  CATEGORIES,
   type CardState,
   type Movement,
   type MovementFieldErrors,

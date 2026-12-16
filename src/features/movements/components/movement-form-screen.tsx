@@ -10,7 +10,7 @@ import {
   type CardState,
   editingCardState,
   emptyCardState,
-  emptyExpense,
+  emptyMovement,
   type Movement,
   type NewMovement,
   type SaveResult,
@@ -46,7 +46,7 @@ function NewExpenseForm({ onDone }: { onDone: () => void }) {
   const { save, saving } = useRecordFromCard(useSavedThenDone(onDone));
   return (
     <ManualCard
-      values={emptyExpense(today)}
+      values={emptyMovement('expense', today)}
       initialCard={() => emptyCardState(today)}
       onSave={save}
       saving={saving}

@@ -67,6 +67,9 @@ export const es = {
     Salud: 'Salud',
     Comida: 'Comida',
     Entretención: 'Entretención',
+    Sueldo: 'Sueldo',
+    Transferencia: 'Transferencia',
+    Venta: 'Venta',
     Otros: 'Otros',
   } as Record<string, string>,
   movements: {

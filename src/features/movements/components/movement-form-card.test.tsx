@@ -64,6 +64,13 @@ describe('MovementFormCard', () => {
     expect(onSave).toHaveBeenCalledWith({ ...values, category: 'Salud' });
   });
 
+  it('offers the income categories for an income', async () => {
+    await renderCard({ ...uncategorized, type: 'income' });
+
+    for (const category of ['Sueldo', 'Transferencia', 'Venta', 'Otros']) expect(screen.getByLabelText(category)).toBeTruthy();
+    expect(screen.queryByLabelText('Comida')).toBeNull();
+  });
+
   it('changes the date with the date picker', async () => {
     const { onSave } = await renderCard(values);
 

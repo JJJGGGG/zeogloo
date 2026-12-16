@@ -1,10 +1,14 @@
 import { type AmountError, parseAmount } from '@/domain/money';
 import { z, ZodError } from 'zod';
 
-export const ALLOWED_CATEGORIES = ['Salud', 'Comida', 'Entretención', 'Otros'];
-
 export const MOVEMENT_TYPES = ['expense', 'income'] as const;
 export type MovementType = (typeof MOVEMENT_TYPES)[number];
+
+/** The categories a movement can have, by its type. These are the values the database stores. */
+export const CATEGORIES = {
+  expense: ['Salud', 'Comida', 'Entretención', 'Otros'],
+  income: ['Sueldo', 'Transferencia', 'Venta', 'Otros'],
+} as const satisfies Record<MovementType, readonly string[]>;
 
 /** A saved income or expense. `amount` is positive whole pesos; `type` says which it is. `date` is YYYY-MM-DD. */
 export type Movement = {
@@ -21,18 +25,28 @@ export type NewMovement = Omit<Movement, 'id'>;
 /** Movements of one day, for lists grouped by date. */
 export type MovementDay = { date: string; movements: Movement[] };
 
-export const NewMovementSchema = z.object({
+/** The fields of a movement, one by one. It accepts any category: parseNewMovement checks it against the type. */
+export const MovementFieldsSchema = z.object({
   name: z.string().min(2),
-  category: z.enum(ALLOWED_CATEGORIES),
+  category: z.string(),
   // Whole pesos as a number: text is parsed before it gets here (parseAmount, normalizeModelAmount).
   amount: z.number().int().positive(),
   type: z.enum(MOVEMENT_TYPES),
   date: z.iso.date(),
 });
 
+// One schema per type rather than a refinement, which zod skips when another field is already invalid.
+const SCHEMA_BY_TYPE = {
+  expense: MovementFieldsSchema.extend({ category: z.enum(CATEGORIES.expense) }),
+  income: MovementFieldsSchema.extend({ category: z.enum(CATEGORIES.income) }),
+};
+
+const IncomeSchema = z.object({ type: z.literal('income') });
+
 /** Validates input as a new movement and drops unknown fields. Throws a ZodError listing the invalid fields. */
 export function parseNewMovement(input: unknown): NewMovement {
-  return NewMovementSchema.parse(input);
+  // Input with a missing or unknown type is checked as an expense, and fails on its type.
+  return SCHEMA_BY_TYPE[IncomeSchema.safeParse(input).success ? 'income' : 'expense'].parse(input);
 }
 
 /** Why each user-editable field failed validation, as codes the UI translates. */
@@ -93,8 +107,8 @@ export function newCardState(values: NewMovement): CardState {
 }
 
 /** What a card filled in by hand starts from. Only the type is read: every other value comes from the form. */
-export function emptyExpense(date: string): NewMovement {
-  return { name: '', amount: 0, type: 'expense', category: '', date };
+export function emptyMovement(type: MovementType, date: string): NewMovement {
+  return { name: '', amount: 0, type, category: '', date };
 }
 
 /** The card to fill in a movement by hand: every field empty except the date, with the inputs open. */
@@ -141,13 +155,11 @@ export function toMovementForm(values: NewMovement): MovementForm {
  */
 export type EditedValues = { ok: true; values: NewMovement } | { ok: false; fieldErrors: MovementFieldErrors };
 
-const EditedFieldsSchema = NewMovementSchema.pick({ name: true, category: true, date: true });
-
 /** What the card saves after the user edited the fields: the original type with the edited values. */
 export function editedValues(values: NewMovement, form: MovementForm): EditedValues {
   const amount = parseAmount(form.amount);
   if (amount.ok) return { ok: true, values: { ...form, type: values.type, amount: amount.value } };
-  const fields = EditedFieldsSchema.safeParse(form);
+  const fields = SCHEMA_BY_TYPE[values.type].pick({ name: true, category: true, date: true }).safeParse(form);
   return { ok: false, fieldErrors: { ...(fields.success ? {} : movementFieldErrors(fields.error)), amount: amount.error } };
 }
 

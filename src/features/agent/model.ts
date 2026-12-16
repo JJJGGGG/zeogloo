@@ -1,6 +1,6 @@
 import type { Language } from '@/domain/language';
 import { type AmountResult, parseAmount } from '@/domain/money';
-import { type CardState, newCardState, type NewMovement, NewMovementSchema } from '@/features/movements/model';
+import { type CardState, MovementFieldsSchema, newCardState, type NewMovement } from '@/features/movements/model';
 
 // The voice agent's pure parts: types, the movements prompt and tool, and the decisions
 // runAgent (service.ts) makes after each model turn. No React, I/O or native imports,
@@ -248,7 +248,7 @@ const FIELD_NEEDS: Record<string, string> = {
   amount: 'needs digits',
 };
 
-const DraftInputSchema = NewMovementSchema.pick({ name: true, amount: true });
+const DraftInputSchema = MovementFieldsSchema.pick({ name: true, amount: true });
 
 export interface MovementsToolDeps {
   // Shows the draft to the user for confirmation. Must never write to the DB.

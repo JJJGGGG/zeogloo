@@ -165,8 +165,8 @@ Each state change is announced to screen readers (live region or announce).
    - The amount in type.display, never masked (the user is reviewing what they just dictated).
    - Name, category chip and a formatted date as rows that can each be edited.
 3. **Correcting fields:**
-   - Tapping the amount or a row opens the edit form (Paper TextInput, a `CategoryChip` group with `ALLOWED_CATEGORIES`, a date picker).
-   - Errors from `NewMovementSchema` show under the field they belong to, in `status.danger`.
+   - Tapping the amount or a row opens the edit form (Paper TextInput, a `CategoryChip` group with `CATEGORIES` of the movement's type, a date picker).
+   - Errors from `parseNewMovement` and `editedValues` show under the field they belong to, in `status.danger`.
    - Corrections happen only in the card: voice input is locked while the draft is open.
 4. **Actions:**
    - "Guardar" (primary): calls `useRecordMovement` (`movements.record`).
