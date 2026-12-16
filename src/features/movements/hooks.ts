@@ -1,7 +1,14 @@
 import { queryKeys } from '@/hooks/queryKeys';
 import { type Movement, type NewMovement, type SaveResult, toSaveFailure } from './model';
 import { useServices } from '@/hooks/services';
-import { useMutation, type UseMutationResult, useQuery, useQueryClient } from '@tanstack/react-query';
+import { type QueryClient, useMutation, type UseMutationResult, useQuery, useQueryClient } from '@tanstack/react-query';
+
+/** Every query that reads movements: the list and the summaries computed from it. */
+function invalidateMovementData(queryClient: QueryClient) {
+  return Promise.all(
+    [queryKeys.movements.all, queryKeys.summary.all].map((queryKey) => queryClient.invalidateQueries({ queryKey })),
+  );
+}
 
 /** `data` is [] until the first load resolves; `isLoading` and `isPending` keep their usual meaning. */
 export function useMovements() {
@@ -22,7 +29,7 @@ export function useRecordMovement() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (input: unknown) => movements.record(input),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.movements.all }),
+    onSuccess: () => invalidateMovementData(queryClient),
   });
 }
 
@@ -32,7 +39,7 @@ export function useEditMovement(id: number) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (input: unknown) => movements.edit(id, input),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.movements.all }),
+    onSuccess: () => invalidateMovementData(queryClient),
   });
 }
 
@@ -42,7 +49,7 @@ export function useDeleteMovement() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (id: number) => movements.delete(id),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.movements.all }),
+    onSuccess: () => invalidateMovementData(queryClient),
   });
 }
 

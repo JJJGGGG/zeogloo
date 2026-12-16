@@ -30,7 +30,7 @@ afterEach(() => {
 });
 
 function setup(repository: MovementRepository = createFakeMovementRepository()) {
-  const services = { movements: createMovementService({ movements: repository }) };
+  const services = { movements: createMovementService({ movements: repository }), summary: { periodSummary: jest.fn() } };
   queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const invalidate = jest.spyOn(queryClient, 'invalidateQueries');
   const wrapper = ({ children }: { children: ReactNode }) => (
@@ -66,7 +66,7 @@ describe('useMovements', () => {
 });
 
 describe('useRecordMovement', () => {
-  it('saves the movement and refreshes the movement list before resolving', async () => {
+  it('saves the movement and refreshes the movement list and the summaries before resolving', async () => {
     const { wrapper, invalidate } = setup();
     const { result } = await renderHook(() => ({ list: useMovements(), record: useRecordMovement() }), { wrapper });
     await waitFor(() => expect(result.current.list.data).toEqual([]));
@@ -80,6 +80,7 @@ describe('useRecordMovement', () => {
 
     expect(saved).toEqual({ id: 1, ...expense });
     expect(invalidate).toHaveBeenCalledWith({ queryKey: queryKeys.movements.all });
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: queryKeys.summary.all });
     expect(cached).toEqual([saved]);
   });
 
@@ -97,7 +98,7 @@ describe('useRecordMovement', () => {
 describe('useEditMovement', () => {
   const saved = { id: 1, ...expense };
 
-  it('saves the change and refreshes the movement list before resolving', async () => {
+  it('saves the change and refreshes the movement list and the summaries before resolving', async () => {
     const { wrapper, invalidate } = setup(createFakeMovementRepository([saved]));
     const { result } = await renderHook(() => ({ list: useMovements(), edit: useEditMovement(1) }), { wrapper });
     await waitFor(() => expect(result.current.list.data).toEqual([saved]));
@@ -109,6 +110,7 @@ describe('useEditMovement', () => {
     });
 
     expect(invalidate).toHaveBeenCalledWith({ queryKey: queryKeys.movements.all });
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: queryKeys.summary.all });
     expect(cached).toEqual([{ ...saved, name: 'Cena' }]);
   });
 
@@ -137,7 +139,7 @@ describe('useMovement', () => {
 });
 
 describe('useDeleteMovement', () => {
-  it('deletes the movement and refreshes the movement list before resolving', async () => {
+  it('deletes the movement and refreshes the movement list and the summaries before resolving', async () => {
     const { wrapper, invalidate } = setup(createFakeMovementRepository([{ id: 1, ...expense }]));
     const { result } = await renderHook(() => ({ list: useMovements(), remove: useDeleteMovement() }), { wrapper });
     await waitFor(() => expect(result.current.list.data).toHaveLength(1));
@@ -149,6 +151,7 @@ describe('useDeleteMovement', () => {
     });
 
     expect(invalidate).toHaveBeenCalledWith({ queryKey: queryKeys.movements.all });
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: queryKeys.summary.all });
     expect(cached).toEqual([]);
   });
 });
