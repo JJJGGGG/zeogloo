@@ -2,6 +2,7 @@ import { SettingsProviders } from '@/test/providers';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import Storage from 'expo-sqlite/kv-store';
 import { useState } from 'react';
+import { Keyboard } from 'react-native';
 import { type NewMovement, newCardState, type SaveResult } from '../model';
 import { MovementFormCard } from './movement-form-card';
 
@@ -64,6 +65,13 @@ describe('MovementFormCard', () => {
     expect(onSave).toHaveBeenCalledWith({ ...values, category: 'Salud' });
   });
 
+  it('offers the income categories for an income', async () => {
+    await renderCard({ ...uncategorized, type: 'income' });
+
+    for (const category of ['Sueldo', 'Transferencia', 'Venta', 'Otros']) expect(screen.getByLabelText(category)).toBeTruthy();
+    expect(screen.queryByLabelText('Comida')).toBeNull();
+  });
+
   it('changes the date with the date picker', async () => {
     const { onSave } = await renderCard(values);
 
@@ -80,6 +88,66 @@ describe('MovementFormCard', () => {
     expect(screen.getByLabelText('Gasto de $4.500')).toBeTruthy();
   });
 
+  it('opens only the amount when it is pressed, with the focus on it', async () => {
+    await renderCard(values);
+
+    await fireEvent.press(screen.getByLabelText('Gasto de $4.500'));
+
+    expect(screen.getByLabelText('Monto del gasto').props.autoFocus).toBe(true);
+    expect(screen.getByLabelText('Nombre: Almuerzo')).toBeTruthy();
+  });
+
+  it('opens only the name when it is pressed', async () => {
+    await renderCard(values);
+
+    await fireEvent.press(screen.getByLabelText('Nombre: Almuerzo'));
+
+    expect(screen.getByDisplayValue('Almuerzo')).toBeTruthy();
+    expect(screen.queryByLabelText('Monto del gasto')).toBeNull();
+  });
+
+  it.each([
+    ['Gasto de $4.500', 'Monto del gasto', '8000', 'Gasto de $8.000'],
+    ['Nombre: Almuerzo', 'Nombre', 'Farmacia', 'Nombre: Farmacia'],
+  ])('closes %p when the user leaves it, showing what was typed', async (closed, input, typed, shown) => {
+    await renderCard(values);
+
+    await fireEvent.press(screen.getByLabelText(closed));
+    await fireEvent.changeText(screen.getByLabelText(input), typed);
+    await fireEvent(screen.getByLabelText(input), 'blur');
+
+    expect(screen.queryByLabelText(input)).toBeNull();
+    expect(screen.getByLabelText(shown)).toBeTruthy();
+  });
+
+  it.each([
+    ['a category chip', 'Salud'],
+    ['the date', /^Fecha: /],
+  ])('dismisses the keyboard when %s is pressed', async (_, label) => {
+    const dismiss = jest.spyOn(Keyboard, 'dismiss');
+    await renderCard(values);
+
+    await fireEvent.press(screen.getByLabelText(label));
+
+    expect(dismiss).toHaveBeenCalled();
+    dismiss.mockRestore();
+  });
+
+  it('dismisses the keyboard on a tap on the card itself, but not on a part of the field being typed in', async () => {
+    const dismiss = jest.spyOn(Keyboard, 'dismiss');
+    await renderCard(values);
+    await fireEvent.press(screen.getByLabelText('Nombre: Almuerzo'));
+    await fireEvent.press(screen.getByLabelText('Gasto de $4.500'));
+
+    await fireEvent.press(screen.getByText('Nombre'));
+    await fireEvent.press(screen.getByText('Monto'));
+    expect(dismiss).not.toHaveBeenCalled();
+
+    await fireEvent.press(screen.getByText('Categoría'));
+    expect(dismiss).toHaveBeenCalled();
+    dismiss.mockRestore();
+  });
+
   it('confirms edited values from the form', async () => {
     const { onSave } = await renderCard(values);
 
@@ -94,8 +162,8 @@ describe('MovementFormCard', () => {
   it('edits the amount keeping only its digits, and saves it with the staged type', async () => {
     const { onSave } = await renderCard(values);
 
-    await fireEvent.press(screen.getByLabelText('Nombre: Almuerzo'));
-    await fireEvent.changeText(screen.getByDisplayValue('4500'), '8.000');
+    await fireEvent.press(screen.getByLabelText('Gasto de $4.500'));
+    await fireEvent.changeText(screen.getByDisplayValue('4.500'), '8.000');
     await fireEvent.press(screen.getByLabelText('Guardar'));
 
     expect(onSave).toHaveBeenCalledWith({ ...values, amount: 8000 });
@@ -107,8 +175,8 @@ describe('MovementFormCard', () => {
   ])('does not save the edited amount %p and says why', async (amount, message) => {
     const { onSave } = await renderCard(values);
 
-    await fireEvent.press(screen.getByLabelText('Nombre: Almuerzo'));
-    await fireEvent.changeText(screen.getByDisplayValue('4500'), amount);
+    await fireEvent.press(screen.getByLabelText('Gasto de $4.500'));
+    await fireEvent.changeText(screen.getByDisplayValue('4.500'), amount);
     await fireEvent.press(screen.getByLabelText('Guardar'));
 
     expect(onSave).not.toHaveBeenCalled();
@@ -119,8 +187,9 @@ describe('MovementFormCard', () => {
   it('marks an invalid name along with an empty amount', async () => {
     await renderCard(values);
 
+    await fireEvent.press(screen.getByLabelText('Gasto de $4.500'));
+    await fireEvent.changeText(screen.getByDisplayValue('4.500'), '');
     await fireEvent.press(screen.getByLabelText('Nombre: Almuerzo'));
-    await fireEvent.changeText(screen.getByDisplayValue('4500'), '');
     await fireEvent.changeText(screen.getByDisplayValue('Almuerzo'), 'P');
     await fireEvent.press(screen.getByLabelText('Guardar'));
 
@@ -132,8 +201,8 @@ describe('MovementFormCard', () => {
     await Storage.setItem('language', 'en');
     await renderCard(values);
 
-    await fireEvent.press(screen.getByLabelText('Name: Almuerzo'));
-    await fireEvent.changeText(screen.getByDisplayValue('4500'), '0');
+    await fireEvent.press(screen.getByLabelText(/^Expense of /));
+    await fireEvent.changeText(screen.getByDisplayValue('4,500'), '0');
     await fireEvent.press(screen.getByLabelText('Save'));
 
     expect(screen.getByText('The amount must be more than 0.')).toBeTruthy();
@@ -192,17 +261,17 @@ describe('MovementFormCard', () => {
     await fireEvent.press(screen.getByLabelText(save));
 
     expect(screen.getByText(message)).toBeTruthy();
-    expect(screen.queryByDisplayValue('4500')).toBeNull();
+    expect(screen.queryByDisplayValue('4.500')).toBeNull();
   });
 
-  it('stays in the edit form when a save fails there', async () => {
+  it('keeps a field open when a save fails', async () => {
     await renderCard(values, jest.fn(async (): Promise<SaveResult> => ({ ok: false, reason: 'saveFailed' })));
 
     await fireEvent.press(screen.getByLabelText('Nombre: Almuerzo'));
     await fireEvent.press(screen.getByLabelText('Guardar'));
 
     expect(screen.getByText('No se pudo guardar. Intenta de nuevo.')).toBeTruthy();
-    expect(screen.getByDisplayValue('4500')).toBeTruthy();
+    expect(screen.getByDisplayValue('Almuerzo')).toBeTruthy();
   });
 
   it('clears the date error once a new date is picked', async () => {

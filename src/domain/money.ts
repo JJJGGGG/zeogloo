@@ -15,6 +15,11 @@ export function formatMoney(amount: number, language: Language): string {
   }).format(amount);
 }
 
+/** The currency as formatMoney writes it before a number, for a field whose digits are typed after it. */
+export function currencyPrefix(language: Language): string {
+  return formatMoney(0, language).replace('0', '');
+}
+
 /** Plain grouped number with no currency symbol (e.g. form previews): 4500 → "4.500" (es) / "4,500" (en). */
 export function formatNumber(value: number, language: Language): string {
   return new Intl.NumberFormat(LOCALES[language], { maximumFractionDigits: 0 }).format(value);

@@ -1,80 +1,75 @@
 import { ZodError } from 'zod';
 import {
-  ALLOWED_CATEGORIES,
   amountFieldText,
+  CATEGORIES,
   editedValues,
   editingCardState,
   emptyCardState,
-  emptyExpense,
+  emptyMovement,
+  filterMovements,
   groupByDate,
   type Movement,
   movementFieldErrors,
-  NewMovementSchema,
+  MovementFieldsSchema,
   newCardState,
   parseNewMovement,
-  reviewedValues,
   toMovementForm,
+  toMovementType,
   toSaveFailure,
   withCardField,
+  withClosedField,
+  withOpenField,
   withSaveFailure,
 } from './model';
 
 const valid = { name: 'Almuerzo', amount: 4500, type: 'expense' as const, category: 'Comida', date: '2026-11-25' };
 
-describe('NewMovementSchema', () => {
+describe('MovementFieldsSchema', () => {
   it('accepts a valid movement', () => {
-    expect(NewMovementSchema.parse(valid)).toEqual(valid);
+    expect(MovementFieldsSchema.parse(valid)).toEqual(valid);
   });
 
   // Text is parsed before saving (parseAmount, normalizeModelAmount), so the schema takes numbers only.
   it.each(['4500', '4.500', '', 0, -0, -4500, -4500.5, NaN, Infinity, null, undefined, true, false, [], ['']])(
     'rejects amount %p',
     (amount) => {
-      const result = NewMovementSchema.safeParse({ ...valid, amount });
+      const result = MovementFieldsSchema.safeParse({ ...valid, amount });
       expect(result.success).toBe(false);
       expect(result.error?.issues.map((issue) => issue.path)).toContainEqual(['amount']);
     },
   );
 
   it('rejects names shorter than 2 characters', () => {
-    expect(NewMovementSchema.safeParse({ ...valid, name: 'P' }).success).toBe(false);
+    expect(MovementFieldsSchema.safeParse({ ...valid, name: 'P' }).success).toBe(false);
   });
 
   it('accepts a 2-character name', () => {
-    expect(NewMovementSchema.safeParse({ ...valid, name: 'Té' }).success).toBe(true);
-  });
-
-  it.each(ALLOWED_CATEGORIES)('accepts category %s', (category) => {
-    expect(NewMovementSchema.safeParse({ ...valid, category }).success).toBe(true);
-  });
-
-  it('rejects unknown categories', () => {
-    expect(NewMovementSchema.safeParse({ ...valid, category: 'Transporte' }).success).toBe(false);
+    expect(MovementFieldsSchema.safeParse({ ...valid, name: 'Té' }).success).toBe(true);
   });
 
   it('accepts an income', () => {
-    expect(NewMovementSchema.parse({ ...valid, type: 'income' }).type).toBe('income');
+    expect(MovementFieldsSchema.parse({ ...valid, type: 'income' }).type).toBe('income');
   });
 
   it.each(['gasto', '', undefined])('rejects type %p', (type) => {
-    expect(NewMovementSchema.safeParse({ ...valid, type }).success).toBe(false);
+    expect(MovementFieldsSchema.safeParse({ ...valid, type }).success).toBe(false);
   });
 
   it.each(['25-11-2026', '2026-13-01', 'ayer', ''])('rejects non-ISO date %p', (date) => {
-    expect(NewMovementSchema.safeParse({ ...valid, date }).success).toBe(false);
+    expect(MovementFieldsSchema.safeParse({ ...valid, date }).success).toBe(false);
   });
 });
 
 describe('movementFieldErrors', () => {
   const errorsFor = (input: object) => {
-    const result = NewMovementSchema.safeParse({ ...valid, ...input });
+    const result = MovementFieldsSchema.safeParse({ ...valid, ...input });
     if (result.success) throw new Error('expected invalid input');
     return movementFieldErrors(result.error);
   };
 
   it.each([
     [{ name: 'P' }, { name: 'tooShort' }],
-    [{ category: 'Nada' }, { category: 'invalid' }],
+    [{ category: 3 }, { category: 'invalid' }],
     [{ date: 'ayer' }, { date: 'invalid' }],
     [{ amount: 0 }, { amount: 'zero' }],
     [{ amount: -4500 }, { amount: 'zero' }],
@@ -94,9 +89,56 @@ describe('movementFieldErrors', () => {
   });
 });
 
+describe('filterMovements', () => {
+  const lunch: Movement = { ...valid, id: 1 };
+  const salary: Movement = { ...valid, id: 2, type: 'income', category: 'Sueldo' };
+
+  it.each([
+    ['all', [lunch, salary]],
+    ['expense', [lunch]],
+    ['income', [salary]],
+  ] as const)('shows %s', (filter, shown) => {
+    expect(filterMovements([lunch, salary], filter)).toEqual(shown);
+  });
+});
+
+describe('toMovementType', () => {
+  it.each([
+    ['income', 'income'],
+    ['expense', 'expense'],
+    ['gasto', 'expense'],
+    [undefined, 'expense'],
+  ])('reads %p as %s', (value, type) => {
+    expect(toMovementType(value)).toBe(type);
+  });
+});
+
 describe('parseNewMovement', () => {
   it('returns the validated movement without unknown fields', () => {
     expect(parseNewMovement({ ...valid, id: 999, extra: true })).toEqual(valid);
+  });
+
+  const categories = [
+    ...CATEGORIES.expense.map((category) => ['expense', category] as const),
+    ...CATEGORIES.income.map((category) => ['income', category] as const),
+  ];
+
+  it.each(categories)('accepts an %s with category %s', (type, category) => {
+    expect(parseNewMovement({ ...valid, type, category })).toEqual({ ...valid, type, category });
+  });
+
+  it.each([
+    ['expense', 'Sueldo'],
+    ['income', 'Comida'],
+    ['expense', 'Transporte'],
+  ])('rejects an %s with category %s, along with the other invalid fields', (type, category) => {
+    const result = () => parseNewMovement({ ...valid, type, category, name: 'P' });
+    expect(result).toThrow(ZodError);
+    try {
+      result();
+    } catch (error) {
+      expect(movementFieldErrors(error as ZodError)).toEqual({ name: 'tooShort', category: 'invalid' });
+    }
   });
 
   it('throws a ZodError naming each invalid field', () => {
@@ -136,25 +178,56 @@ describe('groupByDate', () => {
 describe('movement card', () => {
   const values = { name: 'Almuerzo', amount: 4500, type: 'expense' as const, category: '', date: '2026-11-25' };
 
-  it('newCardState starts from the values, not editing and with no errors', () => {
-    expect(newCardState(values)).toEqual({ form: toMovementForm(values), editing: false, fieldErrors: {}, failure: null });
+  const closed = { amount: false, name: false };
+  const opened = { amount: true, name: true };
+
+  it('newCardState starts from the values, with nothing open and no errors', () => {
+    expect(newCardState(values)).toEqual({ form: toMovementForm(values), open: closed, fieldErrors: {}, failure: null });
   });
 
   it('emptyCardState opens the inputs with everything but the date empty', () => {
     expect(emptyCardState('2026-11-25')).toEqual({
       form: { name: '', amount: '', category: '', date: '2026-11-25' },
-      editing: true,
+      open: opened,
       fieldErrors: {},
       failure: null,
     });
   });
 
-  it('emptyExpense is an expense with nothing filled in', () => {
-    expect(emptyExpense('2026-11-25')).toEqual({ name: '', amount: 0, type: 'expense', category: '', date: '2026-11-25' });
+  it.each(['expense', 'income'] as const)('emptyMovement of type %s has nothing filled in', (type) => {
+    expect(emptyMovement(type, '2026-11-25')).toEqual({ name: '', amount: 0, type, category: '', date: '2026-11-25' });
   });
 
   it('editingCardState holds the values with the inputs open', () => {
-    expect(editingCardState(values)).toEqual({ ...newCardState(values), editing: true });
+    expect(editingCardState(values)).toEqual({ ...newCardState(values), open: opened });
+  });
+
+  it('withOpenField opens that field and leaves the others as they were', () => {
+    const amountOpen = withOpenField(newCardState(values), 'amount');
+    expect(amountOpen).toEqual({ ...newCardState(values), open: { amount: true, name: false } });
+    expect(withOpenField(amountOpen, 'name').open).toEqual(opened);
+  });
+
+  it.each([
+    ['amount', '8000'],
+    ['name', 'Pan'],
+  ] as const)('withClosedField closes the %s holding %p', (field, value) => {
+    const card = withCardField(editingCardState(values), field, value);
+    expect(withClosedField(card, field).open).toEqual({ amount: true, name: true, [field]: false });
+  });
+
+  it.each([
+    ['amount', ''],
+    ['amount', '0'],
+    ['name', 'P'],
+  ] as const)('withClosedField keeps the %s open while it holds %p', (field, value) => {
+    const card = withCardField(editingCardState(values), field, value);
+    expect(withClosedField(card, field)).toEqual(card);
+  });
+
+  it('withClosedField keeps a field open while a save marked it', () => {
+    const card = { ...editingCardState(values), fieldErrors: { name: 'tooShort' as const } };
+    expect(withClosedField(card, 'name')).toEqual(card);
   });
 
   it('withCardField changes the field and clears only its error', () => {
@@ -164,14 +237,20 @@ describe('movement card', () => {
     expect(changed.fieldErrors).toEqual({ date: 'invalid' });
   });
 
-  it('withSaveFailure marks the invalid fields and opens the edit form', () => {
+  it('withSaveFailure marks the invalid fields and opens the ones that need typing', () => {
     const fieldErrors = { amount: 'invalid' as const };
     expect(withSaveFailure(newCardState(values), { ok: false, reason: 'invalid', fieldErrors })).toEqual({
       ...newCardState(values),
       failure: 'invalid',
       fieldErrors,
-      editing: true,
+      open: { amount: true, name: false },
     });
+  });
+
+  it('withSaveFailure opens an invalid name and leaves an open amount open', () => {
+    const card = withOpenField(newCardState(values), 'amount');
+    const failed = withSaveFailure(card, { ok: false, reason: 'invalid', fieldErrors: { name: 'tooShort' } });
+    expect(failed.open).toEqual({ amount: true, name: true });
   });
 
   it('withSaveFailure keeps the card as it was when the save itself failed', () => {
@@ -204,6 +283,11 @@ describe('movement card', () => {
     });
   });
 
+  it('editedValues rejects a category of the other type', () => {
+    const form = { ...toMovementForm(values), category: 'Sueldo', amount: '' };
+    expect(editedValues(values, form)).toEqual({ ok: false, fieldErrors: { category: 'invalid', amount: 'empty' } });
+  });
+
   it.each([
     ['', 'empty'],
     ['0', 'zero'],
@@ -228,11 +312,6 @@ describe('movement card', () => {
     ['', ''],
   ])('amountFieldText keeps only the digits of %p', (typed, kept) => {
     expect(amountFieldText(typed)).toBe(kept);
-  });
-
-  it('reviewedValues keeps the original name and amount and takes the picked category and date', () => {
-    const form = { name: 'ignored', amount: '1', category: 'Comida', date: '2026-11-20' };
-    expect(reviewedValues(values, form)).toEqual({ ...values, category: 'Comida', date: '2026-11-20' });
   });
 
   it.each([new Error('disk full'), 'boom'])('toSaveFailure reports %p as a save failure without its text', (err) => {

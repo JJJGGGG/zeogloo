@@ -303,9 +303,9 @@ describe('drafts', () => {
   });
 
   it('withCard changes only the card', () => {
-    expect(withCard(review, (card) => ({ ...card, editing: true }))).toEqual({
+    expect(withCard(review, (card) => ({ ...card, failure: 'saveFailed' }))).toEqual({
       ...review,
-      card: { ...review.card, editing: true },
+      card: { ...review.card, failure: 'saveFailed' },
     });
   });
 });

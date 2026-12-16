@@ -21,8 +21,8 @@ beforeEach(async () => {
 
 describe('AddMovementButton', () => {
   it.each([
-    ['es', 'Gasto', 'Agregar gasto'],
-    ['en', 'Expense', 'Add expense'],
+    ['es', 'Agregar', 'Agregar movimiento'],
+    ['en', 'Add', 'Add transaction'],
   ])('in %s shows %p and is read out as %p', async (language, visible, spoken) => {
     await Storage.setItem('language', language);
     await render(<AddMovementButton onPress={jest.fn()} />, { wrapper: Wrapper });
@@ -35,7 +35,7 @@ describe('AddMovementButton', () => {
     const onPress = jest.fn();
     await render(<AddMovementButton onPress={onPress} />, { wrapper: Wrapper });
 
-    await fireEvent.press(screen.getByLabelText('Agregar gasto'));
+    await fireEvent.press(screen.getByLabelText('Agregar movimiento'));
 
     expect(onPress).toHaveBeenCalledTimes(1);
   });

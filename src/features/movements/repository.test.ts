@@ -61,11 +61,11 @@ describe('list', () => {
     expect(await repository.list()).toEqual([]);
   });
 
-  // Names are inserted in reverse alphabetical order, so a sort by name would fail this.
-  it('lists movements newest date first, and by insertion order within a date', async () => {
+  // Same-day names are inserted in alphabetical order, so a sort by name would fail this.
+  it('lists movements newest date first, and the last one added first within a date', async () => {
     await repository.insert({ ...expense, name: 'Antiguo', date: '2026-11-20' });
-    await repository.insert({ ...expense, name: 'Zeta', date: '2026-11-25' });
     await repository.insert({ ...expense, name: 'Alfa', date: '2026-11-25' });
+    await repository.insert({ ...expense, name: 'Zeta', date: '2026-11-25' });
 
     expect((await repository.list()).map((m) => m.name)).toEqual(['Zeta', 'Alfa', 'Antiguo']);
   });

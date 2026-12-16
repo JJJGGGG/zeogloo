@@ -44,3 +44,20 @@ description: Decisions that apply to the whole app (on-device processing, React 
     - A message still being processed when the screen closes finishes into the history, and an open card keeps its edits.
     - The history shows names and amounts as said or typed, even with amounts masked, and has no clear button.
     - It is display only: each message still starts with no context (see the one-message decision above).
+- **Decision (2026-12-15):** Expenses and income are listed in one Movements view with All, Expenses and Income filters, and its add button opens the form with a type switch preset from the filter. (user)
+  - **Why:** One list and one form cover both kinds, and the filter already says which kind the user means.
+  - **Implications:**
+    - The edit form offers no type change; a wrong type is deleted and recorded again. (user)
+    - Income has its own categories: Sueldo, Transferencia, Venta and Otros. (user)
+    - The voice assistant still records expenses only; ZEO-24 leaves income by voice to a separate Jira card. (user)
+- **Decision (2026-12-15):** The Movements filter is a button that opens a menu, not tabs above the list, and the add button stays floating. (user)
+  - **Why:** The user did not like how the tabs looked.
+  - **Implications:** While a filter is on, a clear button next to it returns to All.
+- **Decision (2026-12-15):** The movement card shows its amount large and edits it in place, and the type switch uses the money colors. (user)
+  - **Why:** The user preferred the look of the assistant's card and wanted the value to look editable, with less jumping.
+  - **Implications:**
+    - Pressing the amount or the name opens only that field, and leaving it closes it again, unless it holds something that couldn't be saved; a new movement in the manual form starts with both open, and so does editing one.
+    - The amount groups its digits as they are typed, so its cursor stays at the end.
+- **Decision (2026-12-15):** Movements are listed by date, newest first, and within a date by id, newest first. (user)
+  - **Why:** A movement just added has to show at the top of its day.
+  - **Implications:** Editing a movement keeps its id, so it doesn't move within its day unless its date changes.

@@ -1,4 +1,4 @@
-// The movements screen's loading, error and empty states, through its route entry.
+// The movements screen's filters, add button and loading, error and empty states, through its route entry.
 // Lives outside src/app/ because expo-router would load a test file there as a route.
 import Gastos from '@/app/(app)/(tabs)/(drawer)/gastos';
 import { createServices, type Services } from '@/container';
@@ -14,6 +14,19 @@ import Storage from 'expo-sqlite/kv-store';
 import type { ReactNode } from 'react';
 import { AccessibilityInfo } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+
+// Paper's menu opens only after measuring its anchor on a device, so it is replaced by one that shows its items at once.
+jest.mock('react-native-paper', () => {
+  const actual = jest.requireActual('react-native-paper');
+  const Menu = ({ visible, anchor, children }: { visible: boolean; anchor: ReactNode; children: ReactNode }) => (
+    <>
+      {anchor}
+      {visible && children}
+    </>
+  );
+  Menu.Item = actual.Menu.Item;
+  return { ...actual, Menu };
+});
 
 const mockPush = jest.fn();
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush }) }));
@@ -50,13 +63,58 @@ function Wrapper({ children }: { children: ReactNode }) {
 
 const renderScreen = () => render(<Gastos />, { wrapper: Wrapper });
 
+async function pickFilter(name: string) {
+  await fireEvent.press(screen.getByLabelText(/^Filtrar: /));
+  await fireEvent.press(screen.getByLabelText(name));
+}
+
 describe('Movements screen', () => {
-  it('opens the form for a new expense from the add button', async () => {
+  it.each([
+    ['Todos', 'expense'],
+    ['Gastos', 'expense'],
+    ['Ingresos', 'income'],
+  ])('opens the form from the add button, under the %s filter, for a new %s', async (filter, type) => {
     await renderScreen();
 
-    await fireEvent.press(screen.getByLabelText('Agregar gasto'));
+    await pickFilter(filter);
+    await fireEvent.press(screen.getByLabelText('Agregar movimiento'));
 
-    expect(mockPush).toHaveBeenCalledWith('/movement-form-modal');
+    expect(mockPush).toHaveBeenCalledWith({ pathname: '/movement-form-modal', params: { type } });
+  });
+
+  it('shows only the movements of the picked filter', async () => {
+    await services.movements.record({ name: 'Almuerzo', category: 'Comida', amount: 4500, type: 'expense', date: '2026-11-25' });
+    await services.movements.record({ name: 'Pago', category: 'Sueldo', amount: 900000, type: 'income', date: '2026-11-25' });
+    await renderScreen();
+    expect(await screen.findByText('Almuerzo')).toBeTruthy();
+    expect(screen.getByText('Pago')).toBeTruthy();
+
+    await pickFilter('Ingresos');
+    expect(screen.queryByText('Almuerzo')).toBeNull();
+    expect(screen.getByText('Pago')).toBeTruthy();
+
+    await pickFilter('Gastos');
+    expect(screen.getByText('Almuerzo')).toBeTruthy();
+    expect(screen.queryByText('Pago')).toBeNull();
+  });
+
+  it('offers to clear the filter only while one is on', async () => {
+    await renderScreen();
+    expect(screen.queryByLabelText('Quitar filtro')).toBeNull();
+
+    await pickFilter('Ingresos');
+    await fireEvent.press(screen.getByLabelText('Quitar filtro'));
+
+    expect(screen.getByLabelText('Filtrar: Todos')).toBeTruthy();
+  });
+
+  it('says which kind is missing when a filter has nothing to show', async () => {
+    await renderScreen();
+    await screen.findByText('Aún no hay movimientos');
+
+    await pickFilter('Ingresos');
+
+    expect(screen.getByText('Aún no hay ingresos')).toBeTruthy();
   });
 
   it('shows and announces a spinner while the movements load', async () => {

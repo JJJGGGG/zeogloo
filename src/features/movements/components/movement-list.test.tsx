@@ -48,7 +48,7 @@ const movement = (id: number, date: string, name: string, type: MovementType = '
 const onEdit = jest.fn();
 
 async function renderList(movements: ReturnType<typeof movement>[]) {
-  return render(<MovementList movements={movements} onEdit={onEdit} />, { wrapper: Wrapper });
+  return render(<MovementList movements={movements} emptyTitle="Nada todavía" onEdit={onEdit} />, { wrapper: Wrapper });
 }
 
 const NOV_25 = 'miércoles, 25 de noviembre de 2026';
@@ -93,7 +93,7 @@ describe('MovementList', () => {
 
   it('shows the empty state when there are no movements', async () => {
     await renderList([]);
-    expect(screen.getByText('Aún no hay movimientos')).toBeTruthy();
+    expect(screen.getByText('Nada todavía')).toBeTruthy();
   });
 
   // Dates and names are out of sorted order, so any re-sorting would fail these.

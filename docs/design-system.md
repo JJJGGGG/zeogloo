@@ -56,7 +56,8 @@ When an Expo API fails, read the Expo v57 docs (see `.claude/rules/expo.md`).
 | color.border.emphasis | #111827 | Ring of the floating button |
 | color.money.income | #127A3E | Income amounts |
 | color.money.expense | #B42318 | Expense amounts |
-| color.money.neutral | #111827 | Masked amounts |
+| color.money.incomeSurface | #E7F9EE | Behind the selected Ingreso segment |
+| color.money.expenseSurface | #FDECEA | Behind the selected Gasto segment |
 | color.status.danger | #B42318 / surface #FDECEA | Errors |
 | color.status.success | #127A3E / surface #E7F9EE | Saved state |
 | color.status.warning | #8A5A00 / surface #FFF4E0 | Missing or ambiguous parsed field |
@@ -156,7 +157,7 @@ Each state change is announced to screen readers (live region or announce).
   - Tapping it opens a short Paper Dialog: "Tu voz y tus datos se procesan en este teléfono. Sin cuenta, sin nube. Solo se usa internet para descargar los modelos una vez."
   - The badge stays truthful about the one-time model download.
 - **MaskToggle:** an eye/eye-off icon button next to the badge.
-  - When on, MoneyText shows "••••" in `money.neutral` with the direction icon and sign removed, and the spoken label "Monto oculto".
+  - When on, MoneyText shows "••••" in place of the figure and keeps the direction icon, sign and color, so income and expenses can still be told apart. The spoken label is "Gasto, monto oculto" or "Ingreso, monto oculto".
   - The setting persists in kv-store (`src/utils/settings/mask-setting.ts`, exposed by `useMaskSetting()` in `src/hooks/use-mask-setting.tsx`). The default is off.
 
 ### Confirmation flow
@@ -165,8 +166,10 @@ Each state change is announced to screen readers (live region or announce).
    - The amount in type.display, never masked (the user is reviewing what they just dictated).
    - Name, category chip and a formatted date as rows that can each be edited.
 3. **Correcting fields:**
-   - Tapping the amount or a row opens the edit form (Paper TextInput, a `CategoryChip` group with `ALLOWED_CATEGORIES`, a date picker).
-   - Errors from `NewMovementSchema` show under the field they belong to, in `status.danger`.
+   - Tapping the amount or the name turns only that field into its input, where it is; the rest of the card stays. The name keeps its row and label.
+   - Leaving a field closes it again, unless it holds something that couldn't be saved; a tap on a chip, the date or the card's background leaves it.
+   - The amount is typed in `AmountInput`; the name in a `TextInput` inside its labelled row; the category is a `CategoryChip` group with `CATEGORIES` of the movement's type; the date opens a picker.
+   - Errors from `parseNewMovement` and `editedValues` show under the field they belong to, in `status.danger`, and take space only when there is one.
    - Corrections happen only in the card: voice input is locked while the draft is open.
 4. **Actions:**
    - "Guardar" (primary): calls `useRecordMovement` (`movements.record`).
@@ -185,19 +188,21 @@ These are domain-free: they read no settings or data. A value that comes from a 
 |---|---|---|---|
 | Screen | `screen.tsx` | `scroll?`, `padded?` (default on), `withTabBar?` (default on), `style?` | `background.canvas`, gutter `space.4`, reserves `TAB_BAR_HEIGHT` + safe area for the floating tab bar |
 | AppText | `app-text.tsx` | `variant?` (a type role, default `body`), `tone?` (`primary`, `secondary`, `tertiary`, `accent`, `danger`, `onAccent`, `onInverse`), `compact?` | `compact` caps font scaling at `compactMaxFontScale` |
-| Button | `button.tsx` | `label`, `onPress?`, `variant?` (`primary`, `secondary`, `tertiary`, `destructive`, `floating`), `icon?`, `disabled?`, `loading?`, `accessibilityHint?`, `accessibilityLabel?` (default `label`) | Min height `minTouchTarget`. `floating` sits over content: white, `radius.lg`, `border.emphasis` ring |
+| Button | `button.tsx` | `label`, `onPress?`, `variant?` (`primary`, `secondary`, `tertiary`, `destructive`, `floating`), `icon?`, `trailingIcon?`, `disabled?`, `loading?`, `accessibilityHint?`, `accessibilityLabel?` (default `label`) | Min height `minTouchTarget`. `floating` sits over content: white, `radius.lg`, `border.emphasis` ring |
 | IconButton | `icon-button.tsx` | `icon`, `accessibilityLabel` (required), `onPress?`, `disabled?`, `selected?`, `tone?` (`standard`, `onAccent`), `size?` | Hit area at least `minTouchTarget` |
 | Card, Divider | `card.tsx` | Card: `variant?` (`default`, `raised`), `radiusSize?` (`md`, `lg`), `style?`. Divider: `inset?` | Card keeps a `border.subtle` hairline on both platforms |
 | InlineBanner | `inline-banner.tsx` | `tone` (`danger`, `warning`, `success`), `message`, `actionLabel?`, `onAction?` | `status.*` colors |
 | EmptyState | `empty-state.tsx` | `icon`, `title`, `description?` | Used by the screens that aren't built yet |
+| AmountInput | `amount-input.tsx` | `value`, `direction`, `language`, `label`, `accessibilityLabel`, `invalid`, `autoFocus`, `onChangeText(typed)` | A `type.display` amount with the direction's sign, arrow and color, grouped digits, an underline and a pencil; the cursor stays at the end |
 | MoneyText | `money-text.tsx` | `amount`, `language`, `masked`, `size?` (`amount`, `display`) | See Money semantics. `ConfirmationCard` passes `masked={false}` |
 | PrivacyBadge | `privacy-controls.tsx` | none | Opens the privacy dialog |
 | MaskToggle | `privacy-controls.tsx` | `masked`, `onChange(masked)` | Value/onChange pattern; the drawer layout passes `useMaskSetting()` |
 | PrivacyHeaderActions | `privacy-controls.tsx` | MaskToggle's props | PrivacyBadge + MaskToggle, for `headerRight` |
-| LanguageToggle | `language-toggle.tsx` | `language`, `onChange(language)` (async) | Paper SegmentedButtons in the drawer footer; announces the change in the new language. The drawer layout passes `useLanguageSetting()` |
+| SegmentedControl | `segmented-control.tsx` | `value`, `options` (value, label, `icon?`, `tone?`), `disabled?`, `onChange(value)` | Paper SegmentedButtons; the selected segment uses `status.success.surface`, not electric green, or its option's `tone` with a heavier label and border |
+| LanguageToggle | `language-toggle.tsx` | `language`, `onChange(language)` (async) | A SegmentedControl in the drawer footer; announces the change in the new language. The drawer layout passes `useLanguageSetting()` |
 | SetupProgress | `setup-progress.tsx` | `steps: SetupStep[]`, each `{ label, isReady, progress?, error? }` | Shows each step as pending, active (with a progress bar when `progress` is set), done or error. `isSetupDone(steps)` tells `SetupGate` (`setup-gate.tsx`) when to show the app |
 | SetupGate | `setup-gate.tsx` | `migrations` `{ success, error? }`, `speech` and `language` `{ isReady, error?, downloadProgress }`, `children` | Builds the three setup steps and shows `SetupProgress` until they're done, then `children`. The `(app)` layout passes the migrations hook and `useAgentModels()` |
-| RootStack | `root-stack.tsx` | none | The root `Stack`: the tabs and the record-expense modal, with the modal title from `useT()` |
+| RootStack | `root-stack.tsx` | none | The root `Stack`: the tabs, the record-expense modal and the movement form modal, with the modal titles from `useT()` |
 | DrawerContent | `drawer-content.tsx` | the drawer's content props, `language`, `onLanguageChange(language)` (async), `versionInfo` | Drawer links plus `DrawerFooter`. The drawer layout passes `useLanguageSetting()`, and `versionInfo` from `getVersionInfo()` |
 | DrawerFooter | `drawer-footer.tsx` | `language`, `onLanguageChange(language)` (async), `versionInfo` (`version`, `buildNumber`, `buildLabel`, each nullable) | Holds `LanguageToggle` and a caption version line ("Versión 1.0.0 (1)", plus " · BENCH" in a variant build; hidden without a version); its bottom padding is `useRecordBarInset()` + `space.4`, so the floating record bar doesn't cover it |
 
@@ -214,7 +219,8 @@ The progress bar fill is green on an ink-tinted track (`surface.inverse` at 15%)
 | AgentStatus | `src/features/agent/components/agent-status.tsx` | The line above the mic: the idle hint, the draft-open message (`locked`) or the current phase with the listening timer |
 | MessageBubble | `src/features/agent/components/message-bubble.tsx` | User and assistant bubbles (`streaming` dims the partial answer) |
 | ConfirmationCard, DraftOutcome | `src/features/agent/components/confirmation-card.tsx`, `draft-outcome.tsx` | The agent's draft on the movement card; the collapsed saved or discarded state |
-| AddMovementButton, MovementFormScreen | `src/features/movements/components/add-movement-button.tsx`, `movement-form-screen.tsx` | The floating button that opens the manual form (bottom right, above the record bar; lists add `ADD_BUTTON_CLEARANCE` below their last row), and that form's screen |
+| MovementsView | `src/features/movements/components/movements-view.tsx` | A button with the current filter that opens the All / Expenses / Income menu (`MovementFilterMenu`, with a clear button while filtered; not saved), the list with its loading, error and per-filter empty states, and the add button |
+| AddMovementButton, MovementFormScreen | `src/features/movements/components/add-movement-button.tsx`, `movement-form-screen.tsx` | The floating "Agregar" button that opens the manual form on the filtered type (bottom right, above the record bar; lists add `ADD_BUTTON_CLEARANCE` below their last row), and that form's screen, where a new movement has a Gasto/Ingreso switch in the money colors and arrows (`MovementTypeSwitch`) |
 | DeleteMovementDialog | `src/features/movements/components/delete-movement-dialog.tsx` | Confirms before deleting a movement |
 | MovementFormCard | `src/features/movements/components/movement-form-card.tsx` | The card to review or fill in a movement |
 | CategoryPicker, ReviewRow, MovementEditForm | `src/features/movements/components/movement-fields.tsx` | The card's fields |

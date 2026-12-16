@@ -8,8 +8,7 @@ The public app sends no analytics or telemetry. Any future data sharing will be 
 
 ## Planned
 
-- **Manual entry:** add or edit a movement by hand, without the voice assistant.
-- **Income:** record income, not only expenses.
+- **Income by voice:** record income with the assistant, not only by hand.
 - **Savings:** track savings goals and contributions.
 - **Recurring expenses:** subscriptions and bills that repeat.
 - **Planned purchases:** things you want to buy, and when you can afford them.

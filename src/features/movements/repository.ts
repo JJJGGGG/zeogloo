@@ -1,10 +1,10 @@
 import { movements } from '@/db/schema';
 import type { Db } from '@/db/types';
-import { asc, desc, eq } from 'drizzle-orm';
+import { desc, eq } from 'drizzle-orm';
 import type { Movement, NewMovement } from './model';
 
 export interface MovementRepository {
-  /** Newest date first; movements of the same date in the order they were saved. */
+  /** Newest date first; movements of the same date with the last one added first. */
   list(): Promise<Movement[]>;
   /** Saves a validated movement and returns it with its new id. */
   insert(movement: NewMovement): Promise<Movement>;
@@ -23,7 +23,7 @@ function toMovement(row: MovementRow): Movement {
 export function createMovementRepository(db: Db): MovementRepository {
   return {
     async list() {
-      const rows = await db.select().from(movements).orderBy(desc(movements.date), asc(movements.id));
+      const rows = await db.select().from(movements).orderBy(desc(movements.date), desc(movements.id));
       return rows.map(toMovement);
     },
     // Only the movement's own columns are written, so an id or extra field in the input never reaches the db.

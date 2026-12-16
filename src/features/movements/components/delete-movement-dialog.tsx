@@ -33,7 +33,7 @@ export function DeleteMovementDialog({ movement, onClose }: DeleteMovementDialog
   return (
     <Portal>
       <Dialog visible onDismiss={close}>
-        <Dialog.Title>{t.movements.deleteTitle}</Dialog.Title>
+        <Dialog.Title>{t.movements.deleteTitle[movement.type]}</Dialog.Title>
         <Dialog.Content>
           <AppText>{t.movements.deleteBody(movement.name)}</AppText>
           {remove.isError && <InlineBanner tone="danger" message={t.movements.deleteFailed} />}

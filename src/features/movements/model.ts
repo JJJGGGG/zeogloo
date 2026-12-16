@@ -1,10 +1,27 @@
 import { type AmountError, parseAmount } from '@/domain/money';
 import { z, ZodError } from 'zod';
 
-export const ALLOWED_CATEGORIES = ['Salud', 'Comida', 'Entretención', 'Otros'];
-
 export const MOVEMENT_TYPES = ['expense', 'income'] as const;
 export type MovementType = (typeof MOVEMENT_TYPES)[number];
+
+/** Which movements the list shows. */
+export const MOVEMENT_FILTERS = ['all', ...MOVEMENT_TYPES] as const;
+export type MovementFilter = (typeof MOVEMENT_FILTERS)[number];
+
+export function filterMovements(movements: Movement[], filter: MovementFilter): Movement[] {
+  return filter === 'all' ? movements : movements.filter((movement) => movement.type === filter);
+}
+
+/** The type a filter or route param asks for; anything that isn't income is an expense. */
+export function toMovementType(value: unknown): MovementType {
+  return value === 'income' ? 'income' : 'expense';
+}
+
+/** The categories a movement can have, by its type. These are the values the database stores. */
+export const CATEGORIES = {
+  expense: ['Salud', 'Comida', 'Entretención', 'Otros'],
+  income: ['Sueldo', 'Transferencia', 'Venta', 'Otros'],
+} as const satisfies Record<MovementType, readonly string[]>;
 
 /** A saved income or expense. `amount` is positive whole pesos; `type` says which it is. `date` is YYYY-MM-DD. */
 export type Movement = {
@@ -21,18 +38,28 @@ export type NewMovement = Omit<Movement, 'id'>;
 /** Movements of one day, for lists grouped by date. */
 export type MovementDay = { date: string; movements: Movement[] };
 
-export const NewMovementSchema = z.object({
+/** The fields of a movement, one by one. It accepts any category: parseNewMovement checks it against the type. */
+export const MovementFieldsSchema = z.object({
   name: z.string().min(2),
-  category: z.enum(ALLOWED_CATEGORIES),
+  category: z.string(),
   // Whole pesos as a number: text is parsed before it gets here (parseAmount, normalizeModelAmount).
   amount: z.number().int().positive(),
   type: z.enum(MOVEMENT_TYPES),
   date: z.iso.date(),
 });
 
+// One schema per type rather than a refinement, which zod skips when another field is already invalid.
+const SCHEMA_BY_TYPE = {
+  expense: MovementFieldsSchema.extend({ category: z.enum(CATEGORIES.expense) }),
+  income: MovementFieldsSchema.extend({ category: z.enum(CATEGORIES.income) }),
+};
+
+const IncomeSchema = z.object({ type: z.literal('income') });
+
 /** Validates input as a new movement and drops unknown fields. Throws a ZodError listing the invalid fields. */
 export function parseNewMovement(input: unknown): NewMovement {
-  return NewMovementSchema.parse(input);
+  // Input with a missing or unknown type is checked as an expense, and fails on its type.
+  return SCHEMA_BY_TYPE[IncomeSchema.safeParse(input).success ? 'income' : 'expense'].parse(input);
 }
 
 /** Why each user-editable field failed validation, as codes the UI translates. */
@@ -79,32 +106,51 @@ export function groupByDate(movements: Movement[]): MovementDay[] {
   return days;
 }
 
-/** What the user has done on an open movement card. Its owner holds it, so it can outlive the screen. */
+/** The card's fields that show as text until the user opens them; the date and category have their own pickers. */
+export type OpenableField = 'amount' | 'name';
+
+/** What the user has done on a movement card. Its owner holds it, so it can outlive the screen. */
 export type CardState = {
   form: MovementForm;
-  editing: boolean;
+  /** Which fields show their input. */
+  open: Record<OpenableField, boolean>;
   fieldErrors: MovementFieldErrors;
   // Why the last save attempt was refused; the card words it in the current language.
   failure: SaveFailure['reason'] | null;
 };
 
+const ALL_CLOSED = { amount: false, name: false };
+const ALL_OPEN = { amount: true, name: true };
+
 export function newCardState(values: NewMovement): CardState {
-  return { form: toMovementForm(values), editing: false, fieldErrors: {}, failure: null };
+  return { form: toMovementForm(values), open: ALL_CLOSED, fieldErrors: {}, failure: null };
 }
 
 /** What a card filled in by hand starts from. Only the type is read: every other value comes from the form. */
-export function emptyExpense(date: string): NewMovement {
-  return { name: '', amount: 0, type: 'expense', category: '', date };
+export function emptyMovement(type: MovementType, date: string): NewMovement {
+  return { name: '', amount: 0, type, category: '', date };
 }
 
 /** The card to fill in a movement by hand: every field empty except the date, with the inputs open. */
 export function emptyCardState(date: string): CardState {
-  return { form: { name: '', amount: '', category: '', date }, editing: true, fieldErrors: {}, failure: null };
+  return { form: { name: '', amount: '', category: '', date }, open: ALL_OPEN, fieldErrors: {}, failure: null };
 }
 
 /** The card to change a saved movement: its values, with the inputs open. */
 export function editingCardState(values: NewMovement): CardState {
-  return { ...newCardState(values), editing: true };
+  return { ...newCardState(values), open: ALL_OPEN };
+}
+
+/** The card with one more field showing its input. */
+export function withOpenField(card: CardState, field: OpenableField): CardState {
+  return { ...card, open: { ...card.open, [field]: true } };
+}
+
+/** The card after the user leaves a field: its input closes, unless it holds something that couldn't be saved. */
+export function withClosedField(card: CardState, field: OpenableField): CardState {
+  const valid = field === 'amount' ? parseAmount(card.form.amount).ok : MovementFieldsSchema.shape.name.safeParse(card.form.name).success;
+  if (card.fieldErrors[field] || !valid) return card;
+  return { ...card, open: { ...card.open, [field]: false } };
 }
 
 /** The card with one field changed; that field's error no longer applies. */
@@ -112,10 +158,12 @@ export function withCardField(card: CardState, field: keyof MovementForm, value:
   return { ...card, form: { ...card.form, [field]: value }, fieldErrors: { ...card.fieldErrors, [field]: undefined } };
 }
 
-/** The card after a refused save. Invalid fields open the edit form so they can be fixed. */
+/** The card after a refused save. An invalid amount or name opens so it can be fixed. */
 export function withSaveFailure(card: CardState, failure: SaveFailure): CardState {
   if (failure.reason === 'saveFailed') return { ...card, failure: failure.reason };
-  return { ...card, failure: failure.reason, fieldErrors: failure.fieldErrors, editing: true };
+  const { fieldErrors } = failure;
+  const open = { amount: card.open.amount || !!fieldErrors.amount, name: card.open.name || !!fieldErrors.name };
+  return { ...card, failure: failure.reason, fieldErrors, open };
 }
 
 /** A failed save is either invalid fields, which the card marks, or anything else, which only gets a generic message. */
@@ -141,22 +189,15 @@ export function toMovementForm(values: NewMovement): MovementForm {
  */
 export type EditedValues = { ok: true; values: NewMovement } | { ok: false; fieldErrors: MovementFieldErrors };
 
-const EditedFieldsSchema = NewMovementSchema.pick({ name: true, category: true, date: true });
-
-/** What the card saves after the user edited the fields: the original type with the edited values. */
+/** What the card saves: the original type with the form's values, which start as the original ones. */
 export function editedValues(values: NewMovement, form: MovementForm): EditedValues {
   const amount = parseAmount(form.amount);
   if (amount.ok) return { ok: true, values: { ...form, type: values.type, amount: amount.value } };
-  const fields = EditedFieldsSchema.safeParse(form);
+  const fields = SCHEMA_BY_TYPE[values.type].pick({ name: true, category: true, date: true }).safeParse(form);
   return { ok: false, fieldErrors: { ...(fields.success ? {} : movementFieldErrors(fields.error)), amount: amount.error } };
 }
 
 /** What the amount field keeps of what was typed or pasted: its digits ("$ 4.500" → "4500"). */
 export function amountFieldText(typed: string): string {
   return typed.replace(/\D/g, '');
-}
-
-/** What the card saves without the edit form: the original values plus the category and date picked on the card. */
-export function reviewedValues(values: NewMovement, form: MovementForm): NewMovement {
-  return { ...values, category: form.category, date: form.date };
 }

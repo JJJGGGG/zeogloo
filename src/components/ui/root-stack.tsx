@@ -18,7 +18,7 @@ export function RootStack() {
     <Stack>
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       <Stack.Screen name="agent-chat-modal" options={{ ...modal, title: t.screens.recordExpense }} />
-      <Stack.Screen name="movement-form-modal" options={{ ...modal, title: t.screens.newExpense }} />
+      <Stack.Screen name="movement-form-modal" options={{ ...modal, title: t.screens.newMovement }} />
     </Stack>
   );
 }

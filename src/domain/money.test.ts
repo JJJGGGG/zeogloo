@@ -1,4 +1,4 @@
-import { formatMoney, formatNumber, parseAmount } from './money';
+import { currencyPrefix, formatMoney, formatNumber, parseAmount } from './money';
 
 // Intl inserts non-breaking spaces in some locales; normalize for comparisons.
 const plain = (s: string) => s.replace(/\s/g, ' ');
@@ -53,4 +53,10 @@ describe('parseAmount', () => {
       expect(parseAmount(input)).toEqual({ ok: false, error: 'invalid' });
     },
   );
+});
+
+describe('currencyPrefix', () => {
+  it.each(['es', 'en'] as const)('in %s is what formatMoney writes before the digits', (language) => {
+    expect(`${currencyPrefix(language)}5`).toBe(formatMoney(5, language));
+  });
 });

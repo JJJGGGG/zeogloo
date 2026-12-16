@@ -8,8 +8,8 @@ import { StyleSheet, View } from 'react-native';
 export const ADD_BUTTON_CLEARANCE = minTouchTarget + space[4];
 
 /**
- * Floats at the bottom right, above the record bar, and opens the form to record an expense by hand;
- * the route decides where that is. It isn't green: the record button is the screen's one green element.
+ * Floats at the bottom right, above the record bar, and asks to record a movement by hand.
+ * It isn't green: the record button is the screen's one green element.
  */
 export function AddMovementButton({ onPress }: { onPress: () => void }) {
   const t = useT();
