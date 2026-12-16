@@ -1,7 +1,7 @@
 import { ServicesContext } from '@/hooks/services';
 import { SettingsProviders } from '@/test/providers';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import Storage from 'expo-sqlite/kv-store';
 import type { ReactNode } from 'react';
 import { AccessibilityInfo } from 'react-native';
@@ -68,8 +68,11 @@ describe('DeleteMovementDialog', () => {
     const { service, onClose } = await renderDialog();
     const remove = jest.spyOn(service, 'delete').mockReturnValue(new Promise<void>(() => {}));
 
-    // Not awaited: press() waits for the handler, and this delete never settles.
-    void fireEvent.press(screen.getByLabelText('Eliminar'));
+    // press() waits for the handler, and this delete never settles, so only an act around it is awaited: that lets
+    // the press's own act() finish before waitFor() turns the act environment off.
+    await act(() => {
+      void fireEvent.press(screen.getByLabelText('Eliminar'));
+    });
     await waitFor(() => expect(remove).toHaveBeenCalled());
     await waitFor(() => expect(screen.getByLabelText('Cancelar').props.accessibilityState).toMatchObject({ disabled: true }));
     await fireEvent.press(screen.getByLabelText('Cancelar'));

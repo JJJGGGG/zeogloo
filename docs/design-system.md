@@ -53,6 +53,7 @@ When an Expo API fails, read the Expo v57 docs (see `.claude/rules/expo.md`).
 | color.action.primaryPressed | #1FC060 | Pressed state |
 | color.border.subtle | #D5DAE0 | Dividers, card hairlines (decorative only) |
 | color.border.strong | #7D8794 | Input outlines, unselected control borders (≥3:1) |
+| color.border.emphasis | #111827 | Ring of the floating button |
 | color.money.income | #127A3E | Income amounts |
 | color.money.expense | #B42318 | Expense amounts |
 | color.money.neutral | #111827 | Masked amounts |
@@ -106,7 +107,7 @@ How the steps are used:
 |---|---|---|
 | radius.sm | 8 | Inputs, chips, small buttons |
 | radius.md | 12 | Cards, bubbles, menus, buttons |
-| radius.lg | 16 | Sheets, modal tops, confirmation card |
+| radius.lg | 16 | Sheets, modal tops, confirmation card, floating button |
 | radius.full | 999 | Voice button, launcher, badges |
 
 ### 2.5 Elevation (Secure Console uses soft raise)
@@ -115,7 +116,7 @@ How the steps are used:
 |---|---|---|---|
 | elevation.0 | none | 0 | Rows, flat surfaces (keep the hairline border) |
 | elevation.1 | y 1, radius 3, opacity 0.08 | 1 | Cards |
-| elevation.2 | y 4, radius 12, opacity 0.12 | 4 | Confirmation card, menus, launcher |
+| elevation.2 | y 4, radius 12, opacity 0.12 | 4 | Confirmation card, menus, launcher, floating button |
 
 Shadow rendering differs between the platforms:
 - **Android tint:** Android draws its own shadow tint, so cards also keep a `border.subtle` hairline. This keeps their edges consistent on both platforms.
@@ -184,7 +185,7 @@ These are domain-free: they read no settings or data. A value that comes from a 
 |---|---|---|---|
 | Screen | `screen.tsx` | `scroll?`, `padded?` (default on), `withTabBar?` (default on), `style?` | `background.canvas`, gutter `space.4`, reserves `TAB_BAR_HEIGHT` + safe area for the floating tab bar |
 | AppText | `app-text.tsx` | `variant?` (a type role, default `body`), `tone?` (`primary`, `secondary`, `tertiary`, `accent`, `danger`, `onAccent`, `onInverse`), `compact?` | `compact` caps font scaling at `compactMaxFontScale` |
-| Button | `button.tsx` | `label`, `onPress?`, `variant?` (`primary`, `secondary`, `tertiary`, `destructive`), `icon?`, `disabled?`, `loading?`, `accessibilityHint?` | Min height `minTouchTarget` |
+| Button | `button.tsx` | `label`, `onPress?`, `variant?` (`primary`, `secondary`, `tertiary`, `destructive`, `floating`), `icon?`, `disabled?`, `loading?`, `accessibilityHint?`, `accessibilityLabel?` (default `label`) | Min height `minTouchTarget`. `floating` sits over content: white, `radius.lg`, `border.emphasis` ring |
 | IconButton | `icon-button.tsx` | `icon`, `accessibilityLabel` (required), `onPress?`, `disabled?`, `selected?`, `tone?` (`standard`, `onAccent`), `size?` | Hit area at least `minTouchTarget` |
 | Card, Divider | `card.tsx` | Card: `variant?` (`default`, `raised`), `radiusSize?` (`md`, `lg`), `style?`. Divider: `inset?` | Card keeps a `border.subtle` hairline on both platforms |
 | InlineBanner | `inline-banner.tsx` | `tone` (`danger`, `warning`, `success`), `message`, `actionLabel?`, `onAction?` | `status.*` colors |
@@ -213,7 +214,7 @@ The progress bar fill is green on an ink-tinted track (`surface.inverse` at 15%)
 | AgentStatus | `src/features/agent/components/agent-status.tsx` | The line above the mic: the idle hint, the draft-open message (`locked`) or the current phase with the listening timer |
 | MessageBubble | `src/features/agent/components/message-bubble.tsx` | User and assistant bubbles (`streaming` dims the partial answer) |
 | ConfirmationCard, DraftOutcome | `src/features/agent/components/confirmation-card.tsx`, `draft-outcome.tsx` | The agent's draft on the movement card; the collapsed saved or discarded state |
-| AddMovementButton, MovementFormScreen | `src/features/movements/components/add-movement-button.tsx`, `movement-form-screen.tsx` | The button that opens the manual form, and that form's screen |
+| AddMovementButton, MovementFormScreen | `src/features/movements/components/add-movement-button.tsx`, `movement-form-screen.tsx` | The floating button that opens the manual form (bottom right, above the record bar; lists add `ADD_BUTTON_CLEARANCE` below their last row), and that form's screen |
 | DeleteMovementDialog | `src/features/movements/components/delete-movement-dialog.tsx` | Confirms before deleting a movement |
 | MovementFormCard | `src/features/movements/components/movement-form-card.tsx` | The card to review or fill in a movement |
 | CategoryPicker, ReviewRow, MovementEditForm | `src/features/movements/components/movement-fields.tsx` | The card's fields |

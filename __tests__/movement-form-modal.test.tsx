@@ -106,8 +106,11 @@ describe('Movement form modal', () => {
       }),
     );
     const view = await fillIn('Almuerzo', '4500');
-    // Not awaited: press() waits for the handler, and this save stays pending until finishSave().
-    void fireEvent.press(screen.getByLabelText('Guardar'));
+    // press() waits for the handler, and this save stays pending until finishSave(), so only an act around it is awaited: that lets
+    // the press's own act() finish before waitFor() turns the act environment off.
+    await act(() => {
+      void fireEvent.press(screen.getByLabelText('Guardar'));
+    });
     await waitFor(() => expect(record).toHaveBeenCalled());
 
     await view.unmount();

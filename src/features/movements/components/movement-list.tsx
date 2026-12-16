@@ -13,6 +13,7 @@ import { useState } from 'react';
 import { SectionList, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Menu } from 'react-native-paper';
 import { groupByDate, type Movement } from '../model';
+import { ADD_BUTTON_CLEARANCE } from './add-movement-button';
 import { DeleteMovementDialog } from './delete-movement-dialog';
 
 type MovementListProps = {
@@ -101,7 +102,7 @@ export function MovementList({ movements, onEdit }: MovementListProps) {
       sections={sections}
       keyExtractor={(item) => String(item.id)}
       stickySectionHeadersEnabled
-      contentContainerStyle={{ paddingBottom: recordBarInset + space[4] }}
+      contentContainerStyle={{ paddingBottom: recordBarInset + space[4] + ADD_BUTTON_CLEARANCE }}
       renderSectionHeader={({ section }) => (
         <View style={styles.sectionHeader}>
           <AppText variant="label" tone="secondary" accessibilityRole="header">
