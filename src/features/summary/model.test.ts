@@ -1,5 +1,5 @@
 import type { Movement } from '@/features/movements/model';
-import { payPeriod, periodTotals, summarizePeriod } from './model';
+import { barShares, payPeriod, periodTotals, summarizePeriod } from './model';
 
 const movement = (type: Movement['type'], amount: number, date: string): Movement => ({
   id: amount,
@@ -65,5 +65,16 @@ describe('summarizePeriod', () => {
 
   it('has no percentage without income', () => {
     expect(summarize(0, 5000)).toMatchObject({ left: -5000, spentPercent: null });
+  });
+});
+
+describe('barShares', () => {
+  it.each([
+    { income: 800, spending: 200, expected: { income: 100, spending: 25 } },
+    { income: 200, spending: 800, expected: { income: 25, spending: 100 } },
+    { income: 0, spending: 800, expected: { income: 0, spending: 100 } },
+    { income: 0, spending: 0, expected: { income: 0, spending: 0 } },
+  ])('puts $income and $spending on one scale', ({ income, spending, expected }) => {
+    expect(barShares({ income, spending })).toEqual(expected);
   });
 });

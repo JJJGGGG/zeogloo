@@ -193,6 +193,7 @@ These are domain-free: they read no settings or data. A value that comes from a 
 | IconButton | `icon-button.tsx` | `icon`, `accessibilityLabel` (required), `onPress?`, `disabled?`, `selected?`, `tone?` (`standard`, `onAccent`), `size?` | Hit area at least `minTouchTarget` |
 | Card, Divider | `card.tsx` | Card: `variant?` (`default`, `raised`), `radiusSize?` (`md`, `lg`), `style?`. Divider: `inset?` | Card keeps a `border.subtle` hairline on both platforms |
 | InlineBanner | `inline-banner.tsx` | `tone` (`danger`, `warning`, `success`), `message`, `actionLabel?`, `onAction?` | `status.*` colors |
+| LoadingState | `loading-state.tsx` | `label` | A centered spinner, announced to screen readers |
 | EmptyState | `empty-state.tsx` | `icon`, `title`, `description?` | Used by the screens that aren't built yet |
 | AmountInput | `amount-input.tsx` | `value`, `direction`, `language`, `label`, `accessibilityLabel`, `invalid`, `autoFocus`, `onChangeText(typed)` | A `type.display` amount with the direction's sign, arrow and color, grouped digits, an underline and a pencil; the cursor stays at the end |
 | MoneyText | `money-text.tsx` | `amount`, `direction?`, `language`, `masked`, `size?` (`amount`, `display`) | See Money semantics. `ConfirmationCard` passes `masked={false}` |

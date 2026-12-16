@@ -65,3 +65,10 @@ export function summarizePeriod(movements: Movement[], period: PeriodProgress): 
     spentPercent: income > 0 ? Math.round((spending / income) * 100) : null,
   };
 }
+
+/** The length of each total's bar as a percentage of the longer one, so both are on one scale. */
+export function barShares({ income, spending }: PeriodTotals): PeriodTotals {
+  const longest = Math.max(income, spending);
+  const share = (total: number) => (longest === 0 ? 0 : (total / longest) * 100);
+  return { income: share(income), spending: share(spending) };
+}
