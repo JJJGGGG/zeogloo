@@ -44,3 +44,9 @@ description: Decisions that apply to the whole app (on-device processing, React 
     - A message still being processed when the screen closes finishes into the history, and an open card keeps its edits.
     - The history shows names and amounts as said or typed, even with amounts masked, and has no clear button.
     - It is display only: each message still starts with no context (see the one-message decision above).
+- **Decision (2026-12-15):** Expenses and income are listed in one Movements view with All, Expenses and Income filters, and its add button opens the form with a type switch preset from the filter. (user)
+  - **Why:** One list and one form cover both kinds, and the filter already says which kind the user means.
+  - **Implications:**
+    - The edit form offers no type change; a wrong type is deleted and recorded again. (user)
+    - Income has its own categories: Sueldo, Transferencia, Venta and Otros. (user)
+    - The voice assistant still records expenses only; ZEO-24 leaves income by voice to a separate Jira card. (user)
