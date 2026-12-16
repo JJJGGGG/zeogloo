@@ -31,10 +31,14 @@ describe('MoneyText', () => {
     expect(screen.getByLabelText('Ingreso de $120.000')).toBeTruthy();
   });
 
-  it('hides the amount when masked', async () => {
-    await renderMoney({ amount: 4500, direction: 'expense', masked: true });
+  it.each([
+    ['expense', '−••••', 'Gasto, monto oculto'],
+    ['income', '+••••', 'Ingreso, monto oculto'],
+  ] as const)('hides the figure of an %s when masked, keeping its direction', async (direction, shown, spoken) => {
+    await renderMoney({ amount: 4500, direction, masked: true });
 
-    expect(screen.getByLabelText('Monto oculto')).toBeTruthy();
+    expect(screen.getByText(shown)).toBeTruthy();
+    expect(screen.getByLabelText(spoken)).toBeTruthy();
     expect(screen.queryByText(/4\.500/)).toBeNull();
   });
 

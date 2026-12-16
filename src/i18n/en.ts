@@ -95,7 +95,8 @@ export const en: Messages = {
   money: {
     income: 'Income of',
     expense: 'Expense of',
-    hidden: 'Amount hidden',
+    hiddenIncome: 'Income, amount hidden',
+    hiddenExpense: 'Expense, amount hidden',
     show: 'Show amounts',
     hide: 'Hide amounts',
   },

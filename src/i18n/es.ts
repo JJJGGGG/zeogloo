@@ -93,7 +93,8 @@ export const es = {
   money: {
     income: 'Ingreso de',
     expense: 'Gasto de',
-    hidden: 'Monto oculto',
+    hiddenIncome: 'Ingreso, monto oculto',
+    hiddenExpense: 'Gasto, monto oculto',
     show: 'Mostrar montos',
     hide: 'Ocultar montos',
   },

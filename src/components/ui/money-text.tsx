@@ -10,7 +10,7 @@ type MoneyTextProps = {
   amount: number;
   direction: MoneyDirection;
   language: Language;
-  /** Hides the amount behind dots (the mask setting). */
+  /** Hides the figure behind dots (the mask setting); the direction still shows. */
   masked: boolean;
   size?: 'amount' | 'display';
 };
@@ -21,27 +21,19 @@ const ICON = { income: 'arrow-up-left', expense: 'arrow-down-right' } as const;
 export function MoneyText({ amount, direction, language, masked, size = 'amount' }: MoneyTextProps) {
   const t = useT();
   const SPOKEN = { income: t.money.income, expense: t.money.expense };
+  const HIDDEN = { income: t.money.hiddenIncome, expense: t.money.hiddenExpense };
   const formatted = formatMoney(amount, language);
-  const textStyle = type[size];
-
-  if (masked) {
-    return (
-      <Text accessibilityLabel={t.money.hidden} style={[textStyle, { color: color.money.neutral }]}>
-        ••••
-      </Text>
-    );
-  }
-
   const tint = color.money[direction];
+
   return (
     <View
       accessible
-      accessibilityLabel={`${SPOKEN[direction]} ${formatted}`}
+      accessibilityLabel={masked ? HIDDEN[direction] : `${SPOKEN[direction]} ${formatted}`}
       style={styles.row}>
       <MaterialCommunityIcons name={ICON[direction]} size={size === 'display' ? 24 : 16} color={tint} />
-      <Text style={[textStyle, { color: tint }]}>
+      <Text style={[type[size], { color: tint }]}>
         {SIGN[direction]}
-        {formatted}
+        {masked ? '••••' : formatted}
       </Text>
     </View>
   );

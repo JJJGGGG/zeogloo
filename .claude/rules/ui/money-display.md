@@ -15,5 +15,8 @@ paths:
   - **Implications:**
     - Raw numbers are never shown in the UI.
     - Income and expense are told apart by sign and arrow, not only by color (see the WCAG decision in `accessibility.md`).
+- **Decision:** A masked amount hides only the figure: the sign, direction arrow and color stay. (user)
+  - **Why:** In a list that mixes income and expenses, plain dots would make them look the same.
+  - **Implications:** With amounts hidden, anyone looking can tell income from expenses, but not how much.
 - **Decision:** Money formatting lives only in `src/domain/money.ts`.
   - **Why:** One formatter keeps the locale and currency rules consistent.

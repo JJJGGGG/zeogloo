@@ -13,7 +13,7 @@ export type ColorRoles = {
   };
   action: { primary: string; primaryPressed: string };
   border: { subtle: string; strong: string; emphasis: string };
-  money: { income: string; expense: string; neutral: string };
+  money: { income: string; expense: string };
   status: {
     danger: { text: string; surface: string };
     success: { text: string; surface: string };
@@ -37,7 +37,7 @@ export const colorSchemes: Record<ColorScheme, ColorRoles> = {
     },
     action: { primary: '#2EE86F', primaryPressed: '#1FC060' },
     border: { subtle: '#D5DAE0', strong: '#7D8794', emphasis: '#111827' },
-    money: { income: '#127A3E', expense: '#B42318', neutral: '#111827' },
+    money: { income: '#127A3E', expense: '#B42318' },
     status: {
       danger: { text: '#B42318', surface: '#FDECEA' },
       success: { text: '#127A3E', surface: '#E7F9EE' },

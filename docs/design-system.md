@@ -56,7 +56,6 @@ When an Expo API fails, read the Expo v57 docs (see `.claude/rules/expo.md`).
 | color.border.emphasis | #111827 | Ring of the floating button |
 | color.money.income | #127A3E | Income amounts |
 | color.money.expense | #B42318 | Expense amounts |
-| color.money.neutral | #111827 | Masked amounts |
 | color.status.danger | #B42318 / surface #FDECEA | Errors |
 | color.status.success | #127A3E / surface #E7F9EE | Saved state |
 | color.status.warning | #8A5A00 / surface #FFF4E0 | Missing or ambiguous parsed field |
@@ -156,7 +155,7 @@ Each state change is announced to screen readers (live region or announce).
   - Tapping it opens a short Paper Dialog: "Tu voz y tus datos se procesan en este teléfono. Sin cuenta, sin nube. Solo se usa internet para descargar los modelos una vez."
   - The badge stays truthful about the one-time model download.
 - **MaskToggle:** an eye/eye-off icon button next to the badge.
-  - When on, MoneyText shows "••••" in `money.neutral` with the direction icon and sign removed, and the spoken label "Monto oculto".
+  - When on, MoneyText shows "••••" in place of the figure and keeps the direction icon, sign and color, so income and expenses can still be told apart. The spoken label is "Gasto, monto oculto" or "Ingreso, monto oculto".
   - The setting persists in kv-store (`src/utils/settings/mask-setting.ts`, exposed by `useMaskSetting()` in `src/hooks/use-mask-setting.tsx`). The default is off.
 
 ### Confirmation flow
