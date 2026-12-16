@@ -1,9 +1,12 @@
 import { InlineBanner } from '@/components/ui/inline-banner';
+import { SegmentedControl } from '@/components/ui/segmented-control';
 import { useT } from '@/i18n';
 import { color, space } from '@/theme';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { AccessibilityInfo, ActivityIndicator, StyleSheet, View } from 'react-native';
 import { useMovements } from '../hooks';
+import { filterMovements, MOVEMENT_FILTERS, type MovementFilter, type MovementType, toMovementType } from '../model';
+import { AddMovementButton } from './add-movement-button';
 import { MovementList } from './movement-list';
 
 function LoadingState({ label }: { label: string }) {
@@ -20,10 +23,10 @@ function LoadingState({ label }: { label: string }) {
 }
 
 /**
- * The movement list with its loading and error states. If the first load fails there is nothing
+ * The filtered movement list with its loading and error states. If the first load fails there is nothing
  * to show, so the error replaces the list; if a later refetch fails, the loaded rows stay below it.
  */
-export function MovementsView({ onEdit }: { onEdit: (id: number) => void }) {
+function FilteredMovements({ filter, onEdit }: { filter: MovementFilter; onEdit: (id: number) => void }) {
   const t = useT();
   const { data, isLoading, isLoadingError, isRefetchError, refetch } = useMovements();
   const errorBanner = (
@@ -38,15 +41,40 @@ export function MovementsView({ onEdit }: { onEdit: (id: number) => void }) {
   if (isLoadingError) return errorBanner;
 
   return (
-    <View style={styles.root}>
+    <View style={styles.fill}>
       {isRefetchError && errorBanner}
-      <MovementList movements={data} onEdit={onEdit} />
+      {/* The key starts each filter's list at the top. */}
+      <MovementList key={filter} movements={filterMovements(data, filter)} emptyTitle={t.movements.emptyTitle[filter]} onEdit={onEdit} />
+    </View>
+  );
+}
+
+type MovementsViewProps = {
+  onEdit: (id: number) => void;
+  /** The add button was pressed; the type is the one the filter shows, or expense when it shows all. */
+  onAdd: (type: MovementType) => void;
+};
+
+/** The movements with their filter and add button. The filter isn't saved: it starts on all. */
+export function MovementsView({ onEdit, onAdd }: MovementsViewProps) {
+  const t = useT();
+  const [filter, setFilter] = useState<MovementFilter>('all');
+  const options = MOVEMENT_FILTERS.map((value) => ({ value, label: t.movements.filters[value] }));
+
+  return (
+    <View style={styles.fill}>
+      <View style={styles.filters}>
+        <SegmentedControl value={filter} options={options} onChange={setFilter} />
+      </View>
+      <FilteredMovements filter={filter} onEdit={onEdit} />
+      <AddMovementButton onPress={() => onAdd(toMovementType(filter))} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1 },
+  fill: { flex: 1 },
+  filters: { paddingHorizontal: space[4], paddingTop: space[3] },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   banner: { padding: space[4] },
 });

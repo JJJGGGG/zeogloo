@@ -18,6 +18,8 @@ import { DeleteMovementDialog } from './delete-movement-dialog';
 
 type MovementListProps = {
   movements: Movement[];
+  /** What to say when there are none, which depends on what the list was asked to show. */
+  emptyTitle: string;
   onEdit: (id: number) => void;
 };
 
@@ -76,7 +78,7 @@ function MovementRow({ item, stacked, language, masked, onEdit }: MovementRowPro
   );
 }
 
-export function MovementList({ movements, onEdit }: MovementListProps) {
+export function MovementList({ movements, emptyTitle, onEdit }: MovementListProps) {
   const { language } = useLanguageSetting();
   const { masked } = useMaskSetting();
   const t = useT();
@@ -91,7 +93,7 @@ export function MovementList({ movements, onEdit }: MovementListProps) {
     return (
       <EmptyState
         icon="receipt-text-outline"
-        title={t.movements.emptyTitle}
+        title={emptyTitle}
         description={t.movements.emptyBody}
       />
     );

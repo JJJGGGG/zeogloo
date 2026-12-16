@@ -10,7 +10,8 @@ A privacy-first personal finance app that runs entirely on your phone, with a lo
 
 - **Record expenses by voice.** Say something like "I spent twelve thousand pesos on Uber Eats" and the app fills in the expense for you.
 - **An assistant that only drafts.** The on-device assistant prepares a draft; you check it in a confirmation card, adjust the name, amount, category or date, and nothing is saved until you confirm.
-- **Expense list.** Everything you've recorded, in one place.
+- **Manual entry.** Record an expense or an income by hand, and edit or delete it later.
+- **Movements list.** Everything you've recorded, in one place, filtered by expenses or income.
 - **Spanish and English.** Switch the language from the side menu.
 - **Hide amounts.** Mask every amount on screen with one tap, for when someone is looking over your shoulder.
 

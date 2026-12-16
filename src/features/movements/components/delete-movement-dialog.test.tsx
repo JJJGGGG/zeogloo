@@ -25,8 +25,8 @@ afterEach(() => {
   jest.restoreAllMocks();
 });
 
-async function renderDialog() {
-  const service = createMovementService({ movements: createFakeMovementRepository([lunch]) });
+async function renderDialog(movement: Movement = lunch) {
+  const service = createMovementService({ movements: createFakeMovementRepository([movement]) });
   const onClose = jest.fn();
   queryClient = new QueryClient();
   const wrapper = ({ children }: { children: ReactNode }) => (
@@ -38,7 +38,7 @@ async function renderDialog() {
       </ServicesContext.Provider>
     </QueryClientProvider>
   );
-  await render(<DeleteMovementDialog movement={lunch} onClose={onClose} />, { wrapper });
+  await render(<DeleteMovementDialog movement={movement} onClose={onClose} />, { wrapper });
   return { service, onClose };
 }
 
@@ -51,6 +51,14 @@ describe('DeleteMovementDialog', () => {
 
     expect(onClose).toHaveBeenCalled();
     expect(await service.list()).toEqual([lunch]);
+  });
+
+  it.each([
+    ['expense', '¿Eliminar gasto?'],
+    ['income', '¿Eliminar ingreso?'],
+  ] as const)('asks about an %s as %p', async (type, title) => {
+    await renderDialog({ ...lunch, type });
+    expect(screen.getByText(title)).toBeTruthy();
   });
 
   it('deletes on confirm, says so and closes', async () => {

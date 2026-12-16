@@ -4,7 +4,15 @@ import { z, ZodError } from 'zod';
 export const MOVEMENT_TYPES = ['expense', 'income'] as const;
 export type MovementType = (typeof MOVEMENT_TYPES)[number];
 
-/** The type a link or route param asks for; anything that isn't income is an expense. */
+/** Which movements the list shows. */
+export const MOVEMENT_FILTERS = ['all', ...MOVEMENT_TYPES] as const;
+export type MovementFilter = (typeof MOVEMENT_FILTERS)[number];
+
+export function filterMovements(movements: Movement[], filter: MovementFilter): Movement[] {
+  return filter === 'all' ? movements : movements.filter((movement) => movement.type === filter);
+}
+
+/** The type a filter or route param asks for; anything that isn't income is an expense. */
 export function toMovementType(value: unknown): MovementType {
   return value === 'income' ? 'income' : 'expense';
 }

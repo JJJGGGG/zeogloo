@@ -6,6 +6,7 @@ import {
   editingCardState,
   emptyCardState,
   emptyMovement,
+  filterMovements,
   groupByDate,
   type Movement,
   movementFieldErrors,
@@ -84,6 +85,19 @@ describe('movementFieldErrors', () => {
 
   it('drops issues on fields the user cannot edit', () => {
     expect(errorsFor({ type: 'gasto' })).toEqual({});
+  });
+});
+
+describe('filterMovements', () => {
+  const lunch: Movement = { ...valid, id: 1 };
+  const salary: Movement = { ...valid, id: 2, type: 'income', category: 'Sueldo' };
+
+  it.each([
+    ['all', [lunch, salary]],
+    ['expense', [lunch]],
+    ['income', [salary]],
+  ] as const)('shows %s', (filter, shown) => {
+    expect(filterMovements([lunch, salary], filter)).toEqual(shown);
   });
 });
 
