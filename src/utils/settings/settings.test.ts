@@ -1,6 +1,7 @@
 import Storage from 'expo-sqlite/kv-store';
 import { DEFAULT_LANGUAGE, getLanguageSetting, saveLanguageSetting } from './language-setting';
 import { getMaskAmountsSetting, saveMaskAmountsSetting } from './mask-setting';
+import { getPaydaySetting, savePaydaySetting } from './payday-setting';
 
 beforeEach(async () => {
   await (Storage as any).clear();
@@ -33,5 +34,21 @@ describe('mask setting', () => {
     expect(getMaskAmountsSetting()).toBe(true);
     await saveMaskAmountsSetting(false);
     expect(getMaskAmountsSetting()).toBe(false);
+  });
+});
+
+describe('payday setting', () => {
+  it('is unset by default', () => {
+    expect(getPaydaySetting()).toBeNull();
+  });
+
+  it('round-trips a saved day', async () => {
+    await savePaydaySetting(31);
+    expect(getPaydaySetting()).toBe(31);
+  });
+
+  it.each(['0', '32', '1.5', 'abc', ''])('is unset on the invalid stored value %p', async (stored) => {
+    await Storage.setItem('payday', stored);
+    expect(getPaydaySetting()).toBeNull();
   });
 });
