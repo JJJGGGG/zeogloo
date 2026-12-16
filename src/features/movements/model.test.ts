@@ -17,6 +17,7 @@ import {
   toMovementType,
   toSaveFailure,
   withCardField,
+  withClosedField,
   withOpenField,
   withSaveFailure,
 } from './model';
@@ -205,6 +206,28 @@ describe('movement card', () => {
     const amountOpen = withOpenField(newCardState(values), 'amount');
     expect(amountOpen).toEqual({ ...newCardState(values), open: { amount: true, name: false } });
     expect(withOpenField(amountOpen, 'name').open).toEqual(opened);
+  });
+
+  it.each([
+    ['amount', '8000'],
+    ['name', 'Pan'],
+  ] as const)('withClosedField closes the %s holding %p', (field, value) => {
+    const card = withCardField(editingCardState(values), field, value);
+    expect(withClosedField(card, field).open).toEqual({ amount: true, name: true, [field]: false });
+  });
+
+  it.each([
+    ['amount', ''],
+    ['amount', '0'],
+    ['name', 'P'],
+  ] as const)('withClosedField keeps the %s open while it holds %p', (field, value) => {
+    const card = withCardField(editingCardState(values), field, value);
+    expect(withClosedField(card, field)).toEqual(card);
+  });
+
+  it('withClosedField keeps a field open while a save marked it', () => {
+    const card = { ...editingCardState(values), fieldErrors: { name: 'tooShort' as const } };
+    expect(withClosedField(card, 'name')).toEqual(card);
   });
 
   it('withCardField changes the field and clears only its error', () => {

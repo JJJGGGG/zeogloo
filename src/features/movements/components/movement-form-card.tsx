@@ -8,7 +8,7 @@ import { useT } from '@/i18n';
 import { space } from '@/theme';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Keyboard, Pressable, StyleSheet, View } from 'react-native';
 import {
   type CardState,
   editedValues,
@@ -18,6 +18,7 @@ import {
   type SaveFailure,
   type SaveResult,
   withCardField,
+  withClosedField,
   withOpenField,
   withSaveFailure,
 } from '../model';
@@ -63,7 +64,13 @@ function useMovementCard({ values, card, onSave, onCardChange }: MovementFormCar
     onCardChange((current) => withOpenField(current, field));
   }
 
+  function closeField(field: OpenableField) {
+    setPressed(null);
+    onCardChange((current) => withClosedField(current, field));
+  }
+
   return {
+    closeField,
     form,
     open,
     pressed,
@@ -93,68 +100,87 @@ export function MovementFormCard(props: MovementFormCardProps) {
   const { heading, values, saving, cancelLabel, onCancel } = props;
   const { language } = useLanguageSetting();
   const t = useT();
-  const { form, open, pressed, errors, message, openField, set, save } = useMovementCard(props);
+  const { form, open, pressed, errors, message, openField, closeField, set, save } = useMovementCard(props);
   const [pickingDate, setPickingDate] = useState(false);
 
-  const categoryPicker = <CategoryPicker type={values.type} value={form.category} error={errors.category} onChange={set('category')} />;
+  // A tap on a chip, the date or the card's background leaves the field being typed in, which closes it.
+  const pickCategory = (category: string) => {
+    Keyboard.dismiss();
+    set('category')(category);
+  };
+  const pickDate = () => {
+    Keyboard.dismiss();
+    setPickingDate(true);
+  };
+  const categoryPicker = <CategoryPicker type={values.type} value={form.category} error={errors.category} onChange={pickCategory} />;
   const dateRow = (
     <ReviewRow
       label={t.confirmation.fields.date}
       value={formatDate(form.date, language)}
       error={errors.date}
-      onEdit={() => setPickingDate(true)}
+      onEdit={pickDate}
     />
   );
 
   return (
     <Card variant="raised" radiusSize="lg" style={styles.card}>
-      {heading && <CardHeading {...heading} />}
+      <Pressable accessible={false} onPress={Keyboard.dismiss} style={styles.body}>
+        {heading && <CardHeading {...heading} />}
 
-      {open.amount ? (
-        <AmountEditor
-          value={form.amount}
-          type={values.type}
-          error={errors.amount}
-          autoFocus={pressed === 'amount'}
-          onChange={set('amount')}
-        />
-      ) : (
-        <AmountReview amount={values.amount} type={values.type} onEdit={() => openField('amount')} />
-      )}
-      <View>
-        {open.name ? (
-          <NameEditor value={form.name} error={errors.name} autoFocus={pressed === 'name'} onChange={set('name')} />
+        {open.amount ? (
+          <AmountEditor
+            value={form.amount}
+            type={values.type}
+            error={errors.amount}
+            autoFocus={pressed === 'amount'}
+            onChange={set('amount')}
+            onBlur={() => closeField('amount')}
+          />
         ) : (
-          <ReviewRow label={t.confirmation.fields.name} value={values.name} onEdit={() => openField('name')} />
+          <AmountReview amount={Number(form.amount)} type={values.type} onEdit={() => openField('amount')} />
         )}
-        {dateRow}
-      </View>
-      {categoryPicker}
+        <View>
+          {open.name ? (
+            <NameEditor
+              value={form.name}
+              error={errors.name}
+              autoFocus={pressed === 'name'}
+              onChange={set('name')}
+              onBlur={() => closeField('name')}
+            />
+          ) : (
+            <ReviewRow label={t.confirmation.fields.name} value={form.name} onEdit={() => openField('name')} />
+          )}
+          {dateRow}
+        </View>
+        {categoryPicker}
 
-      {pickingDate && (
-        <DateTimePicker
-          value={fromIsoDate(form.date)}
-          mode="date"
-          maximumDate={new Date()}
-          onChange={(event, selected) => {
-            setPickingDate(false);
-            if (event.type === 'set' && selected) set('date')(toIsoDate(selected));
-          }}
-        />
-      )}
+        {pickingDate && (
+          <DateTimePicker
+            value={fromIsoDate(form.date)}
+            mode="date"
+            maximumDate={new Date()}
+            onChange={(event, selected) => {
+              setPickingDate(false);
+              if (event.type === 'set' && selected) set('date')(toIsoDate(selected));
+            }}
+          />
+        )}
 
-      {message && <InlineBanner tone="danger" message={message} />}
+        {message && <InlineBanner tone="danger" message={message} />}
 
-      <View style={styles.actions}>
-        <Button variant="tertiary" label={cancelLabel} onPress={onCancel} disabled={saving} />
-        <Button variant="primary" icon="check" label={t.confirmation.save} onPress={save} loading={saving} disabled={!form.category} />
-      </View>
+        <View style={styles.actions}>
+          <Button variant="tertiary" label={cancelLabel} onPress={onCancel} disabled={saving} />
+          <Button variant="primary" icon="check" label={t.confirmation.save} onPress={save} loading={saving} disabled={!form.category} />
+        </View>
+      </Pressable>
     </Card>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { gap: space[3], alignSelf: 'stretch' },
+  card: { alignSelf: 'stretch' },
+  body: { gap: space[3] },
   header: { gap: space[1] },
   actions: { flexDirection: 'row', justifyContent: 'flex-end', gap: space[2] },
 });

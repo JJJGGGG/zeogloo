@@ -56,5 +56,5 @@ description: Decisions that apply to the whole app (on-device processing, React 
 - **Decision (2026-12-15):** The movement card shows its amount large and edits it in place, and the type switch uses the money colors. (user)
   - **Why:** The user preferred the look of the assistant's card and wanted the value to look editable, with less jumping.
   - **Implications:**
-    - On the assistant's card, pressing the amount or the name opens only that field; in the manual form both are always inputs.
+    - Pressing the amount or the name opens only that field, and leaving it closes it again, unless it holds something that couldn't be saved; a new movement in the manual form starts with both open, and so does editing one.
     - The amount groups its digits as they are typed, so its cursor stays at the end.

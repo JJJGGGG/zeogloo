@@ -112,7 +112,7 @@ export type OpenableField = 'amount' | 'name';
 /** What the user has done on a movement card. Its owner holds it, so it can outlive the screen. */
 export type CardState = {
   form: MovementForm;
-  /** Which fields show their input. An opened field stays open. */
+  /** Which fields show their input. */
   open: Record<OpenableField, boolean>;
   fieldErrors: MovementFieldErrors;
   // Why the last save attempt was refused; the card words it in the current language.
@@ -144,6 +144,13 @@ export function editingCardState(values: NewMovement): CardState {
 /** The card with one more field showing its input. */
 export function withOpenField(card: CardState, field: OpenableField): CardState {
   return { ...card, open: { ...card.open, [field]: true } };
+}
+
+/** The card after the user leaves a field: its input closes, unless it holds something that couldn't be saved. */
+export function withClosedField(card: CardState, field: OpenableField): CardState {
+  const valid = field === 'amount' ? parseAmount(card.form.amount).ok : MovementFieldsSchema.shape.name.safeParse(card.form.name).success;
+  if (card.fieldErrors[field] || !valid) return card;
+  return { ...card, open: { ...card.open, [field]: false } };
 }
 
 /** The card with one field changed; that field's error no longer applies. */

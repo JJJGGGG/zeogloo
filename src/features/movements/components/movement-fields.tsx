@@ -5,8 +5,9 @@ import { useLanguageSetting } from '@/hooks/use-language-setting';
 import { categoryLabel, type Messages, useT } from '@/i18n';
 import { color, compactMaxFontScale, minTouchTarget, radius, space, type } from '@/theme';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { HelperText, TextInput } from 'react-native-paper';
+import { type ComponentRef, type ReactNode, useRef } from 'react';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { HelperText } from 'react-native-paper';
 import { amountFieldText, CATEGORIES, type MovementFieldErrors, type MovementType } from '../model';
 
 type FieldErrors = Partial<Record<keyof MovementFieldErrors, string>>;
@@ -51,7 +52,7 @@ export function CategoryPicker({ type: movementType, value, error, onChange }: C
   const t = useT();
   return (
     <View>
-      <AppText variant="label" tone="secondary">
+      <AppText variant="caption" tone="tertiary">
         {t.confirmation.fields.category}
       </AppText>
       <View style={styles.chips} accessibilityRole="radiogroup">
@@ -70,34 +71,49 @@ type ReviewRowProps = { label: string; value: string; error?: string; onEdit: ()
 
 export function ReviewRow({ label, value, error, onEdit }: ReviewRowProps) {
   const t = useT();
-  const row = (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`${label}: ${value}`}
-      accessibilityHint={t.confirmation.editHint}
-      onPress={onEdit}
-      style={({ pressed }) => [styles.reviewRow, pressed && { backgroundColor: color.surface.muted }]}>
-      <AppText variant="caption" tone="tertiary" style={styles.reviewLabel}>
-        {label}
-      </AppText>
-      <AppText variant="bodyStrong" style={styles.flex}>
-        {value}
-      </AppText>
-      <MaterialCommunityIcons name="pencil-outline" size={18} color={color.text.secondary} />
-    </Pressable>
+  return (
+    <RowError error={error}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${label}: ${value}`}
+        accessibilityHint={t.confirmation.editHint}
+        onPress={onEdit}
+        style={({ pressed }) => [styles.reviewRow, pressed && { backgroundColor: color.surface.muted }]}>
+        <RowLabel label={label} />
+        <AppText variant="bodyStrong" style={styles.flex}>
+          {value}
+        </AppText>
+        <RowPencil />
+      </Pressable>
+    </RowError>
   );
-  if (!error) return row;
+}
+
+function RowLabel({ label }: { label: string }) {
+  return (
+    <AppText variant="caption" tone="tertiary" style={styles.reviewLabel}>
+      {label}
+    </AppText>
+  );
+}
+
+function RowPencil() {
+  return <MaterialCommunityIcons name="pencil-outline" size={18} color={color.text.secondary} />;
+}
+
+/** A card row with its error under it; the error takes space only when there is one. */
+function RowError({ error, children }: { error?: string; children: ReactNode }) {
   return (
     <View>
-      {row}
-      <HelperText type="error">{error}</HelperText>
+      {children}
+      {error && <HelperText type="error">{error}</HelperText>}
     </View>
   );
 }
 
 type AmountReviewProps = { amount: number; type: MovementType; onEdit: () => void };
 
-/** The amount as the card first shows it: large, and opening its input when pressed. */
+/** The amount while its input is closed: large, and opening it when pressed. */
 export function AmountReview({ amount, type: direction, onEdit }: AmountReviewProps) {
   const t = useT();
   const { language } = useLanguageSetting();
@@ -116,13 +132,14 @@ type AmountEditorProps = {
   error?: string;
   autoFocus: boolean;
   onChange: (amount: string) => void;
+  onBlur: () => void;
 };
 
-export function AmountEditor({ value, type: direction, error, autoFocus, onChange }: AmountEditorProps) {
+export function AmountEditor({ value, type: direction, error, autoFocus, onChange, onBlur }: AmountEditorProps) {
   const t = useT();
   const { language } = useLanguageSetting();
   return (
-    <View>
+    <RowError error={error}>
       <AmountInput
         value={value}
         direction={direction}
@@ -132,28 +149,43 @@ export function AmountEditor({ value, type: direction, error, autoFocus, onChang
         invalid={!!error}
         autoFocus={autoFocus}
         onChangeText={(typed) => onChange(amountFieldText(typed))}
+        onBlur={onBlur}
       />
-      {error && <HelperText type="error">{error}</HelperText>}
-    </View>
+    </RowError>
   );
 }
 
-type NameEditorProps = { value: string; error?: string; autoFocus: boolean; onChange: (name: string) => void };
+type NameEditorProps = {
+  value: string;
+  error?: string;
+  autoFocus: boolean;
+  onChange: (name: string) => void;
+  onBlur: () => void;
+};
 
-export function NameEditor({ value, error, autoFocus, onChange }: NameEditorProps) {
+/** The name's row while it is edited: the same row, with the value typed in place. */
+export function NameEditor({ value, error, autoFocus, onChange, onBlur }: NameEditorProps) {
   const t = useT();
+  const label = t.confirmation.fields.name;
+  const input = useRef<ComponentRef<typeof TextInput>>(null);
   return (
-    <View>
-      <TextInput
-        mode="outlined"
-        label={t.confirmation.fields.name}
-        value={value}
-        onChangeText={onChange}
-        autoFocus={autoFocus}
-        error={!!error}
-      />
-      {error && <HelperText type="error">{error}</HelperText>}
-    </View>
+    <RowError error={error}>
+      {/* The label and pencil are part of the field: without this, a tap on them would reach the card and close it. */}
+      <Pressable accessible={false} onPress={() => input.current?.focus()} style={styles.reviewRow}>
+        <RowLabel label={label} />
+        <TextInput
+          ref={input}
+          accessibilityLabel={label}
+          value={value}
+          onChangeText={onChange}
+          onBlur={onBlur}
+          autoFocus={autoFocus}
+          selectionColor={color.text.accent}
+          style={[type.bodyStrong, styles.input, { borderBottomColor: error ? color.status.danger.text : color.border.strong }]}
+        />
+        <RowPencil />
+      </Pressable>
+    </RowError>
   );
 }
 
@@ -169,6 +201,7 @@ const styles = StyleSheet.create({
   },
   reviewLabel: { width: 72 },
   flex: { flex: 1 },
+  input: { flex: 1, minHeight: minTouchTarget, padding: 0, color: color.text.primary, borderBottomWidth: 2 },
   amount: { flexDirection: 'row', alignItems: 'center', gap: space[3], minHeight: minTouchTarget, paddingVertical: space[2] },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space[2], marginTop: space[2] },
   chip: {

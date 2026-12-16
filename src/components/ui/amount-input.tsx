@@ -4,7 +4,8 @@ import type { Language } from '@/domain/language';
 import { currencyPrefix, formatNumber, type MoneyDirection } from '@/domain/money';
 import { color, minTouchTarget, space, type } from '@/theme';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { type ComponentRef, useRef } from 'react';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 type AmountInputProps = {
   /** The digits typed so far, with no separators. */
@@ -18,6 +19,7 @@ type AmountInputProps = {
   autoFocus: boolean;
   /** Gets the field's text as typed, separators included. */
   onChangeText: (typed: string) => void;
+  onBlur: () => void;
 };
 
 // Room for 12 digits and their separators; more than that can't be shown exactly.
@@ -25,12 +27,14 @@ const MAX_LENGTH = 15;
 
 /** An amount typed at the size it is read, with its sign, arrow and color; the underline and pencil show it can be edited. */
 export function AmountInput(props: AmountInputProps) {
-  const { value, direction, language, label, accessibilityLabel, invalid, autoFocus, onChangeText } = props;
+  const { value, direction, language, label, accessibilityLabel, invalid, autoFocus, onChangeText, onBlur } = props;
+  const input = useRef<ComponentRef<typeof TextInput>>(null);
   const tint = color.money[direction];
   const shown = value ? formatNumber(Number(value), language) : '';
 
   return (
-    <View>
+    // A tap on the label, arrow, sign or pencil is a tap on the field, not one that leaves it.
+    <Pressable accessible={false} onPress={() => input.current?.focus()}>
       <AppText variant="caption" tone="tertiary">
         {label}
       </AppText>
@@ -41,8 +45,10 @@ export function AmountInput(props: AmountInputProps) {
           {currencyPrefix(language)}
         </Text>
         <TextInput
+          ref={input}
           value={shown}
           onChangeText={onChangeText}
+          onBlur={onBlur}
           // The separators move as digits are typed, so the cursor stays at the end.
           selection={{ start: shown.length, end: shown.length }}
           keyboardType="number-pad"
@@ -56,7 +62,7 @@ export function AmountInput(props: AmountInputProps) {
         />
         <MaterialCommunityIcons name="pencil-outline" size={18} color={color.text.secondary} />
       </View>
-    </View>
+    </Pressable>
   );
 }
 

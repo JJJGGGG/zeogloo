@@ -2,6 +2,7 @@ import { SettingsProviders } from '@/test/providers';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import Storage from 'expo-sqlite/kv-store';
 import { useState } from 'react';
+import { Keyboard } from 'react-native';
 import { type NewMovement, newCardState, type SaveResult } from '../model';
 import { MovementFormCard } from './movement-form-card';
 
@@ -103,6 +104,48 @@ describe('MovementFormCard', () => {
 
     expect(screen.getByDisplayValue('Almuerzo')).toBeTruthy();
     expect(screen.queryByLabelText('Monto del gasto')).toBeNull();
+  });
+
+  it.each([
+    ['Gasto de $4.500', 'Monto del gasto', '8000', 'Gasto de $8.000'],
+    ['Nombre: Almuerzo', 'Nombre', 'Farmacia', 'Nombre: Farmacia'],
+  ])('closes %p when the user leaves it, showing what was typed', async (closed, input, typed, shown) => {
+    await renderCard(values);
+
+    await fireEvent.press(screen.getByLabelText(closed));
+    await fireEvent.changeText(screen.getByLabelText(input), typed);
+    await fireEvent(screen.getByLabelText(input), 'blur');
+
+    expect(screen.queryByLabelText(input)).toBeNull();
+    expect(screen.getByLabelText(shown)).toBeTruthy();
+  });
+
+  it.each([
+    ['a category chip', 'Salud'],
+    ['the date', /^Fecha: /],
+  ])('dismisses the keyboard when %s is pressed', async (_, label) => {
+    const dismiss = jest.spyOn(Keyboard, 'dismiss');
+    await renderCard(values);
+
+    await fireEvent.press(screen.getByLabelText(label));
+
+    expect(dismiss).toHaveBeenCalled();
+    dismiss.mockRestore();
+  });
+
+  it('dismisses the keyboard on a tap on the card itself, but not on a part of the field being typed in', async () => {
+    const dismiss = jest.spyOn(Keyboard, 'dismiss');
+    await renderCard(values);
+    await fireEvent.press(screen.getByLabelText('Nombre: Almuerzo'));
+    await fireEvent.press(screen.getByLabelText('Gasto de $4.500'));
+
+    await fireEvent.press(screen.getByText('Nombre'));
+    await fireEvent.press(screen.getByText('Monto'));
+    expect(dismiss).not.toHaveBeenCalled();
+
+    await fireEvent.press(screen.getByText('Categoría'));
+    expect(dismiss).toHaveBeenCalled();
+    dismiss.mockRestore();
   });
 
   it('confirms edited values from the form', async () => {

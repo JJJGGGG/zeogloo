@@ -13,6 +13,7 @@ async function renderInput(value: string, direction: 'income' | 'expense' = 'exp
       invalid={false}
       autoFocus={false}
       onChangeText={onChangeText}
+      onBlur={jest.fn()}
     />,
   );
   return { onChangeText };
