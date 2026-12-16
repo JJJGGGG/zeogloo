@@ -58,3 +58,6 @@ description: Decisions that apply to the whole app (on-device processing, React 
   - **Implications:**
     - Pressing the amount or the name opens only that field, and leaving it closes it again, unless it holds something that couldn't be saved; a new movement in the manual form starts with both open, and so does editing one.
     - The amount groups its digits as they are typed, so its cursor stays at the end.
+- **Decision (2026-12-15):** Movements are listed by date, newest first, and within a date by id, newest first. (user)
+  - **Why:** A movement just added has to show at the top of its day.
+  - **Implications:** Editing a movement keeps its id, so it doesn't move within its day unless its date changes.
