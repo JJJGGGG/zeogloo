@@ -64,7 +64,7 @@ export function PeriodOverview({ payday }: { payday: number }) {
 function PeriodDates({ period, language }: { period: PeriodProgress; language: Language }) {
   const t = useT();
   return (
-    <AppText variant="label" tone="secondary">
+    <AppText variant="label" tone="secondary" style={styles.dates}>
       {`${shortDate(period.start, language)} – ${shortDate(period.end, language)} · ${t.summary.dayOf(period.day, period.dayCount)}`}
     </AppText>
   );
@@ -72,4 +72,6 @@ function PeriodDates({ period, language }: { period: PeriodProgress; language: L
 
 const styles = StyleSheet.create({
   root: { gap: space[3] },
+  // More air than between the cards: the dates head the whole screen.
+  dates: { marginBottom: space[2] },
 });
