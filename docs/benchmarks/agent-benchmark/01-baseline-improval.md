@@ -73,7 +73,7 @@ One entry per iteration, in order. Each says what changed (the files, and the va
 |---|---|---|---|---|
 | 0 | Nothing: baseline (above) | 51/60 | 52/60 | 18/18 |
 | 1 | Penalties 1.05 / 0.25 / 0.2 (run by flags, then set in the code) | 54/60 | 58/60 | 18/18 |
-| 2 | missing-amount wording in the system prompt | not run | not run | not run |
+| 2 | missing-amount wording in the system prompt | 51/60 | 58/60 | 18/18 |
 
 ### Iteration 0: baseline
 
@@ -119,4 +119,9 @@ One entry per iteration, in order. Each says what changed (the files, and the va
 - **After:** "When the user reports a spend, always call addNewExpense first, even if the amount is missing. If it returns an error you can fix (a format), fix the arguments and call it again; if it returns a missing value, reply in one short sentence saying what is missing and asking the user to say the whole expense again."
 - **Aim:** `missing-amount` (0/3), where the model asked for the place or product instead of calling the tool.
 - **Command:** `npm run eval:agent`
-- **Result:** not run yet.
+- **Result (report `movements-2026-12-17T01-51-56-476Z.json`, commit `9b82f86`):** all 46 cases 127/138 (92%); original 20 **51/60** (iteration 1: 54); added 20 58/60; stress 6 18/18. Median 2.2 s, no slow runs, no runaway digits.
+- **What moved:**
+  - `missing-amount` stays 0/3: the model still asks "cuál fue el nombre del lugar o producto" instead of calling the tool.
+  - `zero-amount` ("Gasté cero pesos en pan") went from 3/3 to **0/3**: the model now answers "No hay ningún gasto que registrar" without calling the tool. This is a regression caused by the new wording.
+  - `large-number-05` 2/3 to 1/3 and `large-number-07` 2/3 to 3/3: one-run changes, noise.
+- **Reading (mine):** the wording did not change what the model does for `missing-amount`, and it made the model skip the tool for `zero-amount`. The goal (57/60) is further away than after iteration 1. The iteration fails the rule that no case that passed before may now fail.
