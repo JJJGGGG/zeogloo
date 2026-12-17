@@ -67,20 +67,36 @@ Passing, but worth reading:
 
 ## Iterations
 
-Each row records the change, the command, the score by group and what moved. Prompt and tool-description changes are shown as before and after in the iteration, and approved first (`.claude/rules/agent/agent-prompts.md`).
+One entry per iteration, in order. Each says what changed (the files, and the value or text before and after), the command, the score by group and what moved. A prompt or tool-description change is approved first as before and after (`.claude/rules/agent/agent-prompts.md`). Changing one thing per iteration keeps each result to one cause.
 
-| # | Change | Command | Original 20 | Added 20 | Stress 6 | What moved |
-|---|---|---|---|---|---|---|
-| 0 | Baseline (above) | `npm run eval:agent` | 51/60 | 52/60 | 18/18 | |
+| # | What changed | Original 20 | Added 20 | Stress 6 |
+|---|---|---|---|---|
+| 0 | Nothing: baseline (above) | 51/60 | 52/60 | 18/18 |
 
-### Penalty trials (planned, not run)
+### Iteration 0: baseline
 
-Screened on the 10 large-number cases (`words-large` and `large-number-01` to `-09`) with `--only`, then a full run of the setting that holds. Flags: `--repeat-penalty`, `--frequency-penalty`, `--presence-penalty` (commit `0d5e156`).
+- **Changed:** nothing. Repository at `4fe680a`.
+- **Command:** `npm run eval:agent`
+- **Result:** see "Baseline".
 
-| Trial | Repeat | Frequency | Presence |
-|---|---|---|---|
-| Half | 1.05 | 0.25 | 0.2 |
-| Repeat only | 1.1 | 0 | 0 |
-| None | 1 | 0 | 0 |
+### Planned: penalty trials (not run)
 
-The choice (my rule, not the user's): the strongest setting that keeps `words-large` at 3/3, scores 54/60 or more on the original 20 and does not worsen the added cases or show runaway digit strings.
+- **To change:** the repetition penalties in `COMPLETION_SETTINGS` (`src/utils/llama/llama-language-model.ts`) and `SAMPLING` (`evals/llama-server-ask-llm.ts`), only after a setting is chosen. The trials set them per run with `--repeat-penalty`, `--frequency-penalty` and `--presence-penalty` (commit `0d5e156`), so nothing in the code changes until then.
+- **Before:** repeat 1.1, frequency 0.5, presence 0.4.
+- **Trials:**
+
+  | Trial | Repeat | Frequency | Presence |
+  |---|---|---|---|
+  | Half | 1.05 | 0.25 | 0.2 |
+  | Repeat only | 1.1 | 0 | 0 |
+  | None | 1 | 0 | 0 |
+
+- **Command:** `npm run eval:agent -- --only words-large,large-number-01,...,large-number-09 <flags>` (the 10 large-number cases), then a full run of the setting that holds.
+- **Choice rule (mine, not the user's):** the strongest setting that keeps `words-large` at 3/3, scores 54/60 or more on the original 20 and does not worsen the added cases or show runaway digit strings.
+
+### Planned: missing-amount wording (not run)
+
+- **To change:** the system prompt in `src/features/agent/model.ts` (`buildMovementsSystemPrompt`); the Jest snapshot is updated on purpose.
+- **Before:** "When the user reports a spend, call addNewExpense with what they said, even if something is missing. If addNewExpense returns an error you can fix (a format), fix the arguments and call it again; if a value is missing, reply in one short sentence saying what is missing and asking the user to say the whole expense again."
+- **After:** "When the user reports a spend, always call addNewExpense first, even if the amount is missing. If it returns an error you can fix (a format), fix the arguments and call it again; if it returns a missing value, reply in one short sentence saying what is missing and asking the user to say the whole expense again."
+- **Not approved yet:** the wording waits for the user's OK.
