@@ -10,7 +10,7 @@ At least 57 of 60 runs pass on the **original 20 cases** (20 cases x 3 seeds), w
 
 - Model: Qwen3.5 2B (`Qwen3.5-2B-Q4_K_M.gguf`), thinking off.
 - Server: `llama-server` built from llama.cpp `b13151` (the tag `llama.rn` 0.13.0 bundles), `--jinja -c 4096`.
-- Sampling as the app ships it: temperature 0.2, repeat penalty 1.1, frequency penalty 0.5, presence penalty 0.4.
+- Sampling as the app shipped it at the baseline: temperature 0.2, repeat penalty 1.1, frequency penalty 0.5, presence penalty 0.4.
 - Each case runs 3 times, seeds 1000-1002. A change of one run in a case is noise.
 - Command: `npm run eval:agent`. The reports are in `evals/results/` (gitignored).
 
@@ -72,6 +72,7 @@ One entry per iteration, in order. Each says what changed (the files, and the va
 | # | What changed | Original 20 | Added 20 | Stress 6 |
 |---|---|---|---|---|
 | 0 | Nothing: baseline (above) | 51/60 | 52/60 | 18/18 |
+| 1 | Penalties 1.05 / 0.25 / 0.2 (run by flags, then set in the code) | 54/60 | 58/60 | 18/18 |
 
 ### Iteration 0: baseline
 
@@ -79,20 +80,36 @@ One entry per iteration, in order. Each says what changed (the files, and the va
 - **Command:** `npm run eval:agent`
 - **Result:** see "Baseline".
 
-### Planned: penalty trials (not run)
+### Iteration 1: Half penalties (full run)
 
-- **To change:** the repetition penalties in `COMPLETION_SETTINGS` (`src/utils/llama/llama-language-model.ts`) and `SAMPLING` (`evals/llama-server-ask-llm.ts`), only after a setting is chosen. The trials set them per run with `--repeat-penalty`, `--frequency-penalty` and `--presence-penalty` (commit `0d5e156`), so nothing in the code changes until then.
-- **Before:** repeat 1.1, frequency 0.5, presence 0.4.
-- **Trials:**
+- **Changed:** the three penalties, set by flags for this run: repeat 1.05, frequency 0.25, presence 0.2 (before: 1.1, 0.5, 0.4). After the run they were made the shipped values in `COMPLETION_SETTINGS` (`src/utils/llama/llama-language-model.ts`) and `SAMPLING` (`evals/llama-server-ask-llm.ts`), as the user asked, so the flags are no longer needed for this setting.
+- **Command:** `npm run eval:agent -- --repeat-penalty 1.05 --frequency-penalty 0.25 --presence-penalty 0.2`
+- **Result (report `movements-2026-12-17T01-42-47-920Z.json`):** all 46 cases 130/138 (94%); original 20 54/60; added 20 58/60; stress 6 18/18. Median 2.3 s, no run above 2.5 times the median. The only argument over 80 characters is the 11-item name in `stress-item-list`.
+- **What moved:** `words-large` 0/3 to 3/3; `large-number-01` and `-09` now 3/3, with no runaway digit strings. The added cases went from 52 to 58.
+- **Still failing:** `missing-amount` 0/3 (asks for the place instead of calling the tool), `income` 0/3 (staged as an expense, 300000), `large-number-05` 2/3 (4500 for 45,000), `large-number-07` 2/3 (19570 for 17,950).
+- **Against the goal:** 54/60 of the 57 needed. `missing-amount` is the 3 runs the prompt wording below targets; `income` stays failing (income by voice is not in this card).
 
-  | Trial | Repeat | Frequency | Presence |
-  |---|---|---|---|
-  | Half | 1.05 | 0.25 | 0.2 |
-  | Repeat only | 1.1 | 0 | 0 |
-  | None | 1 | 0 | 0 |
+### Penalty trials before iteration 1 (run 2026-12-16, 17 cases)
 
-- **Command:** `npm run eval:agent -- --only words-large,large-number-01,...,large-number-09 <flags>` (the 10 large-number cases), then a full run of the setting that holds.
+- **Changed:** nothing in the code at the time. The penalties were set per run with `--repeat-penalty`, `--frequency-penalty` and `--presence-penalty` (commit `0d5e156`), while `COMPLETION_SETTINGS` and `SAMPLING` held repeat 1.1, frequency 0.5, presence 0.4.
+- **Cases (17):** the 10 large-number cases (`words-large`, `large-number-01` to `-09`), `missing-amount-04` and the 6 `stress-*` cases. Only `words-large` is one of the original 20.
+- **Command:** `npm run eval:agent -- --only <the 17 ids> <flags>`
+
+| Trial | Repeat | Frequency | Presence | Passed (of 51) | Median |
+|---|---|---|---|---|---|
+| Half | 1.05 | 0.25 | 0.2 | **49** | 2.17 s |
+| Repeat only | 1.1 | 0 | 0 | 44 | 2.31 s |
+| None | 1 | 0 | 0 | 47 | 2.40 s |
+
+- `words-large`: 3/3 in all three trials.
+- No runaway digit strings in any trial, including `large-number-09`, which had two in the baseline. The only argument over 80 characters is the real 11-item name in `stress-item-list`. No run far above the median (slowest 3.9 s). Stress cases 3/3 everywhere, no loops.
+- `large-number-01` (12,990 sent as 12900): Half 3/3, Repeat only 0/3, None 3/3.
+- `large-number-05` (45,000 sent as 4500): Half 2/3, Repeat only 0/3, None 0/3.
+- `large-number-07` (17,950 sent as 19570): 2/3 in all three. It fails under every setting, as does `large-number-05` in two of three, so these two are not caused by the penalties.
+- With 3 runs per case, a difference of one run is noise; the Half against None gap is small, and only Repeat only is clearly worse.
+- **Reading (mine):** Half is the strongest setting that keeps `words-large` at 3/3 and shows no runaways. Whether it reached 54/60 on the original 20 could not be told from these trials (they hold one original case); the full run in iteration 1 answered it: 54/60.
 - **Choice rule (mine, not the user's):** the strongest setting that keeps `words-large` at 3/3, scores 54/60 or more on the original 20 and does not worsen the added cases or show runaway digit strings.
+- **Next:** a full run with Half, which is iteration 1 above.
 
 ### Planned: missing-amount wording (not run)
 

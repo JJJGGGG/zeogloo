@@ -5,9 +5,9 @@ import type { AskLLM, Message, ToolDefinition } from '@/features/agent/model';
 // Keep the sampling settings in sync with COMPLETION_SETTINGS in src/utils/llama/llama-language-model.ts.
 export const SAMPLING = {
   temperature: 0.2,
-  repeat_penalty: 1.1,
-  frequency_penalty: 0.5,
-  presence_penalty: 0.4,
+  repeat_penalty: 1.05,
+  frequency_penalty: 0.25,
+  presence_penalty: 0.2,
 };
 
 // The three repetition penalties, which the eval can override per run (`--repeat-penalty` and the like).

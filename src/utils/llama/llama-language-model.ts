@@ -16,9 +16,9 @@ const COMPLETION_SETTINGS = {
   thinking_budget_tokens: THINKING_BUDGET,
   thinking_budget_message: "thinking budget exceeded, let's answer now.",
   temperature: 0.2,
-  penalty_repeat: 1.1,
-  penalty_freq: 0.5,
-  penalty_present: 0.4,
+  penalty_repeat: 1.05,
+  penalty_freq: 0.25,
+  penalty_present: 0.2,
 } as const;
 
 /**

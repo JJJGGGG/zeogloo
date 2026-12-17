@@ -24,9 +24,9 @@ describe('createLlamaLanguageModel', () => {
         enable_thinking: false,
         thinking_budget_tokens: 1024,
         temperature: 0.2,
-        penalty_repeat: 1.1,
-        penalty_freq: 0.5,
-        penalty_present: 0.4,
+        penalty_repeat: 1.05,
+        penalty_freq: 0.25,
+        penalty_present: 0.2,
       }),
       expect.any(Function),
     );
