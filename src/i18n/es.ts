@@ -19,6 +19,7 @@ export const es = {
     payday: 'Día de pago',
     paydayValue: (day: number) => `Día ${day}`,
     paydayUnset: 'Sin definir',
+    paydayShortMonths: 'En los meses sin ese día, cuenta el último.',
     paydaySaved: (day: number) => `Día de pago guardado: día ${day}`,
     language: 'Idioma',
     languageChanged: 'Idioma cambiado a español',

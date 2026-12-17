@@ -21,6 +21,7 @@ export const en: Messages = {
     payday: 'Payday',
     paydayValue: (day: number) => `Day ${day}`,
     paydayUnset: 'Not set',
+    paydayShortMonths: 'In months without that day, the last one counts.',
     paydaySaved: (day: number) => `Payday saved: day ${day}`,
     language: 'Language',
     languageChanged: 'Language changed to English',

@@ -24,13 +24,3 @@ export function formatDate(isoDate: string, language: Language, options?: Intl.D
     new Date(y, m - 1, d),
   );
 }
-
-/** The last date, up to today, that falls on that day of the month (1 to 31). Shorter months are skipped. */
-export function latestDateWithDay(day: number, today: Date): Date {
-  // Any day of the month occurs within this month and the two before it.
-  for (let back = 0; back < 3; back++) {
-    const date = new Date(today.getFullYear(), today.getMonth() - back, day);
-    if (date.getDate() === day && date <= today) return date;
-  }
-  return today;
-}

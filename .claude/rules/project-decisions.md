@@ -71,6 +71,6 @@ description: Decisions that apply to the whole app (on-device processing, React 
   - **Implications:**
     - A payday of 29 to 31 means the last day in months that don't have that day, and a payday on a weekend doesn't move. (user)
     - Without a payday, Balance shows no charts: it asks for one and then says it can be changed in Settings. (user)
-    - The payday is picked with the native date picker (user), and only the picked date's day is kept.
+    - The payday is picked from the days 1 to 31, without a calendar, because only the day of the month counts. (user)
 - **Decision (2026-12-16):** Settings is in the drawer, grouped into General (language, moved from the drawer footer) and Balance (payday). (user)
   - **Why:** Each setting sits with what it affects, and the payday needs a place to be changed.

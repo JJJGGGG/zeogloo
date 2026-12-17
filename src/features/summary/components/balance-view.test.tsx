@@ -5,6 +5,7 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import Storage from 'expo-sqlite/kv-store';
 import type { ReactNode } from 'react';
 import { AccessibilityInfo, StyleSheet } from 'react-native';
+import { PaperProvider } from 'react-native-paper';
 import { createSummaryService } from '../service';
 import { BalanceView } from './balance-view';
 
@@ -13,13 +14,6 @@ jest.mock('expo-router', () => {
   return { useFocusEffect: (effect: () => void) => useEffect(effect) };
 });
 jest.mock('@/utils/clock/today', () => ({ getTodayDate: () => '2026-12-16' }));
-// The native picker can't render in Jest: this one picks the 30th.
-jest.mock('@react-native-community/datetimepicker', () => {
-  const { Pressable } = require('react-native');
-  return function MockPicker({ onValueChange }: any) {
-    return <Pressable accessibilityLabel="pick" onPress={() => onValueChange({}, new Date(2026, 10, 30))} />;
-  };
-});
 
 const base = { id: 1, name: 'Algo', category: 'Otros', date: '2026-12-01' };
 
@@ -50,7 +44,9 @@ async function renderView({ income = 0, spending = 0, payday = '30' as string | 
   const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={queryClient}>
       <ServicesContext.Provider value={{ summary } as any}>
-        <SettingsProviders>{children}</SettingsProviders>
+        <PaperProvider>
+          <SettingsProviders>{children}</SettingsProviders>
+        </PaperProvider>
       </ServicesContext.Provider>
     </QueryClientProvider>
   );
@@ -65,7 +61,7 @@ it('asks for the payday before showing anything, then says where to change it', 
   expect(screen.queryByText('Te queda este período')).toBeNull();
 
   await fireEvent.press(screen.getByLabelText('Elegir día de pago'));
-  await fireEvent.press(screen.getByLabelText('pick'));
+  await fireEvent.press(screen.getByLabelText('Día 30'));
 
   expect(await screen.findByText('Te queda este período')).toBeOnTheScreen();
   expect(screen.getByText('Puedes cambiarlo en Ajustes')).toBeOnTheScreen();
