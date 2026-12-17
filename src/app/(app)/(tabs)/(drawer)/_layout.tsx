@@ -1,6 +1,5 @@
 import { DrawerContent } from '@/components/ui/drawer-content';
 import { PrivacyHeaderActions } from '@/components/ui/privacy-controls';
-import { useLanguageSetting } from '@/hooks/use-language-setting';
 import { useMaskSetting } from '@/hooks/use-mask-setting';
 import { useT } from '@/i18n';
 import { getVersionInfo } from '@/utils/app-version';
@@ -9,15 +8,12 @@ import { Drawer } from 'expo-router/drawer';
 
 export default function DrawerLayout() {
   const t = useT();
-  const { language, setLanguage } = useLanguageSetting();
   const { masked, setMasked } = useMaskSetting();
   const versionInfo = getVersionInfo();
 
   return (
     <Drawer
-      drawerContent={(props) => (
-        <DrawerContent {...props} language={language} onLanguageChange={setLanguage} versionInfo={versionInfo} />
-      )}
+      drawerContent={(props) => <DrawerContent {...props} versionInfo={versionInfo} />}
       screenOptions={{
         headerShown: true,
         headerStyle: { backgroundColor: color.surface.default },
@@ -38,6 +34,7 @@ export default function DrawerLayout() {
       <Drawer.Screen name="compras-planeadas" options={{ title: t.screens.plannedPurchases }} />
       <Drawer.Screen name="gastos-recurrentes" options={{ title: t.screens.recurringExpenses }} />
       <Drawer.Screen name="ahorros" options={{ title: t.screens.savings }} />
+      <Drawer.Screen name="ajustes" options={{ title: t.screens.settings }} />
     </Drawer>
   );
 }

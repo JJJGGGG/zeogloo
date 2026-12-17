@@ -1,26 +1,14 @@
 import { InlineBanner } from '@/components/ui/inline-banner';
+import { LoadingState } from '@/components/ui/loading-state';
 import { useT } from '@/i18n';
-import { color, space } from '@/theme';
-import { useEffect, useState } from 'react';
-import { AccessibilityInfo, ActivityIndicator, StyleSheet, View } from 'react-native';
+import { space } from '@/theme';
+import { useState } from 'react';
+import { StyleSheet, View } from 'react-native';
 import { useMovements } from '../hooks';
 import { filterMovements, type MovementFilter, type MovementType, toMovementType } from '../model';
 import { AddMovementButton } from './add-movement-button';
 import { MovementFilterMenu } from './movement-filter-menu';
 import { MovementList } from './movement-list';
-
-function LoadingState({ label }: { label: string }) {
-  // The spinner has no text a live region could read, so the loading state is announced once.
-  useEffect(() => {
-    AccessibilityInfo.announceForAccessibility(label);
-  }, [label]);
-
-  return (
-    <View style={styles.center}>
-      <ActivityIndicator size="large" color={color.text.accent} accessibilityLabel={label} />
-    </View>
-  );
-}
 
 /**
  * The filtered movement list with its loading and error states. If the first load fails there is nothing
@@ -73,6 +61,5 @@ export function MovementsView({ onEdit, onAdd }: MovementsViewProps) {
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   filters: { paddingHorizontal: space[4], paddingTop: space[3] },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   banner: { padding: space[4] },
 });

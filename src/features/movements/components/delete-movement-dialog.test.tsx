@@ -31,7 +31,7 @@ async function renderDialog(movement: Movement = lunch) {
   queryClient = new QueryClient();
   const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={queryClient}>
-      <ServicesContext.Provider value={{ movements: service }}>
+      <ServicesContext.Provider value={{ movements: service, summary: { periodSummary: jest.fn() } }}>
         <SettingsProviders>
           <PaperProvider>{children}</PaperProvider>
         </SettingsProviders>

@@ -1,6 +1,7 @@
 import { AgentProvider } from '@/features/agent';
 import { LanguageSettingProvider } from '@/hooks/use-language-setting';
 import { MaskSettingProvider } from '@/hooks/use-mask-setting';
+import { PaydaySettingProvider } from '@/hooks/use-payday-setting';
 import { QueryProvider } from '@/hooks/QueryProvider';
 import { ServicesProvider } from '@/hooks/ServicesProvider';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
@@ -23,9 +24,11 @@ export default function RootLayout() {
       <ServicesProvider>
         <LanguageSettingProvider>
           <MaskSettingProvider>
-          <AgentProvider>
-            <Slot />
-          </AgentProvider>
+            <PaydaySettingProvider>
+              <AgentProvider>
+                <Slot />
+              </AgentProvider>
+            </PaydaySettingProvider>
           </MaskSettingProvider>
         </LanguageSettingProvider>
       </ServicesProvider>

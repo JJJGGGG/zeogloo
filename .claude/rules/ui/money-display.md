@@ -10,7 +10,7 @@ paths:
 
 # Money display
 
-- **Decision:** Every amount is rendered through `MoneyText`, which shows a sign, a direction arrow and a spoken label, uses tabular figures and hides the amount when `masked` is set (callers pass the mask setting).
+- **Decision:** Every amount is rendered through `MoneyText`, which shows a sign and a direction arrow when the amount has a direction, has a spoken label, uses tabular figures and hides the amount when `masked` is set (callers pass the mask setting).
   - **Why:** Amounts look and read the same everywhere.
   - **Implications:**
     - Raw numbers are never shown in the UI.
@@ -19,5 +19,9 @@ paths:
 - **Decision:** A masked amount hides only the figure: the sign, direction arrow and color stay. (user)
   - **Why:** In a list that mixes income and expenses, plain dots would make them look the same.
   - **Implications:** With amounts hidden, anyone looking can tell income from expenses, but not how much.
+- **Decision (2026-12-16):** On Balance, the Income and Spending totals show their sign and arrow, and other amounts, such as what is left, are plain `MoneyText` without a `direction`. (user)
+  - **Why:** What is left is neither income nor expense.
+  - **Implications:**
+    - A plain amount has no arrow and no money color, and a minus only when it is negative, which masking keeps.
 - **Decision:** Money formatting lives only in `src/domain/money.ts`.
   - **Why:** One formatter keeps the locale and currency rules consistent.

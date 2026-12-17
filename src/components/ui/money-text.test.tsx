@@ -7,7 +7,7 @@ const nbsp = /\s/g;
 
 type Props = Parameters<typeof MoneyText>[0];
 
-async function renderMoney(props: Pick<Props, 'amount' | 'direction'> & Partial<Props>) {
+async function renderMoney(props: Pick<Props, 'amount'> & Partial<Props>) {
   return render(<MoneyText language="es" masked={false} {...props} />, { wrapper: SettingsProviders });
 }
 
@@ -40,6 +40,18 @@ describe('MoneyText', () => {
     expect(screen.getByText(shown)).toBeTruthy();
     expect(screen.getByLabelText(spoken)).toBeTruthy();
     expect(screen.queryByText(/4\.500/)).toBeNull();
+  });
+
+  it.each([
+    [558000, false, '$558.000', '$558.000'],
+    [-100000, false, '−$100.000', 'menos $100.000'],
+    [558000, true, '••••', 'Monto oculto'],
+    [-100000, true, '−••••', 'Monto negativo, oculto'],
+  ])('shows %d without a direction (masked: %p) as %s', async (amount, masked, shown, spoken) => {
+    await renderMoney({ amount, masked });
+
+    expect(screen.getByText(shown)).toBeTruthy();
+    expect(screen.getByLabelText(spoken)).toBeTruthy();
   });
 
   it('formats the amount for the language it is given', async () => {

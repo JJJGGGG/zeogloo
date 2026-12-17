@@ -129,8 +129,9 @@ Shadow rendering differs between the platforms:
 
 ### Money semantics
 - **MoneyText:** every amount renders through `MoneyText`, which uses `formatMoney` (`src/domain/money.ts`, Intl.NumberFormat).
+  - Without a `direction`, for an amount that is neither income nor expense (what is left of a period), it has no arrow and no money color, and shows a minus only when negative.
   - The caller passes `language` (from `useLanguageSetting()`), which picks the locale.
-  - Currency is CLP with 0 decimals: amounts are positive whole pesos (`parseAmount` in `src/domain/money.ts`), and the movement's `type` gives the direction.
+  - Currency is CLP with 0 decimals: movement amounts are positive whole pesos (`parseAmount` in `src/domain/money.ts`), and the movement's `type` gives the direction.
 - **Direction is never shown by color alone:**
 
   | Direction | Sign | Icon | Color | Spoken label |
@@ -192,19 +193,24 @@ These are domain-free: they read no settings or data. A value that comes from a 
 | IconButton | `icon-button.tsx` | `icon`, `accessibilityLabel` (required), `onPress?`, `disabled?`, `selected?`, `tone?` (`standard`, `onAccent`), `size?` | Hit area at least `minTouchTarget` |
 | Card, Divider | `card.tsx` | Card: `variant?` (`default`, `raised`), `radiusSize?` (`md`, `lg`), `style?`. Divider: `inset?` | Card keeps a `border.subtle` hairline on both platforms |
 | InlineBanner | `inline-banner.tsx` | `tone` (`danger`, `warning`, `success`), `message`, `actionLabel?`, `onAction?` | `status.*` colors |
+| LoadingState | `loading-state.tsx` | `label` | A centered spinner, announced to screen readers |
 | EmptyState | `empty-state.tsx` | `icon`, `title`, `description?` | Used by the screens that aren't built yet |
 | AmountInput | `amount-input.tsx` | `value`, `direction`, `language`, `label`, `accessibilityLabel`, `invalid`, `autoFocus`, `onChangeText(typed)` | A `type.display` amount with the direction's sign, arrow and color, grouped digits, an underline and a pencil; the cursor stays at the end |
-| MoneyText | `money-text.tsx` | `amount`, `language`, `masked`, `size?` (`amount`, `display`) | See Money semantics. `ConfirmationCard` passes `masked={false}` |
+| MoneyText | `money-text.tsx` | `amount`, `direction?`, `language`, `masked`, `size?` (`amount`, `display`) | See Money semantics. `ConfirmationCard` passes `masked={false}` |
 | PrivacyBadge | `privacy-controls.tsx` | none | Opens the privacy dialog |
 | MaskToggle | `privacy-controls.tsx` | `masked`, `onChange(masked)` | Value/onChange pattern; the drawer layout passes `useMaskSetting()` |
 | PrivacyHeaderActions | `privacy-controls.tsx` | MaskToggle's props | PrivacyBadge + MaskToggle, for `headerRight` |
 | SegmentedControl | `segmented-control.tsx` | `value`, `options` (value, label, `icon?`, `tone?`), `disabled?`, `onChange(value)` | Paper SegmentedButtons; the selected segment uses `status.success.surface`, not electric green, or its option's `tone` with a heavier label and border |
-| LanguageToggle | `language-toggle.tsx` | `language`, `onChange(language)` (async) | A SegmentedControl in the drawer footer; announces the change in the new language. The drawer layout passes `useLanguageSetting()` |
+| LanguageToggle | `language-toggle.tsx` | `language`, `onChange(language)` (async) | A SegmentedControl in Settings > General; announces the change in the new language. The route passes `useLanguageSetting()` |
+| SettingsPage | `settings-page.tsx` | `title`, `onBack`, `children` | One group of settings, with a way back to the list of groups |
+| SettingsRow | `settings-row.tsx` | `label`, `value`, `onPress` | A settings entry, pressable as a whole |
+| PaydayRow | `payday-row.tsx` | `payday`, `onPick(day)` (async) | A SettingsRow that opens `PaydayPicker`, and announces the saved day |
+| PaydayPicker | `payday-picker.tsx` | `payday`, `onPick(day)`, `onClose` | A dialog with the days 1 to 31; pressing one selects it and "Guardar" confirms it |
 | SetupProgress | `setup-progress.tsx` | `steps: SetupStep[]`, each `{ label, isReady, progress?, error? }` | Shows each step as pending, active (with a progress bar when `progress` is set), done or error. `isSetupDone(steps)` tells `SetupGate` (`setup-gate.tsx`) when to show the app |
 | SetupGate | `setup-gate.tsx` | `migrations` `{ success, error? }`, `speech` and `language` `{ isReady, error?, downloadProgress }`, `children` | Builds the three setup steps and shows `SetupProgress` until they're done, then `children`. The `(app)` layout passes the migrations hook and `useAgentModels()` |
 | RootStack | `root-stack.tsx` | none | The root `Stack`: the tabs, the record-expense modal and the movement form modal, with the modal titles from `useT()` |
-| DrawerContent | `drawer-content.tsx` | the drawer's content props, `language`, `onLanguageChange(language)` (async), `versionInfo` | Drawer links plus `DrawerFooter`. The drawer layout passes `useLanguageSetting()`, and `versionInfo` from `getVersionInfo()` |
-| DrawerFooter | `drawer-footer.tsx` | `language`, `onLanguageChange(language)` (async), `versionInfo` (`version`, `buildNumber`, `buildLabel`, each nullable) | Holds `LanguageToggle` and a caption version line ("Versión 1.0.0 (1)", plus " · BENCH" in a variant build; hidden without a version); its bottom padding is `useRecordBarInset()` + `space.4`, so the floating record bar doesn't cover it |
+| DrawerContent | `drawer-content.tsx` | the drawer's content props, `versionInfo` | Drawer links plus `DrawerFooter`. The drawer layout passes `versionInfo` from `getVersionInfo()` |
+| DrawerFooter | `drawer-footer.tsx` | `versionInfo` (`version`, `buildNumber`, `buildLabel`, each nullable) | Holds a caption version line ("Versión 1.0.0 (1)", plus " · BENCH" in a variant build; hidden without a version); its bottom padding is `useRecordBarInset()` + `space.4`, so the floating record bar doesn't cover it |
 
 The progress bar fill is green on an ink-tinted track (`surface.inverse` at 15%) so the bar still reads against white.
 
