@@ -2,7 +2,7 @@
  * Real-model eval for the movements agent. Runs each case through the app's own
  * runAgent + prompt + tool functions against llama-server, and scores what the model did.
  *
- *   npm run eval:agent -- [--runs 3] [--only id1,id2] [--thinking] [--strip-think] [--no-think-after-stage] [--no-penalties] [--url http://127.0.0.1:8080]
+ *   npm run eval:agent -- [--runs 3] [--only id1,id2] [--thinking] [--strip-think] [--no-think-after-stage] [--repeat-penalty 1.05] [--frequency-penalty 0.25] [--presence-penalty 0.2] [--url http://127.0.0.1:8080]
  */
 import { runAgent } from '@/features/agent/service';
 import {
@@ -16,7 +16,7 @@ import {
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
-import { llamaServerAskLLM } from './llama-server-ask-llm';
+import { describePenalties, llamaServerAskLLM, parsePenaltyFlags, SAMPLING } from './llama-server-ask-llm';
 
 type Expect = {
   tool?: string;
@@ -42,11 +42,19 @@ const { values: args } = parseArgs({
     runs: { type: 'string', default: '3' },
     only: { type: 'string' },
     thinking: { type: 'boolean', default: false },
-    'no-penalties': { type: 'boolean', default: false },
+    'repeat-penalty': { type: 'string' },
+    'frequency-penalty': { type: 'string' },
+    'presence-penalty': { type: 'string' },
     'strip-think': { type: 'boolean', default: false },
     'no-think-after-stage': { type: 'boolean', default: false },
     url: { type: 'string', default: process.env.LLAMA_SERVER_URL ?? 'http://127.0.0.1:8080' },
   },
+});
+
+const penalties = parsePenaltyFlags({
+  repeat: args['repeat-penalty'],
+  frequency: args['frequency-penalty'],
+  presence: args['presence-penalty'],
 });
 
 const suite: Suite = JSON.parse(readFileSync(join(__dirname, 'cases/movements.json'), 'utf8'));
@@ -207,7 +215,7 @@ async function runCase(c: Case, seed: number) {
           llamaServerAskLLM(args.url!, {
             seed,
             thinking: args.thinking,
-            penalties: !args['no-penalties'],
+            penalties,
             stripThink: args['strip-think'],
             thinkAfterStage: !args['no-think-after-stage'],
           }),
@@ -246,7 +254,7 @@ async function main() {
     process.exit(1);
   }
   const thinking = args.thinking ? 'on' : 'off';
-  const settings = `${model}, thinking ${thinking}${args['no-penalties'] ? ', no penalties' : ''}${args['strip-think'] ? ', strip think' : ''}${args['no-think-after-stage'] ? ', no think after stage' : ''}`;
+  const settings = `${model}, thinking ${thinking}${describePenalties(penalties)}${args['strip-think'] ? ', strip think' : ''}${args['no-think-after-stage'] ? ', no think after stage' : ''}`;
 
   console.log(`Running ${cases.length} cases, ${runs} times each, against ${args.url}`);
   console.log(`Model: ${settings}`);
@@ -298,7 +306,7 @@ async function main() {
   const dir = join(__dirname, 'results');
   mkdirSync(dir, { recursive: true });
   const file = join(dir, `movements-${new Date().toISOString().replace(/[:.]/g, '-')}.json`);
-  writeFileSync(file, JSON.stringify({ model, thinking: args.thinking, penalties: !args['no-penalties'], stripThink: args['strip-think'], thinkAfterStage: !args['no-think-after-stage'], today: suite.today, runs, tally, medianMs: median(times), cases: report }, null, 2));
+  writeFileSync(file, JSON.stringify({ model, thinking: args.thinking, sampling: { ...SAMPLING, ...penalties }, stripThink: args['strip-think'], thinkAfterStage: !args['no-think-after-stage'], today: suite.today, runs, tally, medianMs: median(times), cases: report }, null, 2));
   line('Full report (every reply and tool call):', file);
 }
 

@@ -63,7 +63,7 @@ npm run eval:agent                          # every case, 3 runs each
 npm run eval:agent -- --runs 5 --only hybrid-mil,entity-papajohns
 npm run eval:agent -- --url http://127.0.0.1:9000   # or LLAMA_SERVER_URL=...
 npm run eval:agent -- --thinking            # let a thinking model (e.g. Qwen3) think
-npm run eval:agent -- --no-penalties        # experiment: repeat/frequency/presence penalties set to neutral
+npm run eval:agent -- --repeat-penalty 1 --frequency-penalty 0 --presence-penalty 0   # experiment: any of the three penalties replaced (these three values turn them off); unset ones keep the phone's values (`SAMPLING`)
 npm run eval:agent -- --thinking --strip-think           # experiment: earlier steps' <think> blocks dropped from the history
 npm run eval:agent -- --thinking --no-think-after-stage  # experiment: no thinking on the reply after a draft is staged
 ```
