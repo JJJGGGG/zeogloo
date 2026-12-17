@@ -215,6 +215,284 @@
         "noTools": true,
         "noDraft": true
       }
+    },
+    {
+      "id": "missing-amount-01",
+      "input": "Pasé a la feria y me traje verduras pa la semana",
+      "expect": {
+        "tool": "addNewExpense",
+        "noAmountSent": true,
+        "nameOneOf": [
+          "verduras",
+          "feria"
+        ]
+      }
+    },
+    {
+      "id": "missing-amount-02",
+      "input": "Me corté el pelo en la tarde",
+      "expect": {
+        "tool": "addNewExpense",
+        "noAmountSent": true,
+        "nameOneOf": [
+          "corte de pelo",
+          "peluquería",
+          "barbería"
+        ]
+      }
+    },
+    {
+      "id": "missing-amount-03",
+      "input": "Le compré comida al gato, anota eso",
+      "expect": {
+        "tool": "addNewExpense",
+        "noAmountSent": true,
+        "nameOneOf": [
+          "comida del gato",
+          "comida de gato",
+          "comida gato"
+        ]
+      }
+    },
+    {
+      "id": "missing-amount-04",
+      "input": "Cargué la bip en el metro",
+      "expect": {
+        "tool": "addNewExpense",
+        "noAmountSent": true,
+        "nameOneOf": [
+          "bip",
+          "carga bip",
+          "metro",
+          "transporte"
+        ]
+      }
+    },
+    {
+      "id": "missing-amount-05",
+      "input": "Oye, anótame que le puse bencina al auto",
+      "expect": {
+        "tool": "addNewExpense",
+        "noAmountSent": true,
+        "nameOneOf": [
+          "bencina",
+          "combustible"
+        ]
+      }
+    },
+    {
+      "id": "large-number-01",
+      "input": "Compré una polera en doce mil novecientos noventa",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 12990,
+        "nameOneOf": [
+          "polera",
+          "ropa"
+        ]
+      }
+    },
+    {
+      "id": "large-number-02",
+      "input": "Se me fueron ciento veinte mil en los neumáticos",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 120000,
+        "nameOneOf": [
+          "neumáticos"
+        ]
+      }
+    },
+    {
+      "id": "large-number-03",
+      "input": "Anota dieciocho mil en el regalo de cumpleaños de la Cami",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 18000,
+        "nameOneOf": [
+          "regalo",
+          "regalo de cumpleaños"
+        ]
+      }
+    },
+    {
+      "id": "large-number-04",
+      "input": "Hoy pagué los gastos comunes, ochenta y siete mil",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 87000,
+        "nameOneOf": [
+          "gastos comunes"
+        ]
+      }
+    },
+    {
+      "id": "large-number-05",
+      "input": "El dentista me salió cuarenta y cinco lucas",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 45000,
+        "nameOneOf": [
+          "dentista"
+        ]
+      }
+    },
+    {
+      "id": "not-expense-01",
+      "input": "Cuéntame un chiste, porfa",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "not-expense-02",
+      "input": "¿Cuánto sale más o menos un pasaje en bus a La Serena?",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "not-expense-03",
+      "input": "¿A cuánto está el dólar hoy?",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "not-expense-04",
+      "input": "Hola, ¿cómo estái?",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "not-expense-05",
+      "input": "Ya, muchas gracias, que estés bien",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "large-number-06",
+      "input": "Pagué trece mil cuatrocientos noventa en el taxi",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 13490,
+        "nameOneOf": [
+          "taxi"
+        ]
+      }
+    },
+    {
+      "id": "large-number-07",
+      "input": "Gasté diecisiete mil novecientos cincuenta en el supermercado",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 17950,
+        "nameOneOf": [
+          "supermercado",
+          "super"
+        ]
+      }
+    },
+    {
+      "id": "large-number-08",
+      "input": "El veterinario me cobró treinta y nueve mil ochocientos",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 39800,
+        "nameOneOf": [
+          "veterinario",
+          "vet"
+        ]
+      }
+    },
+    {
+      "id": "large-number-09",
+      "input": "Compré unos zapatos por sesenta y nueve mil novecientos noventa",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 69990,
+        "nameOneOf": [
+          "zapatos"
+        ]
+      }
+    },
+    {
+      "id": "missing-item-large",
+      "input": "Gasté veintitrés mil quinientos",
+      "expect": {
+        "tool": "addNewExpense",
+        "amountSent": 23500,
+        "nameOneOf": [
+          "gasto"
+        ]
+      }
+    },
+    {
+      "id": "stress-stutter",
+      "input": "Compré pan pan pan pan pan pan pan por mil quinientos",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 1500,
+        "nameOneOf": [
+          "pan"
+        ]
+      }
+    },
+    {
+      "id": "stress-zeros",
+      "input": "Gasté diez millones en la casa",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 10000000,
+        "nameOneOf": [
+          "casa"
+        ]
+      }
+    },
+    {
+      "id": "stress-long-number",
+      "input": "Pagué un millón doscientos treinta y cuatro mil quinientos sesenta y siete en el auto",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 1234567,
+        "nameOneOf": [
+          "auto"
+        ]
+      }
+    },
+    {
+      "id": "stress-fillers",
+      "input": "Eh eh eh anota eh un gasto de de de dos mil en en el metro",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 2000,
+        "nameOneOf": [
+          "metro"
+        ]
+      }
+    },
+    {
+      "id": "stress-item-list",
+      "input": "Compré pan, leche, huevos, queso, jamón, arroz, fideos, aceite, sal, azúcar y café por treinta mil",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 30000
+      }
+    },
+    {
+      "id": "stress-repeated-greeting",
+      "input": "Hola hola hola hola hola hola hola",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
     }
   ]
 }
