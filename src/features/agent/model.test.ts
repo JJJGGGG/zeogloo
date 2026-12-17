@@ -56,7 +56,7 @@ describe('system prompt', () => {
 
   it('tells the model to use <tool_call> tags, retry fixable errors and report missing values', () => {
     expect(prompt).toContain('<tool_call>');
-    expect(prompt).toMatch(/If addNewExpense returns an error you can fix/);
+    expect(prompt).toMatch(/If it returns an error you can fix/);
     expect(prompt).toMatch(/say the whole expense again/);
   });
 

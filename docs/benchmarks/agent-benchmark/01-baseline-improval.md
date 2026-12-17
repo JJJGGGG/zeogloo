@@ -73,6 +73,7 @@ One entry per iteration, in order. Each says what changed (the files, and the va
 |---|---|---|---|---|
 | 0 | Nothing: baseline (above) | 51/60 | 52/60 | 18/18 |
 | 1 | Penalties 1.05 / 0.25 / 0.2 (run by flags, then set in the code) | 54/60 | 58/60 | 18/18 |
+| 2 | missing-amount wording in the system prompt | not run | not run | not run |
 
 ### Iteration 0: baseline
 
@@ -111,9 +112,11 @@ One entry per iteration, in order. Each says what changed (the files, and the va
 - **Choice rule (mine, not the user's):** the strongest setting that keeps `words-large` at 3/3, scores 54/60 or more on the original 20 and does not worsen the added cases or show runaway digit strings.
 - **Next:** a full run with Half, which is iteration 1 above.
 
-### Planned: missing-amount wording (not run)
+### Iteration 2: missing-amount wording
 
-- **To change:** the system prompt in `src/features/agent/model.ts` (`buildMovementsSystemPrompt`); the Jest snapshot is updated on purpose.
+- **Changed:** the system prompt in `src/features/agent/model.ts` (`buildMovementsSystemPrompt`), approved by the user as before and after; the Jest snapshot is updated on purpose, and one assertion in `model.test.ts` follows the new text. Penalties stay at 1.05 / 0.25 / 0.2.
 - **Before:** "When the user reports a spend, call addNewExpense with what they said, even if something is missing. If addNewExpense returns an error you can fix (a format), fix the arguments and call it again; if a value is missing, reply in one short sentence saying what is missing and asking the user to say the whole expense again."
 - **After:** "When the user reports a spend, always call addNewExpense first, even if the amount is missing. If it returns an error you can fix (a format), fix the arguments and call it again; if it returns a missing value, reply in one short sentence saying what is missing and asking the user to say the whole expense again."
-- **Not approved yet:** the wording waits for the user's OK.
+- **Aim:** `missing-amount` (0/3), where the model asked for the place or product instead of calling the tool.
+- **Command:** `npm run eval:agent`
+- **Result:** not run yet.
