@@ -158,7 +158,7 @@ Left for later: raising accuracy to 95% (SCRUM-74), and shorter times, for examp
 
 ## Failures and possible fixes
 
-Failures are counted with the final rules over the 17 runs of 57 (2026-12-11 and 2026-12-12). The groups and the fixes are my proposals (Claude's), not decisions. A fix that changes a prompt or a tool description needs the exact before and after approved first, and an eval run before and after (`.claude/rules/agent/agent-prompts.md`). Each iteration is appended under "Iterations" below.
+Failures are counted with the final rules over the 17 runs of 57 (2026-12-11 and 2026-12-12). The groups and the fixes are my proposals (Claude's), not decisions. A fix that changes a prompt or a tool description needs the exact before and after approved first, and an eval run before and after (`.claude/rules/agent/agent-prompts.md`). Each iteration is recorded in its own file under "Iterations" below.
 
 ### Failure groups
 
@@ -189,4 +189,4 @@ For the models kept (see "Candidates"), Qwen3.5 4B without thinking fails only i
 
 ## Iterations
 
-None yet. Each iteration records: the change (before and after), the model and command, the score, and which groups moved.
+Each piece of work from here on has its own file in `docs/benchmarks/agent-benchmark/`, numbered in order, with its baseline and iterations. The first is `01-baseline-improval.md`.
