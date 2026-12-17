@@ -205,7 +205,7 @@ These are domain-free: they read no settings or data. A value that comes from a 
 | SettingsPage | `settings-page.tsx` | `title`, `onBack`, `children` | One group of settings, with a way back to the list of groups |
 | SettingsRow | `settings-row.tsx` | `label`, `value`, `onPress` | A settings entry, pressable as a whole |
 | PaydayRow | `payday-row.tsx` | `payday`, `onPick(day)` (async) | A SettingsRow that opens `PaydayPicker`, and announces the saved day |
-| PaydayPicker | `payday-picker.tsx` | `payday`, `onPick(day)`, `onClose` | A dialog with the days 1 to 31; the saved one is marked, and picking one closes it |
+| PaydayPicker | `payday-picker.tsx` | `payday`, `onPick(day)`, `onClose` | A dialog with the days 1 to 31; pressing one selects it and "Guardar" confirms it |
 | SetupProgress | `setup-progress.tsx` | `steps: SetupStep[]`, each `{ label, isReady, progress?, error? }` | Shows each step as pending, active (with a progress bar when `progress` is set), done or error. `isSetupDone(steps)` tells `SetupGate` (`setup-gate.tsx`) when to show the app |
 | SetupGate | `setup-gate.tsx` | `migrations` `{ success, error? }`, `speech` and `language` `{ isReady, error?, downloadProgress }`, `children` | Builds the three setup steps and shows `SetupProgress` until they're done, then `children`. The `(app)` layout passes the migrations hook and `useAgentModels()` |
 | RootStack | `root-stack.tsx` | none | The root `Stack`: the tabs, the record-expense modal and the movement form modal, with the modal titles from `useT()` |

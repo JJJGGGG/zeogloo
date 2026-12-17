@@ -62,6 +62,7 @@ it('asks for the payday before showing anything, then says where to change it', 
 
   await fireEvent.press(screen.getByLabelText('Elegir día de pago'));
   await fireEvent.press(screen.getByLabelText('Día 30'));
+  await fireEvent.press(screen.getByLabelText('Guardar'));
 
   expect(await screen.findByText('Te queda este período')).toBeOnTheScreen();
   expect(screen.getByText('Puedes cambiarlo en Ajustes')).toBeOnTheScreen();

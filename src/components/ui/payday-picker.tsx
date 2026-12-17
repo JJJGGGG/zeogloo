@@ -2,6 +2,7 @@ import { AppText } from '@/components/ui/app-text';
 import { Button } from '@/components/ui/button';
 import { useT } from '@/i18n';
 import { color, minTouchTarget, radius, space } from '@/theme';
+import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Dialog, Portal } from 'react-native-paper';
 
@@ -16,13 +17,19 @@ type PaydayPickerProps = {
   onClose: () => void;
 };
 
-/** A dialog with the days of the month, without a calendar: a payday is the same day every month. */
+/**
+ * A dialog with the days of the month, without a calendar: a payday is the same day every month.
+ * Pressing a day only selects it, so a slip of the finger isn't saved before it is confirmed.
+ */
 export function PaydayPicker({ payday, onPick, onClose }: PaydayPickerProps) {
   const t = useT();
 
-  function pick(day: number) {
+  const [selected, setSelected] = useState(payday);
+
+  function confirm() {
+    if (selected === null) return;
     onClose();
-    onPick(day);
+    onPick(selected);
   }
 
   return (
@@ -37,8 +44,8 @@ export function PaydayPicker({ payday, onPick, onClose }: PaydayPickerProps) {
                 key={day}
                 day={day}
                 label={t.settings.paydayValue(day)}
-                selected={day === payday}
-                onPress={() => pick(day)}
+                selected={day === selected}
+                onPress={() => setSelected(day)}
               />
             ))}
           </View>
@@ -47,7 +54,11 @@ export function PaydayPicker({ payday, onPick, onClose }: PaydayPickerProps) {
           </AppText>
         </Dialog.Content>
         <Dialog.Actions>
-          <Button variant="tertiary" label={t.movements.cancel} onPress={onClose} />
+          {/* Paper spaces its actions through a style prop that our Button doesn't take, so the row does it. */}
+          <View style={styles.actions}>
+            <Button variant="tertiary" label={t.movements.cancel} onPress={onClose} />
+            <Button variant="secondary" label={t.confirmation.save} onPress={confirm} disabled={selected === null} />
+          </View>
         </Dialog.Actions>
       </Dialog>
     </Portal>
@@ -70,9 +81,9 @@ function Day({ day, label, selected, onPress }: DayProps) {
 }
 
 const styles = StyleSheet.create({
-  // Narrower margins than Paper's, so six days fit at full touch size on a 320dp screen.
+  // Narrower margins than Paper's, so six days keep a full touch size on a 360dp screen.
   dialog: { marginHorizontal: space[4] },
-  content: { paddingHorizontal: 0, gap: space[2] },
+  content: { paddingHorizontal: space[3], gap: space[2] },
   days: { flexDirection: 'row', flexWrap: 'wrap' },
   day: {
     width: `${100 / COLUMNS}%`,
@@ -83,7 +94,8 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: color.surface.default,
   },
-  // A border as well as the fill, so the saved day doesn't stand out by color alone.
+  // A border as well as the fill, so the selected day doesn't stand out by color alone.
   selected: { borderColor: color.text.accent, backgroundColor: color.status.success.surface },
-  note: { paddingHorizontal: space[4] },
+  note: { paddingHorizontal: space[3] },
+  actions: { flexDirection: 'row', gap: space[2] },
 });
