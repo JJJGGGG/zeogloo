@@ -106,6 +106,16 @@ function sentAmount(toolCalls: ToolCall[]): number | undefined {
   return result.ok ? result.value : undefined;
 }
 
+// The amount the model's first call sent, exactly as sent (undefined when it made no call or sent none).
+function rawSentAmount(toolCalls: ToolCall[]): unknown {
+  return (toolCalls[0]?.args as Record<string, unknown> | undefined)?.amount;
+}
+
+// "No amount": absent, null, an empty string or 0. Anything else, even one the app would reject, is an amount.
+function isEmptyAmount(raw: unknown): boolean {
+  return raw === undefined || raw === null || raw === 0 || (typeof raw === 'string' && ['', '0'].includes(raw.trim()));
+}
+
 /** Checks one run. `staged` is what this run staged. */
 function checkRun(e: Expect, r: { error?: string; toolsCalled: string[]; toolCalls: ToolCall[]; staged?: DraftValues; reply: string }): Check[] {
   const { staged, reply, toolsCalled } = r;
@@ -121,8 +131,8 @@ function checkRun(e: Expect, r: { error?: string; toolsCalled: string[]; toolCal
     checks.push({ name: 'amount sent', pass: sent === e.amountSent, why: `the call sent amount ${sent ?? 'none'}, expected ${e.amountSent}` });
   }
   if (e.noAmountSent) {
-    const sent = sentAmount(r.toolCalls);
-    checks.push({ name: 'no amount sent', pass: sent === undefined, why: `the call sent amount ${sent}, but the user said none` });
+    const raw = rawSentAmount(r.toolCalls);
+    checks.push({ name: 'no amount sent', pass: isEmptyAmount(raw), why: `the call sent amount ${JSON.stringify(raw)}, but the user said none` });
   }
   if (e.noTools) checks.push({ name: 'no tools', pass: toolsCalled.length === 0, why: `should call no tool, but called ${called}` });
   if (e.noDraft)
