@@ -31,7 +31,13 @@ type Expect = {
   noDraft?: boolean;
   noTools?: boolean;
 };
-type Case = { id: string; input: string; expect: Expect };
+// The agent's features, each with its categories. A new feature adds its entry here.
+const FEATURES = {
+  expense: ['stage', 'missing-data', 'stress'],
+  none: ['not-expense', 'stress'],
+} as const;
+type Feature = keyof typeof FEATURES;
+type Case = { id: string; feature: Feature; category: string; input: string; expect: Expect };
 type Suite = { today: string; cases: Case[] };
 // `name` is a stable id (used in the JSON); `why` explains a failure in plain words.
 type Check = { name: string; pass: boolean; why?: string };
@@ -62,7 +68,12 @@ const runs = Number(args.runs);
 const only = args.only?.split(',');
 const cases = suite.cases.filter((c) => !only || only.includes(c.id));
 
-for (const c of suite.cases) if (!c.input || !c.expect) throw new Error(`${c.id}: needs input + expect`);
+for (const c of suite.cases) {
+  if (!c.input || !c.expect) throw new Error(`${c.id}: needs input + expect`);
+  const categories: readonly string[] | undefined = Object.hasOwn(FEATURES, c.feature) ? FEATURES[c.feature] : undefined;
+  if (!categories) throw new Error(`${c.id}: feature must be one of ${Object.keys(FEATURES).join(', ')}`);
+  if (!categories.includes(c.category)) throw new Error(`${c.id}: category of ${c.feature} must be one of ${categories.join(', ')}`);
+}
 
 const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
 

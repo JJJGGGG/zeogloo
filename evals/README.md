@@ -97,6 +97,8 @@ The summary gives the score, the average and median time per run (desktop; only 
 
 The cases are in `cases/movements.json`. Each one is a single user message (`input`) and an `expect`; nothing is carried between messages, as in the app. `today` is fixed (2026-11-25) and is the date of every staged draft. The cases of the earlier, larger agent (dates, categories, last movement, multi-turn) are archived in `cases/legacy/movements-full-agent.json`.
 
+Each case also has a `feature` and a `category` (`expense`: `stage`, `missing-data`, `stress`; `none`: `not-expense`, `stress`). The runner stops if either is missing or not in `FEATURES` in `movements-agent.eval.ts`.
+
 Each `expect` can set:
 
 - `tool`: a tool the model must call.
@@ -107,7 +109,7 @@ Each `expect` can set:
 - `noDraft`: the model must not stage anything.
 - `noTools`: the model must not call any tool.
 
-The cases fall in four groups (the first three are described here; the fourth is below): stage an expense (`tool`, `amount`, `nameOneOf`), missing information (the model should still call the tool with what the user said and make nothing up, so these check the call's arguments, not the draft; `amountSent` fails the run, while a made-up amount or an unexpected name only raises a warning; `missing-everything` doesn't require a call, so its warnings apply only if the model makes one), and not an expense (`noTools` and `noDraft`). Most amounts are written as words because that is what Whisper returns; `hybrid-mil` keeps the mixed "9 mil" form.
+The cases fall in four groups (the first three are described here; the fourth is below): stage an expense (`tool`, `amount`, `nameOneOf`), missing information (the model should still call the tool with what the user said and make nothing up, so these check the call's arguments, not the draft; `amountSent` fails the run, while a made-up amount or an unexpected name only raises a warning; `missing-everything` requires the call with no amount, as the others do), and not an expense (`noTools` and `noDraft`). Most amounts are written as words because that is what Whisper returns; `hybrid-mil` keeps the mixed "9 mil" form.
 
 The fourth group, `stress-*`, holds inputs that could make a model repeat itself without end: a stutter, a very long number, fillers, a long item list, a repeated greeting. They are scored like the others but reported apart from them, and the person reading a run also looks for answers that are unusually long, repeat a sequence or take far longer than the median. The original 20 cases (the ids listed before the `large-number-*` ones in `cases/movements.json`) keep their own score; the cases added after them (2026-12-16, ZEO-74) have a separate baseline (see "Adding a feature" in `docs/benchmarks/agent-benchmark.md`).
 

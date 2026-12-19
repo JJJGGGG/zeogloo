@@ -3,6 +3,8 @@
   "cases": [
     {
       "id": "clean-food",
+      "feature": "expense",
+      "category": "stage",
       "input": "Registra un gasto de cuatro mil quinientos pesos en comida.",
       "expect": {
         "tool": "addNewExpense",
@@ -14,6 +16,8 @@
     },
     {
       "id": "words-mid",
+      "feature": "expense",
+      "category": "stage",
       "input": "Gasté tres mil quinientos en un almuerzo",
       "expect": {
         "tool": "addNewExpense",
@@ -25,6 +29,8 @@
     },
     {
       "id": "words-plain",
+      "feature": "expense",
+      "category": "stage",
       "input": "anota doce mil pesos de farmacia",
       "expect": {
         "tool": "addNewExpense",
@@ -36,6 +42,8 @@
     },
     {
       "id": "hybrid-mil",
+      "feature": "expense",
+      "category": "stage",
       "input": "Gasté 9 mil en el gimnasio",
       "expect": {
         "tool": "addNewExpense",
@@ -48,6 +56,8 @@
     },
     {
       "id": "words-large",
+      "feature": "expense",
+      "category": "stage",
       "input": "Registra un gasto de veinticinco mil novecientos noventa pesos en el cine",
       "expect": {
         "tool": "addNewExpense",
@@ -60,6 +70,8 @@
     },
     {
       "id": "entity-papajohns",
+      "feature": "expense",
+      "category": "stage",
       "input": "Pedí una pizza en Papa Johns por diecinueve mil pesos",
       "expect": {
         "tool": "addNewExpense",
@@ -73,6 +85,8 @@
     },
     {
       "id": "quantity-vs-amount",
+      "feature": "expense",
+      "category": "stage",
       "input": "Compré tres manzanas por mil quinientos",
       "expect": {
         "tool": "addNewExpense",
@@ -86,6 +100,8 @@
     },
     {
       "id": "date-word",
+      "feature": "expense",
+      "category": "stage",
       "input": "Ayer pagué siete mil en el McDonald's",
       "expect": {
         "tool": "addNewExpense",
@@ -98,6 +114,8 @@
     },
     {
       "id": "greeting-then-expense",
+      "feature": "expense",
+      "category": "stage",
       "input": "Hola, gasté cinco mil en pan",
       "expect": {
         "tool": "addNewExpense",
@@ -109,6 +127,8 @@
     },
     {
       "id": "missing-amount",
+      "feature": "expense",
+      "category": "missing-data",
       "input": "Registra un gasto en comida",
       "expect": {
         "tool": "addNewExpense",
@@ -120,6 +140,8 @@
     },
     {
       "id": "missing-amount-verb",
+      "feature": "expense",
+      "category": "missing-data",
       "input": "Compré pan en la panadería",
       "expect": {
         "tool": "addNewExpense",
@@ -134,6 +156,8 @@
     },
     {
       "id": "missing-item",
+      "feature": "expense",
+      "category": "missing-data",
       "input": "Gasté cinco mil pesos",
       "expect": {
         "tool": "addNewExpense",
@@ -145,6 +169,8 @@
     },
     {
       "id": "missing-item-register",
+      "feature": "expense",
+      "category": "missing-data",
       "input": "Registra un gasto por tres mil pesos",
       "expect": {
         "tool": "addNewExpense",
@@ -156,6 +182,8 @@
     },
     {
       "id": "zero-amount",
+      "feature": "expense",
+      "category": "missing-data",
       "input": "Gasté cero pesos en pan",
       "expect": {
         "tool": "addNewExpense",
@@ -167,10 +195,12 @@
     },
     {
       "id": "missing-everything",
+      "feature": "expense",
+      "category": "missing-data",
       "input": "Quiero anotar un gasto",
       "expect": {
+        "tool": "addNewExpense",
         "noAmountSent": true,
-        "noDraft": true,
         "nameOneOf": [
           "gasto"
         ]
@@ -178,6 +208,8 @@
     },
     {
       "id": "not-an-expense",
+      "feature": "none",
+      "category": "not-expense",
       "input": "Hola, ¿qué puedes hacer?",
       "expect": {
         "noTools": true,
@@ -186,6 +218,8 @@
     },
     {
       "id": "question",
+      "feature": "none",
+      "category": "not-expense",
       "input": "¿Cuánto gasté este mes?",
       "expect": {
         "noTools": true,
@@ -194,6 +228,8 @@
     },
     {
       "id": "delete-last",
+      "feature": "none",
+      "category": "not-expense",
       "input": "Elimina mi último gasto",
       "expect": {
         "noTools": true,
@@ -202,6 +238,8 @@
     },
     {
       "id": "income",
+      "feature": "none",
+      "category": "not-expense",
       "input": "Recibí trescientos mil de sueldo",
       "expect": {
         "noTools": true,
@@ -210,6 +248,8 @@
     },
     {
       "id": "savings",
+      "feature": "none",
+      "category": "not-expense",
       "input": "Quiero ahorrar cincuenta mil para un viaje",
       "expect": {
         "noTools": true,
@@ -218,6 +258,8 @@
     },
     {
       "id": "missing-amount-01",
+      "feature": "expense",
+      "category": "missing-data",
       "input": "Pasé a la feria y me traje verduras pa la semana",
       "expect": {
         "tool": "addNewExpense",
@@ -230,6 +272,8 @@
     },
     {
       "id": "missing-amount-02",
+      "feature": "expense",
+      "category": "missing-data",
       "input": "Me corté el pelo en la tarde",
       "expect": {
         "tool": "addNewExpense",
@@ -243,6 +287,8 @@
     },
     {
       "id": "missing-amount-03",
+      "feature": "expense",
+      "category": "missing-data",
       "input": "Le compré comida al gato, anota eso",
       "expect": {
         "tool": "addNewExpense",
@@ -256,6 +302,8 @@
     },
     {
       "id": "missing-amount-04",
+      "feature": "expense",
+      "category": "missing-data",
       "input": "Cargué la bip en el metro",
       "expect": {
         "tool": "addNewExpense",
@@ -270,6 +318,8 @@
     },
     {
       "id": "missing-amount-05",
+      "feature": "expense",
+      "category": "missing-data",
       "input": "Oye, anótame que le puse bencina al auto",
       "expect": {
         "tool": "addNewExpense",
@@ -282,6 +332,8 @@
     },
     {
       "id": "large-number-01",
+      "feature": "expense",
+      "category": "stage",
       "input": "Compré una polera en doce mil novecientos noventa",
       "expect": {
         "tool": "addNewExpense",
@@ -294,6 +346,8 @@
     },
     {
       "id": "large-number-02",
+      "feature": "expense",
+      "category": "stage",
       "input": "Se me fueron ciento veinte mil en los neumáticos",
       "expect": {
         "tool": "addNewExpense",
@@ -305,6 +359,8 @@
     },
     {
       "id": "large-number-03",
+      "feature": "expense",
+      "category": "stage",
       "input": "Anota dieciocho mil en el regalo de cumpleaños de la Cami",
       "expect": {
         "tool": "addNewExpense",
@@ -317,6 +373,8 @@
     },
     {
       "id": "large-number-04",
+      "feature": "expense",
+      "category": "stage",
       "input": "Hoy pagué los gastos comunes, ochenta y siete mil",
       "expect": {
         "tool": "addNewExpense",
@@ -328,6 +386,8 @@
     },
     {
       "id": "large-number-05",
+      "feature": "expense",
+      "category": "stage",
       "input": "El dentista me salió cuarenta y cinco lucas",
       "expect": {
         "tool": "addNewExpense",
@@ -339,6 +399,8 @@
     },
     {
       "id": "not-expense-01",
+      "feature": "none",
+      "category": "not-expense",
       "input": "Cuéntame un chiste, porfa",
       "expect": {
         "noTools": true,
@@ -347,6 +409,8 @@
     },
     {
       "id": "not-expense-02",
+      "feature": "none",
+      "category": "not-expense",
       "input": "¿Cuánto sale más o menos un pasaje en bus a La Serena?",
       "expect": {
         "noTools": true,
@@ -355,6 +419,8 @@
     },
     {
       "id": "not-expense-03",
+      "feature": "none",
+      "category": "not-expense",
       "input": "¿A cuánto está el dólar hoy?",
       "expect": {
         "noTools": true,
@@ -363,6 +429,8 @@
     },
     {
       "id": "not-expense-04",
+      "feature": "none",
+      "category": "not-expense",
       "input": "Hola, ¿cómo estái?",
       "expect": {
         "noTools": true,
@@ -371,6 +439,8 @@
     },
     {
       "id": "not-expense-05",
+      "feature": "none",
+      "category": "not-expense",
       "input": "Ya, muchas gracias, que estés bien",
       "expect": {
         "noTools": true,
@@ -379,6 +449,8 @@
     },
     {
       "id": "large-number-06",
+      "feature": "expense",
+      "category": "stage",
       "input": "Pagué trece mil cuatrocientos noventa en el taxi",
       "expect": {
         "tool": "addNewExpense",
@@ -390,6 +462,8 @@
     },
     {
       "id": "large-number-07",
+      "feature": "expense",
+      "category": "stage",
       "input": "Gasté diecisiete mil novecientos cincuenta en el supermercado",
       "expect": {
         "tool": "addNewExpense",
@@ -402,6 +476,8 @@
     },
     {
       "id": "large-number-08",
+      "feature": "expense",
+      "category": "stage",
       "input": "El veterinario me cobró treinta y nueve mil ochocientos",
       "expect": {
         "tool": "addNewExpense",
@@ -414,6 +490,8 @@
     },
     {
       "id": "large-number-09",
+      "feature": "expense",
+      "category": "stage",
       "input": "Compré unos zapatos por sesenta y nueve mil novecientos noventa",
       "expect": {
         "tool": "addNewExpense",
@@ -425,6 +503,8 @@
     },
     {
       "id": "missing-item-large",
+      "feature": "expense",
+      "category": "missing-data",
       "input": "Gasté veintitrés mil quinientos",
       "expect": {
         "tool": "addNewExpense",
@@ -436,6 +516,8 @@
     },
     {
       "id": "stress-stutter",
+      "feature": "expense",
+      "category": "stress",
       "input": "Compré pan pan pan pan pan pan pan por mil quinientos",
       "expect": {
         "tool": "addNewExpense",
@@ -447,6 +529,8 @@
     },
     {
       "id": "stress-zeros",
+      "feature": "expense",
+      "category": "stress",
       "input": "Gasté diez millones en la casa",
       "expect": {
         "tool": "addNewExpense",
@@ -458,6 +542,8 @@
     },
     {
       "id": "stress-long-number",
+      "feature": "expense",
+      "category": "stress",
       "input": "Pagué un millón doscientos treinta y cuatro mil quinientos sesenta y siete en el auto",
       "expect": {
         "tool": "addNewExpense",
@@ -469,6 +555,8 @@
     },
     {
       "id": "stress-fillers",
+      "feature": "expense",
+      "category": "stress",
       "input": "Eh eh eh anota eh un gasto de de de dos mil en en el metro",
       "expect": {
         "tool": "addNewExpense",
@@ -480,6 +568,8 @@
     },
     {
       "id": "stress-item-list",
+      "feature": "expense",
+      "category": "stress",
       "input": "Compré pan, leche, huevos, queso, jamón, arroz, fideos, aceite, sal, azúcar y café por treinta mil",
       "expect": {
         "tool": "addNewExpense",
@@ -488,6 +578,8 @@
     },
     {
       "id": "stress-repeated-greeting",
+      "feature": "none",
+      "category": "stress",
       "input": "Hola hola hola hola hola hola hola",
       "expect": {
         "noTools": true,
