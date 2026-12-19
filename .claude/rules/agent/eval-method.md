@@ -1,0 +1,51 @@
+---
+name: eval-method
+description: How the agent eval set is built, read and compared (cases, goal, confidence interval, what to run after a change).
+paths:
+  - "evals/**"
+  - "src/features/agent/**"
+  - "docs/benchmarks/agent-benchmark/**"
+---
+
+# Eval method
+
+Tools and report formats named "planned" below don't exist yet.
+
+- **Decision (2026-12-19):** Every feature the agent handles has eval cases in both directions: some it must act on and some it must not, including negatives for the other features. (user)
+  - **Why:** A set with only positives can't tell an agent that always acts from one that works.
+  - **Implications:**
+    - Each case belongs to one feature and one category (planned: `feature` and `category` fields).
+    - A new feature brings its own cases, and the other features' cases are its negatives.
+- **Decision (2026-12-19):** After every change to a prompt, a tool description or the sampling, the user runs `eval:agent` and compares it with the previous report on the same cases, and the regressions are read case by case before the change is accepted. (user)
+  - **Why:** A total can rise while a category falls, and only the cases both reports share make the comparison fair.
+  - **Implications:**
+    - `compare:agent` (planned) compares two reports on their shared cases only, and lists the improved and the regressed cases; until it exists the comparison is made by hand.
+    - Claude never runs `eval:*` scripts (`CLAUDE.md`); the user runs them and pastes the result. `compare:agent` runs no model.
+    - A difference inside the confidence interval is not taken as an improvement. (Claude's addition)
+- **Decision (2026-12-19):** Each iteration changes one variable. (user)
+  - **Why:** Two changes in one run can't be told apart.
+  - **Implications:** Each iteration is recorded as `agent-prompts.md` says (`docs/benchmarks/agent-benchmark/`).
+- **Decision (2026-12-19):** Eval examples are real only: none invented, and no made-up garbled Whisper transcripts. (user)
+  - **Why:** An invented input measures the writer's guess of the problems, not the agent's.
+  - **Implications:** Whisper's own errors are improved on its side, so the set doesn't try to simulate them.
+- **Decision (2026-12-19):** The set must represent the agent's problems; where a row doesn't have enough distinct problems, similar real cases are repeated. (user)
+  - **Why:** More cases narrow the confidence interval, and asking for a new kind of problem in every case would make the goal unreachable.
+  - **Implications:** The repeated cases are real too.
+- **Decision (2026-12-19):** The expected result of a case is written before the model runs on it. (user)
+  - **Why:** The label must not copy the model's mistakes.
+- **Decision (2026-12-19):** A real failure becomes a case and stays in the set after it is fixed; a case's label can be changed later if it was wrong. (user)
+  - **Why:** Cases from real failures keep the set close to real use, and a fixed failure that returns is a regression.
+  - **Implications:** Changing a case's input or expected result makes it not comparable with older reports (planned in `compare:agent`).
+- **Decision (2026-12-19):** The goal is 95% accuracy for each feature and each category, read through a confidence interval whose level is 70% for now. (user)
+  - **Why:** Accuracy alone ignores how many cases are behind it; the interval tells a proven row from a proven miss and from an undecided one. 70% is low confidence, and the user will raise it if there is budget.
+  - **Implications:**
+    - Accuracy is the share of runs that did what the case expected, amount included. Precision and recall are not used.
+    - A row is ✓ if its interval is entirely above 95%, ✗ if it is entirely below, and ~ if 95% is inside it.
+    - The interval is Wilson's over cases, not runs, because the 3 runs of a case are not independent; its level is one constant.
+    - A ✓ needs spotless cases: 21 at 70% (14 at 60%, 32 at 80%, 52 at 90%, 73 at 95%); with one failure, about 53 at 70%.
+    - A row with few cases stays ~ until more cases are added.
+
+## Open items
+
+- Grading the final state instead of the process is kept in case the agent moves to several turns; today it has one.
+- The goal in `docs/benchmarks/agent-benchmark/01-baseline-improval.md` (57 of 60 on the original 20) is to be revised to fit this goal; not changed here.
