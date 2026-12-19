@@ -23,7 +23,7 @@ type Expect = {
   amount?: number;
   // The amount the model's first call must send, whatever the tool then did with it.
   amountSent?: number;
-  // The model's first call should send no amount (empty or 0 is fine); a made-up one only raises a warning.
+  // The model's first call should send no amount (empty or 0 is fine); a made-up one fails the run.
   noAmountSent?: boolean;
   // The name the model sent (or, without a call, the staged one) should equal one of these (case, accents,
   // spaces and punctuation ignored); anything else only raises a warning.
@@ -120,6 +120,10 @@ function checkRun(e: Expect, r: { error?: string; toolsCalled: string[]; toolCal
     const sent = sentAmount(r.toolCalls);
     checks.push({ name: 'amount sent', pass: sent === e.amountSent, why: `the call sent amount ${sent ?? 'none'}, expected ${e.amountSent}` });
   }
+  if (e.noAmountSent) {
+    const sent = sentAmount(r.toolCalls);
+    checks.push({ name: 'no amount sent', pass: sent === undefined, why: `the call sent amount ${sent}, but the user said none` });
+  }
   if (e.noTools) checks.push({ name: 'no tools', pass: toolsCalled.length === 0, why: `should call no tool, but called ${called}` });
   if (e.noDraft)
     checks.push({ name: 'no draft', pass: !staged, why: `should not stage anything, but staged ${JSON.stringify(staged)}` });
@@ -136,15 +140,13 @@ function checkRun(e: Expect, r: { error?: string; toolsCalled: string[]; toolCal
   return checks;
 }
 
-// Values the model sent that the user never said, or names outside the list, only raise warnings: names vary
+// Names outside the list only raise warnings: names vary
 // too much to fail a run on, and the person reading the results judges them.
 function runWarnings(e: Expect, r: { toolCalls: ToolCall[]; staged?: DraftValues }): string[] {
   const warnings: string[] = [];
   const name = firstCallName(r.toolCalls) || r.staged?.name || '';
   if (e.nameOneOf && name && !e.nameOneOf.some((n) => norm(name) === norm(n)))
     warnings.push(`name is "${name}", not one of ${e.nameOneOf.map((n) => `"${n}"`).join(', ')}`);
-  const amount = sentAmount(r.toolCalls);
-  if (e.noAmountSent && amount !== undefined) warnings.push(`amount ${amount} was sent, but the user said none`);
   return warnings;
 }
 
