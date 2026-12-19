@@ -16,6 +16,7 @@ import {
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
+import { formatScoreTable, inputExpectHash, placementHash, scoreRows } from './agent-report';
 import { describePenalties, llamaServerAskLLM, parsePenaltyFlags, SAMPLING } from './llama-server-ask-llm';
 
 type Expect = {
@@ -298,7 +299,7 @@ async function main() {
     const mark = ok === runs ? '✓ PASS ' : ok === 0 ? '✗ FAIL ' : '~ FLAKY';
     const avgSeconds = results.reduce((sum, res) => sum + res.ms, 0) / runs / 1000;
     const avgTurns = results.reduce((sum, res) => sum + res.turns, 0) / runs;
-    console.log(`${mark} ${c.id}: ${ok} of ${runs} runs passed (avg ${avgSeconds.toFixed(1)} s, ${avgTurns.toFixed(1)} turns per run)`);
+    console.log(`${mark} ${c.feature}/${c.category}  ${c.id}: ${ok} of ${runs} runs passed (avg ${avgSeconds.toFixed(1)} s, ${avgTurns.toFixed(1)} turns per run)`);
     results.forEach((res, r) => res.warnings.forEach((w) => console.log(`    ⚠ run ${r + 1}: ${w}`)));
     if (ok < runs) {
       console.log(`    user: "${c.input}"`);
@@ -311,7 +312,7 @@ async function main() {
         if (res.reply) console.log(`      reply: "${short(res.reply)}"`);
       });
     }
-    report.push({ ...c, passRate: ok / runs, maxPromptTokens: maxTokens, results });
+    report.push({ ...c, inputExpectHash: inputExpectHash(c), placementHash: placementHash(c), passRate: ok / runs, maxPromptTokens: maxTokens, results });
   }
 
   const pct = tally.total ? `${Math.round((100 * tally.passed) / tally.total)}%` : '-';
@@ -331,6 +332,8 @@ async function main() {
   const file = join(dir, `movements-${new Date().toISOString().replace(/[:.]/g, '-')}.json`);
   writeFileSync(file, JSON.stringify({ model, thinking: args.thinking, sampling: { ...SAMPLING, ...penalties }, stripThink: args['strip-think'], thinkAfterStage: !args['no-think-after-stage'], today: suite.today, runs, tally, medianMs: median(times), cases: report }, null, 2));
   line('Full report (every reply and tool call):', file);
+
+  console.log(`\n${formatScoreTable(scoreRows(report))}`);
 }
 
 main();
