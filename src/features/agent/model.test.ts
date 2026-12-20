@@ -130,6 +130,17 @@ describe('tool functions', () => {
     },
   );
 
+  it.each([
+    ['es', 'seiscientos cuarenta y nueve mil novecientos noventa', 649990],
+    ['es', 'un peso', 1],
+    ['en', 'eight hundred thousand', 800000],
+  ] as const)('addNewExpense stages the amount said in words (%s: %s)', async (language, amount, expected) => {
+    const deps = makeDeps(language);
+    await createMovementsToolFunctions(deps).addNewExpense({ name, amount });
+
+    expect(deps.stageDraft).toHaveBeenCalledWith({ name, amount: expected, type: 'expense', category: '', date: TODAY });
+  });
+
   it('ignores a category or date sent by the model', async () => {
     const deps = makeDeps();
     await createMovementsToolFunctions(deps).addNewExpense({ name, amount: '4500', category: 'Comida', date: '2026-01-01' });
@@ -155,7 +166,7 @@ describe('tool functions', () => {
   });
 
   it.each([
-    ['spoken amount', { name, amount: 'cuatro mil' }],
+    ['amount that is not a number', { name, amount: 'nueve lucas' }],
     ['short name', { name: 'P', amount: '4500' }],
   ])('addNewExpense rejects a %s with a ToolError, without staging', async (_label, params) => {
     const deps = makeDeps();
@@ -166,20 +177,20 @@ describe('tool functions', () => {
   });
 
   it('addNewExpense tells the model to fix the value it sent that is invalid', async () => {
-    const call = createMovementsToolFunctions(makeDeps()).addNewExpense({ name, amount: 'nueve mil' });
+    const call = createMovementsToolFunctions(makeDeps()).addNewExpense({ name, amount: 'nueve lucas' });
 
     await expect(call).rejects.toThrow(
-      JSON.stringify({ status: 'error', errors: { amount: 'must be a number, got "nueve mil"' }, next: FIX_AND_RETRY_STEP }),
+      JSON.stringify({ status: 'error', errors: { amount: 'must be a number, got "nueve lucas"' }, next: FIX_AND_RETRY_STEP }),
     );
   });
 
   it('addNewExpense reports every invalid field at once', async () => {
-    const call = createMovementsToolFunctions(makeDeps()).addNewExpense({ name: 'P', amount: 'nueve mil' });
+    const call = createMovementsToolFunctions(makeDeps()).addNewExpense({ name: 'P', amount: 'nueve lucas' });
 
     await expect(call).rejects.toThrow(
       JSON.stringify({
         status: 'error',
-        errors: { name: 'must be 2+ characters, got "P"', amount: 'must be a number, got "nueve mil"' },
+        errors: { name: 'must be 2+ characters, got "P"', amount: 'must be a number, got "nueve lucas"' },
         next: FIX_AND_RETRY_STEP,
       }),
     );
@@ -351,19 +362,35 @@ describe('normalizeModelAmount', () => {
     ['-$4.500'],
     [' 4500 '],
   ])('%p -> 4500', (value) => {
-    expect(normalizeModelAmount(value)).toEqual({ ok: true, value: 4500 });
+    expect(normalizeModelAmount(value, 'es')).toEqual({ ok: true, value: 4500 });
   });
 
   it('reads several thousands dots', () => {
-    expect(normalizeModelAmount('$1.234.500')).toEqual({ ok: true, value: 1234500 });
+    expect(normalizeModelAmount('$1.234.500', 'es')).toEqual({ ok: true, value: 1234500 });
+  });
+
+  it.each([
+    ['es', 'ochocientos mil', 800000],
+    ['es', 'cuatro mil', 4000],
+    ['es', '9 mil', 9000],
+    ['es', '4 500', 4500],
+    ['es', '1e3', 1000],
+    ['es', 'veinticinco mil novecientos noventa pesos', 25990],
+    ['en', 'one hundred twenty thousand', 120000],
+  ] as const)('reads number words in %s: %p -> %d', (language, value, expected) => {
+    expect(normalizeModelAmount(value, language)).toEqual({ ok: true, value: expected });
+  });
+
+  it('reads number words in the app language only', () => {
+    expect(normalizeModelAmount('ochocientos mil', 'en')).toEqual({ ok: false, error: 'invalid' });
   });
 
   it.each([[undefined], [null], [''], ['  '], ['$']])('%p -> empty', (value) => {
-    expect(normalizeModelAmount(value)).toEqual({ ok: false, error: 'empty' });
+    expect(normalizeModelAmount(value, 'es')).toEqual({ ok: false, error: 'empty' });
   });
 
   it.each([[0], [-0], ['0'], ['$ 0']])('%p -> zero', (value) => {
-    expect(normalizeModelAmount(value)).toEqual({ ok: false, error: 'zero' });
+    expect(normalizeModelAmount(value, 'es')).toEqual({ ok: false, error: 'zero' });
   });
 
   it.each([
@@ -372,13 +399,9 @@ describe('normalizeModelAmount', () => {
     [45.5],
     ['4.5'],
     ['4,500'],
-    ['cuatro mil'],
-    ['9 mil'],
     ['4500abc'],
     ['--4500'],
-    ['4 500'],
     ['4 5 0 0'],
-    ['1e3'],
     ['0x10'],
     [Number.NaN],
     [Number.POSITIVE_INFINITY],
@@ -389,6 +412,6 @@ describe('normalizeModelAmount', () => {
     [['4500']],
     [{}],
   ])('%p -> invalid', (value) => {
-    expect(normalizeModelAmount(value)).toEqual({ ok: false, error: 'invalid' });
+    expect(normalizeModelAmount(value, 'es')).toEqual({ ok: false, error: 'invalid' });
   });
 });

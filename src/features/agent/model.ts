@@ -2,6 +2,8 @@ import type { Language } from '@/domain/language';
 import { type AmountResult, parseAmount } from '@/domain/money';
 import { type CardState, MovementFieldsSchema, newCardState, type NewMovement } from '@/features/movements/model';
 
+import { amountFromWords } from './amount-words';
+
 // The voice agent's pure parts: types, the movements prompt and tool, and the decisions
 // runAgent (service.ts) makes after each model turn. No React, I/O or native imports,
 // so it also runs in the desktop evals.
@@ -217,17 +219,29 @@ export function buildMovementsAgentTools(language: Language) {
 const THOUSANDS_DOTS = /^\d{1,3}(\.\d{3})+$/;
 
 /**
- * Reads the amount the model sent, which may be a number or text like "$ 4.500" or "-4500", as whole pesos.
- * The sign is dropped (the movement type says whether it's an expense); decimals, letters and 0 are rejected.
+ * Reads the amount the model sent, which may be a number, text like "$ 4.500" or "-4500", or number words
+ * ("ochocientos mil"), as whole pesos. The sign is dropped (the movement type says whether it's an expense);
+ * decimals, other text and 0 are rejected.
  */
-export function normalizeModelAmount(value: unknown): AmountResult {
+export function normalizeModelAmount(value: unknown, language: Language): AmountResult {
   if (value == null) return { ok: false, error: 'empty' };
   if (typeof value === 'number') {
     return Number.isInteger(value) ? parseAmount(String(Math.abs(value))) : { ok: false, error: 'invalid' };
   }
-  if (typeof value !== 'string') return { ok: false, error: 'invalid' };
+  return typeof value === 'string' ? parseAmountText(value, language) : { ok: false, error: 'invalid' };
+}
+
+function parseAmountText(value: string, language: Language): AmountResult {
   const unsigned = value.trim().replace(/^-/, '').replace(/^\$\s*/, '');
-  return parseAmount(THOUSANDS_DOTS.test(unsigned) ? unsigned.replace(/\./g, '') : unsigned);
+  const digits = parseAmount(THOUSANDS_DOTS.test(unsigned) ? unsigned.replace(/\./g, '') : unsigned);
+  if (digits.ok || digits.error !== 'invalid') return digits;
+  return parseSpokenAmount(unsigned, language) ?? digits;
+}
+
+// The digits parse failed, so the text may be number words; undefined when it isn't.
+function parseSpokenAmount(text: string, language: Language): AmountResult | undefined {
+  const spoken = amountFromWords(text, language);
+  return spoken === undefined ? undefined : parseAmount(String(spoken));
 }
 
 // Sent with every addNewExpense error: the model gets one more turn, and this says what to do with it.
@@ -245,8 +259,8 @@ function readName(raw: unknown): Read<string> {
 }
 
 // An amount the model left out, or sent as 0, is empty (0), for the user to fill in; one that isn't a number is an error.
-function readAmount(raw: unknown): Read<number> {
-  const amount = normalizeModelAmount(raw);
+function readAmount(raw: unknown, language: Language): Read<number> {
+  const amount = normalizeModelAmount(raw, language);
   if (amount.ok) return { value: amount.value };
   if (amount.error === 'invalid') return { error: `must be a number, got ${JSON.stringify(raw)}` };
   return { value: 0 };
@@ -271,7 +285,7 @@ export function createMovementsToolFunctions({ stageDraft, getToday, language }:
     // The date is today and the category is left for the user; both are set in the card.
     "addNewExpense": async (params: any) => {
       const name = readName(params?.name);
-      const amount = readAmount(params?.amount);
+      const amount = readAmount(params?.amount, language);
       if ('error' in name || 'error' in amount) throw invalidDraft(name, amount);
 
       stageDraft({ name: name.value, amount: amount.value, type: 'expense', category: '', date: getToday() });

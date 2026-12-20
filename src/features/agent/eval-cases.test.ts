@@ -48,7 +48,7 @@ async function run(caseId: string, turns: ScriptedTurn[]) {
     { askLLM },
   );
   const toolsCalled = result.messages.flatMap((m) => m.tool_calls?.map((call) => call.function.name) ?? []);
-  return { expect: c.expect, staged: staged.at(-1), reply: visibleContent(result.text), toolsCalled, toolCalls, requests };
+  return { expect: c.expect, staged: staged.at(-1), reply: visibleContent(result.text), toolsCalled, toolCalls, requests, language: 'es' as const };
 }
 
 type Run = Awaited<ReturnType<typeof run>>;
@@ -74,11 +74,11 @@ describe('eval cases, app side', () => {
   });
 
   it('words-mil: an amount that is not a number is sent back as an error, and the retry stages the draft', async () => {
-    const r = await run('words-mil', [addNewExpenseTurn({ name: 'Gimnasio', amount: '9 mil' }), addNewExpenseTurn({ name: 'Gimnasio', amount: '9000' })]);
+    const r = await run('words-mil', [addNewExpenseTurn({ name: 'Gimnasio', amount: 'nueve lucas' }), addNewExpenseTurn({ name: 'Gimnasio', amount: '9000' })]);
 
     expect(JSON.parse(requestAt(r.requests, 1).messages.at(-1)!.content)).toEqual({
       status: 'error',
-      errors: { amount: 'must be a number, got "9 mil"' },
+      errors: { amount: 'must be a number, got "nueve lucas"' },
       next: 'Fix it and do it again.',
     });
     // The scripted first call is rejected on purpose, so this case makes two calls.

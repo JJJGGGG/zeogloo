@@ -1,3 +1,4 @@
+import type { Language } from '@/domain/language';
 import { type DraftValues, normalizeModelAmount } from '@/features/agent/model';
 
 // What the eval checks in one run of one case: pure, so the checks have tests of their own.
@@ -35,10 +36,10 @@ function lastCallName(toolCalls: ToolCall[]): string {
   return typeof value === 'string' ? value.trim() : '';
 }
 
-// The amount the model's last call sent, read the way the app reads it ("4.500", "$ 4500" or a number).
-// Undefined when it sent none, or one the app would reject (empty, 0, decimals, letters).
-function sentAmount(toolCalls: ToolCall[]): number | undefined {
-  const result = normalizeModelAmount(lastCallArgs(toolCalls)?.amount);
+// The amount the model's last call sent, read the way the app reads it ("4.500", "$ 4500", number words or a number).
+// Undefined when it sent none, or one the app would reject (empty, 0, decimals, other text).
+function sentAmount(toolCalls: ToolCall[], language: Language): number | undefined {
+  const result = normalizeModelAmount(lastCallArgs(toolCalls)?.amount, language);
   return result.ok ? result.value : undefined;
 }
 
@@ -53,7 +54,7 @@ function isEmptyAmount(raw: unknown): boolean {
 }
 
 /** Checks one run. `staged` is what this run staged. */
-export function checkRun(e: Expect, r: { error?: string; toolsCalled: string[]; toolCalls: ToolCall[]; staged?: DraftValues; reply: string }): Check[] {
+export function checkRun(e: Expect, r: { error?: string; toolsCalled: string[]; toolCalls: ToolCall[]; staged?: DraftValues; reply: string; language: Language }): Check[] {
   const { staged, reply, toolsCalled } = r;
   const called = toolsCalled.join(', ') || 'no tools';
   const checks: Check[] = [{ name: 'finished', pass: !r.error, why: `the run crashed: ${r.error}` }];
@@ -61,7 +62,7 @@ export function checkRun(e: Expect, r: { error?: string; toolsCalled: string[]; 
   if (e.tool)
     checks.push({ name: `calls ${e.tool}`, pass: toolsCalled.includes(e.tool), why: `should call ${e.tool}, but called ${called}` });
   if (e.amountSent !== undefined) {
-    const sent = sentAmount(r.toolCalls);
+    const sent = sentAmount(r.toolCalls, r.language);
     checks.push({ name: 'amount sent', pass: sent === e.amountSent, why: `the call sent amount ${sent ?? 'none'}, expected ${e.amountSent}` });
   }
   if (e.noAmountSent) {

@@ -6,7 +6,7 @@ const rejected = (args: unknown): ToolCall => ({ name: 'addNewExpense', args, re
 const accepted = (args: unknown): ToolCall => ({ name: 'addNewExpense', args, result: STAGED });
 
 function run(e: Expect, toolCalls: ToolCall[], staged?: typeof draft, reply = STAGED) {
-  return checkRun(e, { toolsCalled: toolCalls.map((c) => c.name), toolCalls, staged, reply });
+  return checkRun(e, { toolsCalled: toolCalls.map((c) => c.name), toolCalls, staged, reply, language: 'es' });
 }
 
 const failed = (checks: Check[]) => checks.filter((c) => !c.pass).map((c) => c.name);
@@ -70,7 +70,7 @@ describe('checkRun', () => {
   });
 
   it('fails when the run crashed or the reply is empty', () => {
-    const checks = checkRun({ tool: 'addNewExpense' }, { error: 'boom', toolsCalled: [], toolCalls: [], reply: '' });
+    const checks = checkRun({ tool: 'addNewExpense' }, { error: 'boom', toolsCalled: [], toolCalls: [], reply: '', language: 'es' });
 
     expect(failed(checks)).toEqual(['finished', 'calls addNewExpense', 'visible reply']);
   });

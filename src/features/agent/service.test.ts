@@ -229,7 +229,7 @@ describe('agent writes need confirmation', () => {
 
   it('an amount that is not a number goes back to the model, which fixes it', async () => {
     const deps = makeDeps();
-    const { askLLM, requests } = scriptedLLM([addNewExpenseTurn({ name: 'Bencina', amount: 'veinte' }), addNewExpenseTurn({ name: 'Bencina', amount: '20000' })]);
+    const { askLLM, requests } = scriptedLLM([addNewExpenseTurn({ name: 'Bencina', amount: 'veinte lucas' }), addNewExpenseTurn({ name: 'Bencina', amount: '20000' })]);
 
     const result = await runAgent(
       { systemPrompt: buildMovementsSystemPrompt('es'), tools: TOOLS, toolFunctions: createMovementsToolFunctions(deps) },

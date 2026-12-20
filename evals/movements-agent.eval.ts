@@ -19,6 +19,9 @@ import { checkRun, type Expect, runWarnings, type ToolCall } from './agent-check
 import { formatScoreTable, inputExpectHash, placementHash, scoreRows } from './agent-report';
 import { describePenalties, llamaServerAskLLM, parsePenaltyFlags, SAMPLING } from './llama-server-ask-llm';
 
+// The language the cases are written and graded in.
+const LANGUAGE = 'es' as const;
+
 // The agent's features, each with its categories. A new feature adds its entry here.
 const FEATURES = {
   expense: ['stage', 'missing-data', 'stress'],
@@ -124,8 +127,8 @@ function countingAsk<F extends (...a: any[]) => Promise<any>>(ask: F, onAsk: () 
 
 // One model run for the case's single user message.
 async function runCase(c: Case, seed: number) {
-  const systemPrompt = buildMovementsSystemPrompt('es');
-  const tools = buildMovementsAgentTools('es');
+  const systemPrompt = buildMovementsSystemPrompt(LANGUAGE);
+  const tools = buildMovementsAgentTools(LANGUAGE);
   const promptTokens = estimateTokens(systemPrompt.length + JSON.stringify(tools).length);
   const stagedThisRun: DraftValues[] = [];
   const toolsCalled: string[] = [];
@@ -137,7 +140,7 @@ async function runCase(c: Case, seed: number) {
     createMovementsToolFunctions({
       stageDraft: (v) => stagedThisRun.push(v),
       getToday: () => suite.today,
-      language: 'es',
+      language: LANGUAGE,
     }),
     toolCalls,
   );
@@ -172,7 +175,7 @@ async function runCase(c: Case, seed: number) {
 
   const staged = stagedThisRun.at(-1);
   const reply = visibleContent(text);
-  const checks = checkRun(c.expect, { error, toolsCalled, toolCalls, staged, reply });
+  const checks = checkRun(c.expect, { error, toolsCalled, toolCalls, staged, reply, language: LANGUAGE });
   const warnings = runWarnings(c.expect, { toolCalls, staged });
   return { pass: checks.every((ch) => ch.pass), checks, warnings, toolsCalled, toolCalls, staged, reply, rawAnswer: text, promptTokens, turns, ms: Date.now() - started };
 }
