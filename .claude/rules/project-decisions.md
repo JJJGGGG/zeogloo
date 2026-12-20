@@ -28,7 +28,7 @@ description: Decisions that apply to the whole app (on-device processing, React 
     - It opens in a modal like the assistant's, the user's "full screen" choice; on iOS that presentation is a page sheet. (user)
     - Editing shows the amount even when amounts are masked, because the user opened that entry on purpose. (user)
 - **Decision (2026-11-27, changed 2026-12-19):** The agent handles one message at a time, with nothing carried between messages; when the item or the amount is missing, it still calls `addNewExpense` with what the user said (no amount made up), says what is missing and asks the user to say the whole expense again, instead of asking over several turns. (user, 2026-12-19: the call with a missing amount)
-  - **Why:** Multi-turn clarification was more than the small model could handle reliably, and one complete message keeps its job simple.
+  - **Why:** Multi-turn clarification was more than the small model could handle reliably, and one complete message keeps its job simple. The call with a missing amount leaves the agent fewer edge cases, and the user fewer clicks when already in the agent. (user)
   - **Implications:** Multi-turn support is an optional, last-priority step in `docs/plans/agent-improvement-plan.md` (A6).
 - **Decision (2026-12-12):** The agent runs Qwen3.5 2B with thinking off. (user)
   - **Why:** It passes 85% of the agent eval against 48% for Qwen2.5 1.5B, and Qwen2.5 3B scores about the same with a larger file.

@@ -35,9 +35,8 @@ paths:
   - **Why:** Cases from real failures keep the set close to real use, and a fixed failure that returns is a regression.
   - **Implications:** Changing a case's input or expected result makes it not comparable with older reports (`compare:agent` leaves it out).
 - **Decision (2026-12-19):** The goal is 95% accuracy for each feature and each category, read through a confidence interval whose level is 70% for now. (user)
-  - **Why:** The agent should leave few edge cases, so the user needs fewer clicks when already in the agent.
+  - **Why:** Accuracy alone ignores how many cases are behind it; the interval tells a proven row from a proven miss and from an undecided one. 70% is low confidence, and the user will raise it if there is budget.
   - **Implications:**
-    - Accuracy alone ignores how many cases are behind it; the interval tells a proven row from a proven miss and from an undecided one. 70% is low confidence, and the user will raise it if there is budget.
     - Accuracy is the share of runs that did what the case expected, amount included. Precision and recall are not used.
     - A row is ✓ if its interval is entirely above 95%, ✗ if it is entirely below, and ~ if 95% is inside it.
     - The interval is Wilson's over cases, not runs, because the 3 runs of a case are not independent; its level is one constant.
