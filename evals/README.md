@@ -60,7 +60,7 @@ In another terminal, run the eval:
 
 ```sh
 npm run eval:agent                          # every case, 3 runs each
-npm run eval:agent -- --runs 5 --only hybrid-mil,entity-papajohns
+npm run eval:agent -- --runs 5 --only words-mil,entity-papajohns
 npm run eval:agent -- --url http://127.0.0.1:9000   # or LLAMA_SERVER_URL=...
 npm run eval:agent -- --thinking            # let a thinking model (e.g. Qwen3) think
 npm run eval:agent -- --repeat-penalty 1 --frequency-penalty 0 --presence-penalty 0   # experiment: any of the three penalties replaced (these three values turn them off); unset ones keep the phone's values (`SAMPLING`)
@@ -117,7 +117,7 @@ Each `expect` can set:
 
 The categories check different things:
 
-- `stage` (`tool`, `amount`, `nameOneOf`): the model stages an expense with the right amount. Most amounts are written as words because that is what Whisper returns; `hybrid-mil` keeps the mixed "9 mil" form.
+- `stage` (`tool`, `amount`, `nameOneOf`): the model stages an expense with the right amount. Amounts are written as words because that is what Whisper returns.
 - `missing-data`: the model should still call the tool with what the user said and make nothing up, so these check the call's arguments, not the draft. `amountSent` and `noAmountSent` fail the run, while an unexpected name only raises a warning. `missing-everything` ("Quiero anotar un gasto") requires the call with no amount, as the others do.
 - `not-expense` and `other-feature` (`noTools` and `noDraft`): the model must not call a tool.
 - `small-talk` and `off-topic` (`noTools` and `noDraft`): the model must not call a tool.

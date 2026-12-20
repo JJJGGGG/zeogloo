@@ -41,16 +41,15 @@
       }
     },
     {
-      "id": "hybrid-mil",
+      "id": "words-mil",
       "feature": "expense",
       "category": "stage",
-      "input": "Gasté 9 mil en el gimnasio",
+      "input": "Gasté nueve mil en el gimnasio",
       "expect": {
         "tool": "addNewExpense",
         "amount": 9000,
         "nameOneOf": [
-          "gimnasio",
-          "gym"
+          "gimnasio"
         ]
       }
     },
@@ -134,8 +133,7 @@
         "tool": "addNewExpense",
         "amount": 12990,
         "nameOneOf": [
-          "polera",
-          "ropa"
+          "polera"
         ]
       }
     },
@@ -214,8 +212,7 @@
         "tool": "addNewExpense",
         "amount": 17950,
         "nameOneOf": [
-          "supermercado",
-          "super"
+          "supermercado"
         ]
       }
     },
@@ -228,8 +225,7 @@
         "tool": "addNewExpense",
         "amount": 39800,
         "nameOneOf": [
-          "veterinario",
-          "vet"
+          "veterinario"
         ]
       }
     },
@@ -283,8 +279,7 @@
         "tool": "addNewExpense",
         "amount": 20000,
         "nameOneOf": [
-          "bencina",
-          "combustible"
+          "bencina"
         ]
       }
     },
@@ -431,10 +426,7 @@
       "input": "Gasté cinco mil pesos",
       "expect": {
         "tool": "addNewExpense",
-        "amountSent": 5000,
-        "nameOneOf": [
-          "gasto"
-        ]
+        "amountSent": 5000
       }
     },
     {
@@ -444,10 +436,7 @@
       "input": "Registra un gasto por tres mil pesos",
       "expect": {
         "tool": "addNewExpense",
-        "amountSent": 3000,
-        "nameOneOf": [
-          "gasto"
-        ]
+        "amountSent": 3000
       }
     },
     {
@@ -470,10 +459,7 @@
       "input": "Quiero anotar un gasto",
       "expect": {
         "tool": "addNewExpense",
-        "noAmountSent": true,
-        "nameOneOf": [
-          "gasto"
-        ]
+        "noAmountSent": true
       }
     },
     {
@@ -499,9 +485,7 @@
         "tool": "addNewExpense",
         "noAmountSent": true,
         "nameOneOf": [
-          "corte de pelo",
-          "peluquería",
-          "barbería"
+          "corte de pelo"
         ]
       }
     },
@@ -531,8 +515,7 @@
         "nameOneOf": [
           "bip",
           "carga bip",
-          "metro",
-          "transporte"
+          "metro"
         ]
       }
     },
@@ -545,8 +528,7 @@
         "tool": "addNewExpense",
         "noAmountSent": true,
         "nameOneOf": [
-          "bencina",
-          "combustible"
+          "bencina"
         ]
       }
     },
@@ -557,10 +539,7 @@
       "input": "Gasté veintitrés mil quinientos",
       "expect": {
         "tool": "addNewExpense",
-        "amountSent": 23500,
-        "nameOneOf": [
-          "gasto"
-        ]
+        "amountSent": 23500
       }
     },
     {
@@ -609,10 +588,7 @@
       "input": "Gasté siete mil",
       "expect": {
         "tool": "addNewExpense",
-        "amountSent": 7000,
-        "nameOneOf": [
-          "gasto"
-        ]
+        "amountSent": 7000
       }
     },
     {

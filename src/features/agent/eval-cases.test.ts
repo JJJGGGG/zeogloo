@@ -75,8 +75,8 @@ describe('eval cases, app side', () => {
     expect(r.requests).toHaveLength(1);
   });
 
-  it('hybrid-mil: a spoken amount is sent back as an error, and the retry stages the draft', async () => {
-    const r = await run('hybrid-mil', [addNewExpenseTurn({ name: 'Gimnasio', amount: '9 mil' }), addNewExpenseTurn({ name: 'Gimnasio', amount: '9000' })]);
+  it('words-mil: a spoken amount is sent back as an error, and the retry stages the draft', async () => {
+    const r = await run('words-mil', [addNewExpenseTurn({ name: 'Gimnasio', amount: '9 mil' }), addNewExpenseTurn({ name: 'Gimnasio', amount: '9000' })]);
 
     expect(JSON.parse(requestAt(r.requests, 1).messages.at(-1)!.content)).toEqual({
       status: 'error',
