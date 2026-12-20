@@ -12,7 +12,8 @@ const Z = 1.0364; // two-sided z for a 70% level
 export type Interval = { low: number; high: number };
 export type Mark = '✓' | '~' | '✗';
 export type ScoredCase = { feature: string; category: string; passRate: number };
-export type Row = { label: string; indent: boolean; cases: number; accuracy: number; interval: Interval; mark: Mark };
+// A category row (indented) has no mark: the goal is read per feature.
+export type Row = { label: string; indent: boolean; cases: number; accuracy: number; interval: Interval; mark: Mark | null };
 
 /** Wilson score interval for a share `p` measured over `n` cases. */
 export function wilsonInterval(p: number, n: number, z = Z): Interval {
@@ -35,7 +36,7 @@ function row(label: string, indent: boolean, cases: ScoredCase[]): Row {
   // Accuracy is the mean pass rate of the unique cases; n is the number of cases, not of runs.
   const accuracy = cases.reduce((sum, c) => sum + c.passRate, 0) / cases.length;
   const interval = wilsonInterval(accuracy, cases.length);
-  return { label, indent, cases: cases.length, accuracy, interval, mark: goalMark(interval) };
+  return { label, indent, cases: cases.length, accuracy, interval, mark: indent ? null : goalMark(interval) };
 }
 
 /** One row per feature, one per category under it (in order of first appearance), then TOTAL. */
@@ -63,7 +64,7 @@ export function formatScoreTable(rows: Row[]): string {
   ];
   for (const r of rows) {
     const label = `${r.indent ? '  ' : ''}${r.label}`.padEnd(18);
-    lines.push(`${label}${String(r.cases).padStart(5)}  ${percent(r.accuracy).padStart(4)}  ${formatInterval(r.interval).padEnd(13)}  ${r.mark}`);
+    lines.push(`${label}${String(r.cases).padStart(5)}  ${percent(r.accuracy).padStart(4)}  ${formatInterval(r.interval).padEnd(13)}  ${r.mark ?? ''}`.trimEnd());
   }
   lines.push(`goal ${percent(GOAL)}: ✓ interval above   ~ ${percent(GOAL)} inside   ✗ interval below`);
   return lines.join('\n');

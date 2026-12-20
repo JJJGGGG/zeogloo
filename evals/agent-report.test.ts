@@ -56,6 +56,17 @@ describe('scoreRows', () => {
     ]);
   });
 
+  it('marks features and the total against the goal, but not categories', () => {
+    expect(scoreRows(cases).map((r) => `${r.label}:${r.mark ?? 'none'}`)).toEqual([
+      'expense:✗',
+      'stage:none',
+      'missing-data:none',
+      'none:~',
+      'not-expense:none',
+      'TOTAL:✗',
+    ]);
+  });
+
   it('uses the mean pass rate of the cases as accuracy', () => {
     expect(scoreRows(cases)[1]?.accuracy).toBeCloseTo((1 + 2 / 3) / 2);
   });
@@ -71,6 +82,13 @@ describe('formatScoreTable', () => {
     expect(table).toContain('interval: 70%');
     expect(table).toContain('TOTAL');
     expect(table).toContain('goal 95%: ✓ interval above   ~ 95% inside   ✗ interval below');
+  });
+
+  it('prints a mark on feature rows and none on category rows', () => {
+    const lines = formatScoreTable(scoreRows([{ feature: 'expense', category: 'stage', passRate: 1 }])).split('\n');
+
+    expect(lines.find((l) => l.startsWith('expense'))).toMatch(/~$/);
+    expect(lines.find((l) => l.startsWith('  stage'))).toMatch(/\d$/);
   });
 });
 

@@ -42,7 +42,7 @@ paths:
 - **Decision (2026-12-19):** A real failure becomes a case and stays in the set after it is fixed; a case's label can be changed later if it was wrong. (user)
   - **Why:** Cases from real failures keep the set close to real use, and a fixed failure that returns is a regression.
   - **Implications:** Changing a case's input or expected result makes it not comparable with older reports (`compare:agent` leaves it out).
-- **Decision (2026-12-19, changed 2026-12-19):** The goal is 95% accuracy for each feature, read through a confidence interval whose level is 70% for now; the table still lists each category as detail, but a category row does not decide the goal. (user)
+- **Decision (2026-12-19, changed 2026-12-19):** The goal is 95% accuracy for each feature, read through a confidence interval whose level is 70% for now; the table still lists each category as detail, with accuracy and interval but no mark. (user)
   - **Why:** Accuracy alone ignores how many cases are behind it; the interval tells a proven row from a proven miss and from an undecided one. 70% is low confidence, and the user will raise it if there is budget. One row per feature is simpler to read than one per category. (user)
   - **Implications:**
     - Accuracy is the share of runs that did what the case expected, amount included. Precision and recall are not used.
