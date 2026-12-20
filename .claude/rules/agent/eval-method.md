@@ -9,17 +9,15 @@ paths:
 
 # Eval method
 
-Tools and report formats named "planned" below don't exist yet.
-
 - **Decision (2026-12-19):** Every feature the agent handles has eval cases in both directions: some it must act on and some it must not, including negatives for the other features. (user)
   - **Why:** A set with only positives can't tell an agent that always acts from one that works.
   - **Implications:**
-    - Each case belongs to one feature and one category (planned: `feature` and `category` fields).
+    - Each case belongs to one feature and one category (`feature` and `category` fields).
     - A new feature brings its own cases, and the other features' cases are its negatives.
 - **Decision (2026-12-19):** After every change to a prompt, a tool description or the sampling, the user runs `eval:agent` and compares it with the previous report on the same cases, and the regressions are read case by case before the change is accepted. (user)
   - **Why:** A total can rise while a category falls, and only the cases both reports share make the comparison fair.
   - **Implications:**
-    - `compare:agent` (planned) compares two reports on their shared cases only, and lists the improved and the regressed cases; until it exists the comparison is made by hand.
+    - `compare:agent` compares two reports on their shared cases only, and lists the improved and the regressed cases.
     - Claude never runs `eval:*` scripts (`CLAUDE.md`); the user runs them and pastes the result. `compare:agent` runs no model.
     - A difference inside the confidence interval is not taken as an improvement. (Claude's addition)
 - **Decision (2026-12-19):** Each iteration changes one variable. (user)
@@ -35,10 +33,11 @@ Tools and report formats named "planned" below don't exist yet.
   - **Why:** The label must not copy the model's mistakes.
 - **Decision (2026-12-19):** A real failure becomes a case and stays in the set after it is fixed; a case's label can be changed later if it was wrong. (user)
   - **Why:** Cases from real failures keep the set close to real use, and a fixed failure that returns is a regression.
-  - **Implications:** Changing a case's input or expected result makes it not comparable with older reports (planned in `compare:agent`).
+  - **Implications:** Changing a case's input or expected result makes it not comparable with older reports (`compare:agent` leaves it out).
 - **Decision (2026-12-19):** The goal is 95% accuracy for each feature and each category, read through a confidence interval whose level is 70% for now. (user)
-  - **Why:** Accuracy alone ignores how many cases are behind it; the interval tells a proven row from a proven miss and from an undecided one. 70% is low confidence, and the user will raise it if there is budget.
+  - **Why:** The agent should leave few edge cases, so the user needs fewer clicks when already in the agent.
   - **Implications:**
+    - Accuracy alone ignores how many cases are behind it; the interval tells a proven row from a proven miss and from an undecided one. 70% is low confidence, and the user will raise it if there is budget.
     - Accuracy is the share of runs that did what the case expected, amount included. Precision and recall are not used.
     - A row is ✓ if its interval is entirely above 95%, ✗ if it is entirely below, and ~ if 95% is inside it.
     - The interval is Wilson's over cases, not runs, because the 3 runs of a case are not independent; its level is one constant.
@@ -48,4 +47,3 @@ Tools and report formats named "planned" below don't exist yet.
 ## Open items
 
 - Grading the final state instead of the process is kept in case the agent moves to several turns; today it has one.
-- The goal in `docs/benchmarks/agent-benchmark/01-baseline-improval.md` (57 of 60 on the original 20) is to be revised to fit this goal; not changed here.
