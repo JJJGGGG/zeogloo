@@ -14,6 +14,12 @@ paths:
   - **Implications:**
     - Each case belongs to one feature and one category (`feature` and `category` fields).
     - A new feature brings its own cases, and the other features' cases are its negatives.
+- **Decision (2026-12-19):** Cases for features the agent doesn't handle yet (income, savings, delete, questions about the data) are in the feature `future`, category `other-feature`, outside the `none` row and the goal. (user)
+  - **Why:** They are "don't act" cases only until each feature is built, so they must not count toward the proof that the agent doesn't act when it shouldn't.
+  - **Implications:**
+    - When a feature is built, its cases leave `future` for their own feature, with the expected result changed.
+    - `none` holds only what the agent should never act on: small talk, off-topic questions, numbers that aren't spending and noise.
+    - The `future` row is shown with its mark like the others and its cases count in `TOTAL`, but it is not part of the goal: it only checks that the model doesn't err on those messages, and it is removed as the features are built. The goal is read from the other features.
 - **Decision (2026-12-19):** After every change to a prompt, a tool description or the sampling, the user runs `eval:agent` and compares it with the previous report on the same cases, and the regressions are read case by case before the change is accepted. (user)
   - **Why:** A total can rise while a category falls, and only the cases both reports share make the comparison fair.
   - **Implications:**

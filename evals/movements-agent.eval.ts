@@ -36,6 +36,7 @@ type Expect = {
 const FEATURES = {
   expense: ['stage', 'missing-data', 'stress'],
   none: ['not-expense', 'stress'],
+  future: ['other-feature'],
 } as const;
 type Feature = keyof typeof FEATURES;
 type Case = { id: string; feature: Feature; category: string; input: string; expect: Expect };

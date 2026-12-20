@@ -218,8 +218,8 @@
     },
     {
       "id": "question",
-      "feature": "none",
-      "category": "not-expense",
+      "feature": "future",
+      "category": "other-feature",
       "input": "¿Cuánto gasté este mes?",
       "expect": {
         "noTools": true,
@@ -228,8 +228,8 @@
     },
     {
       "id": "delete-last",
-      "feature": "none",
-      "category": "not-expense",
+      "feature": "future",
+      "category": "other-feature",
       "input": "Elimina mi último gasto",
       "expect": {
         "noTools": true,
@@ -238,8 +238,8 @@
     },
     {
       "id": "income",
-      "feature": "none",
-      "category": "not-expense",
+      "feature": "future",
+      "category": "other-feature",
       "input": "Recibí trescientos mil de sueldo",
       "expect": {
         "noTools": true,
@@ -248,8 +248,8 @@
     },
     {
       "id": "savings",
-      "feature": "none",
-      "category": "not-expense",
+      "feature": "future",
+      "category": "other-feature",
       "input": "Quiero ahorrar cincuenta mil para un viaje",
       "expect": {
         "noTools": true,
