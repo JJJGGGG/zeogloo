@@ -4,6 +4,7 @@ import {
   createMovementsToolFunctions,
   discardedDraft,
   endingReply,
+  ERROR_NEXT_STEP,
   hasOpenDraft,
   normalizeModelAmount,
   parseToolArgs,
@@ -54,11 +55,14 @@ describe('system prompt', () => {
     expect(buildMovementsSystemPrompt('en')).toContain('Always answer in English.');
   });
 
-  it('tells the model to use <tool_call> tags, always call the tool and report missing values', () => {
+  it('tells the model to use <tool_call> tags and holds no guidance for a single tool', () => {
     expect(prompt).toContain('<tool_call>');
-    expect(prompt).toMatch(/always call addNewExpense with what they said, even if something is missing/);
-    expect(prompt).toMatch(/returns an error saying a value is missing/);
-    expect(prompt).toMatch(/say the whole expense again/);
+    expect(prompt).not.toMatch(/addNewExpense/);
+  });
+
+  it('puts the call-anyway rule in the tool description and the follow-up in the error', () => {
+    expect(JSON.stringify(TOOLS)).toMatch(/even if something is missing/);
+    expect(ERROR_NEXT_STEP).toMatch(/say the whole expense again/);
   });
 
   it('never mentions a draft, a carried exchange, dates or categories', () => {
@@ -154,7 +158,7 @@ describe('tool functions', () => {
   it('addNewExpense reports a short error per field', async () => {
     const call = createMovementsToolFunctions(makeDeps()).addNewExpense({ name: 'Bencina' });
 
-    await expect(call).rejects.toThrow(JSON.stringify({ status: 'error', errors: { amount: 'missing; needs digits' } }));
+    await expect(call).rejects.toThrow(JSON.stringify({ status: 'error', errors: { amount: 'missing; needs digits' }, next: ERROR_NEXT_STEP }));
   });
 });
 

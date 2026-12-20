@@ -15,6 +15,6 @@ paths:
   - **Implications:**
     - A phrase with no `→ {args}` and no speaker reads as text to say, and the model may reply with it instead of calling the tool; an example where the tool isn't called says so (`→ no call`).
     - The reasoning is an instruction, so it's written in English, in a few words, and states why the call is or isn't made, not the values again.
-    - Examples are varied (items, number formats, phrasings), so no single one gets copied.
+    - Examples are varied (items, phrasings), so no single one gets copied.
 - **Decision:** A parameter description is short: the format or unit plus one example value. Enum values are not repeated in the text.
   - **Why:** It keeps the schema small. The enum is already in the schema.

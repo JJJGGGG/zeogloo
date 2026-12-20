@@ -80,6 +80,7 @@ describe('eval cases, app side', () => {
 
     expect(JSON.parse(requestAt(r.requests, 1).messages.at(-1)!.content)).toEqual({
       status: 'error',
+      next: expect.any(String),
       errors: { amount: 'needs digits, got "9 mil"' },
     });
     // The scripted first call is rejected on purpose, so this case makes two calls.
@@ -94,6 +95,7 @@ describe('eval cases, app side', () => {
 
     expect(JSON.parse(requestAt(r.requests, 1).messages.at(-1)!.content)).toEqual({
       status: 'error',
+      next: expect.any(String),
       errors: { amount: 'missing; needs digits' },
     });
     expectMatchesCase(r);
@@ -105,6 +107,7 @@ describe('eval cases, app side', () => {
 
     expect(JSON.parse(requestAt(r.requests, 1).messages.at(-1)!.content)).toEqual({
       status: 'error',
+      next: expect.any(String),
       errors: { name: 'missing; needs 2+ chars', amount: 'missing; needs digits' },
     });
     expectMatchesCase(r);

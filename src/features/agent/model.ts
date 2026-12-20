@@ -202,7 +202,7 @@ const ADD_EXPENSE_EXAMPLES: Record<Language, string> = {
 };
 
 export function buildMovementsSystemPrompt(language: Language): string {
-  return `You record the user's expenses. Always answer in ${REPLY_LANGUAGE[language]}. Call tools inside <tool_call> tags. For an expense, always call addNewExpense with what they said, even if something is missing. If addNewExpense returns an error saying a value is missing, reply in one short sentence saying what is missing and asking the user to say the whole expense again. If the message is not an expense, reply in one short sentence without calling a tool.`;
+  return `You record the user's expenses. Always answer in ${REPLY_LANGUAGE[language]}. Call tools inside <tool_call> tags. If the message is not an expense, reply in one short sentence without calling a tool.`;
 }
 
 export function buildMovementsAgentTools(language: Language) {
@@ -212,7 +212,7 @@ export function buildMovementsAgentTools(language: Language) {
       end_in_tool_use: true,
       function: {
         name: 'addNewExpense',
-        description: `Shows the user an expense draft to confirm; does not save. Call it only if the user says they paid, bought or spent something. Not for income or questions. On success the user sees the draft; otherwise it returns status error with the missing or invalid fields. Examples: ${ADD_EXPENSE_EXAMPLES[language]}`,
+        description: `Shows the user an expense draft to confirm; does not save. Call it when the user wants to record an expense or says something cost or took money, with what they said, even if something is missing. Not for income or questions. On success the user sees the draft; otherwise it returns status error with the missing or invalid fields and what to do next. Examples: ${ADD_EXPENSE_EXAMPLES[language]}`,
         parameters: {
           type: 'object',
           properties: {
@@ -242,6 +242,9 @@ export function normalizeModelAmount(value: unknown): AmountResult {
   return parseAmount(THOUSANDS_DOTS.test(unsigned) ? unsigned.replace(/\./g, '') : unsigned);
 }
 
+// Sent with every addNewExpense error: the model gets one more turn, and this says what to do with it.
+export const ERROR_NEXT_STEP = 'Reply in one short sentence saying what is missing or invalid and asking the user to say the whole expense again.';
+
 // What each addNewExpense field needs, sent back to the model when it's invalid.
 const FIELD_NEEDS: Record<string, string> = {
   name: 'needs 2+ chars',
@@ -270,7 +273,7 @@ export function createMovementsToolFunctions({ stageDraft, getToday, language }:
         amount: amount.ok ? amount.value : NaN,
       });
 
-      // A short error per field, so the model can fix the arguments or tell the user.
+      // A short error per field, so the model can tell the user what to say again.
       if (!success) {
         const errors: Record<string, string> = {};
         for (const issue of error.issues) {
@@ -278,7 +281,7 @@ export function createMovementsToolFunctions({ stageDraft, getToday, language }:
           const given = params?.[field];
           errors[field] = given === undefined ? `missing; ${FIELD_NEEDS[field]}` : `${FIELD_NEEDS[field]}, got ${JSON.stringify(given)}`;
         }
-        throw new ToolError(JSON.stringify({ status: 'error', errors }));
+        throw new ToolError(JSON.stringify({ status: 'error', errors, next: ERROR_NEXT_STEP }));
       }
 
       stageDraft({ name: data.name, amount: data.amount, type: 'expense', category: '', date: getToday() });
