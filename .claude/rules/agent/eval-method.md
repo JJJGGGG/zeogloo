@@ -23,12 +23,14 @@ paths:
 - **Decision (2026-12-19):** Each iteration changes one variable. (user)
   - **Why:** Two changes in one run can't be told apart.
   - **Implications:** Each iteration is recorded as `agent-prompts.md` says (`docs/benchmarks/agent-benchmark/`).
-- **Decision (2026-12-19):** Eval examples are real only: none invented, and no made-up garbled Whisper transcripts. (user)
-  - **Why:** An invented input measures the writer's guess of the problems, not the agent's.
-  - **Implications:** Whisper's own errors are improved on its side, so the set doesn't try to simulate them.
+- **Decision (2026-12-19, relaxed the same day):** Eval examples are as real as possible, not strictly real, and no made-up garbled Whisper transcripts. When there are not enough real ones, the user and Claude write more together from a situation, in sentences the user would say. (user)
+  - **Why:** An invented input measures the writer's guess of the problems, not the agent's, so the set stays close to real use; but real cases alone could not fill the rows the goal needs, and a strict rule would block that. The wording is deliberately loose. (user)
+  - **Implications:**
+    - Whisper's own errors are improved on its side, so the set doesn't try to simulate them.
+    - The expected result of a written case is still agreed before the model runs on it.
 - **Decision (2026-12-19):** The set must represent the agent's problems; where a row doesn't have enough distinct problems, similar real cases are repeated. (user)
   - **Why:** More cases narrow the confidence interval, and asking for a new kind of problem in every case would make the goal unreachable.
-  - **Implications:** The repeated cases are real too.
+  - **Implications:** The repeated cases are as real as the rest of the set.
 - **Decision (2026-12-19):** The expected result of a case is written before the model runs on it. (user)
   - **Why:** The label must not copy the model's mistakes.
 - **Decision (2026-12-19):** A real failure becomes a case and stays in the set after it is fixed; a case's label can be changed later if it was wrong. (user)
