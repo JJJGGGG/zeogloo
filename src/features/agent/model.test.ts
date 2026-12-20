@@ -61,7 +61,7 @@ describe('system prompt', () => {
   });
 
   it('puts the call-anyway rule in the tool description and the fix-and-retry follow-up in the error', () => {
-    expect(JSON.stringify(TOOLS)).toMatch(/even if something is missing/);
+    expect(JSON.stringify(TOOLS)).toMatch(/even if the price is missing/);
     expect(FIX_AND_RETRY_STEP).toMatch(/do it again/);
   });
 
