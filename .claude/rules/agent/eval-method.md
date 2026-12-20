@@ -51,6 +51,9 @@ paths:
     - The interval is Wilson's over cases, not runs, because the 3 runs of a case are not independent; its level is one constant.
     - A ✓ needs spotless cases: 21 at 70% (14 at 60%, 32 at 80%, 52 at 90%, 73 at 95%); with one failure, about 53 at 70%.
     - A feature with few cases stays ~ until more cases are added; a category with few cases no longer holds the goal back.
+- **Decision (2026-12-19):** `evals/cases/movements.json` is ordered by feature, then by category, in the order of `FEATURES` in `evals/movements-agent.eval.ts`; a new case goes at the end of its category. (user)
+  - **Why:** The run prints cases, and the table lists features and categories, in file order, so an unordered file gives an unordered report.
+  - **Implications:** A new category goes into `FEATURES` and the file in the same place.
 
 ## Open items
 
