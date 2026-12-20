@@ -1,3 +1,4 @@
+import type { ZodError } from 'zod';
 import type { Language } from '@/domain/language';
 import { type AmountResult, parseAmount } from '@/domain/money';
 import { type CardState, MovementFieldsSchema, newCardState, type NewMovement } from '@/features/movements/model';
@@ -25,7 +26,6 @@ export interface JSONSchemaProperty {
   description?: string;
   enum?: string[];
   properties?: Record<string, JSONSchemaProperty>;
-  required?: string[];
 }
 
 export interface ToolDefinition {
@@ -39,7 +39,6 @@ export interface ToolDefinition {
     parameters: {
       type: 'object';
       properties: Record<string, JSONSchemaProperty>;
-      required?: string[];
     };
   };
 }
@@ -58,24 +57,14 @@ type ResolvePropType<P extends JSONSchemaProperty> =
 
 type Simplify<T> = { [Key in keyof T]: T[Key] } & {};
 
-type InferParams<
-  Props extends Record<string, JSONSchemaProperty>, 
-  RequiredList extends readonly string[] | undefined
-> = Simplify<
-  {
-    [K in keyof Props as K extends (RequiredList extends readonly string[] ? RequiredList[number] : never) ? K : never]: ResolvePropType<Props[K]>;
-  } & 
-  {
-    [K in keyof Props as K extends (RequiredList extends readonly string[] ? RequiredList[number] : never) ? never : K]?: ResolvePropType<Props[K]>;
-  }
->;
+// Every parameter is optional: the model may leave one out, and the tool reports what is missing.
+type InferParams<Props extends Record<string, JSONSchemaProperty>> = Simplify<{
+  [K in keyof Props]?: ResolvePropType<Props[K]>;
+}>;
 
 export type ToolFunctions<T extends readonly ToolDefinition[]> = {
   [Tool in T[number] as Tool['function']['name']]: (
-    params: InferParams<
-      Tool['function']['parameters']['properties'], 
-      Tool['function']['parameters']['required']
-    >
+    params: InferParams<Tool['function']['parameters']['properties']>
   ) => Promise<string>;
 };
 
@@ -243,7 +232,9 @@ export function normalizeModelAmount(value: unknown): AmountResult {
 }
 
 // Sent with every addNewExpense error: the model gets one more turn, and this says what to do with it.
-export const ERROR_NEXT_STEP = 'Reply in one short sentence saying what is missing or invalid and asking the user to say the whole expense again.';
+// A missing value only the user can give; an invalid one the model can fix itself.
+export const ASK_AGAIN_STEP = 'Reply in one short sentence saying what is missing and asking the user to say the whole expense again.';
+export const FIX_AND_RETRY_STEP = 'Fix the invalid fields and try again.';
 
 // What each addNewExpense field needs, sent back to the model when it's invalid.
 const FIELD_NEEDS: Record<string, string> = {
@@ -252,6 +243,19 @@ const FIELD_NEEDS: Record<string, string> = {
 };
 
 const DraftInputSchema = MovementFieldsSchema.pick({ name: true, amount: true });
+
+// A short error per field, so the model can fix what is invalid or tell the user what to say again.
+function draftError(params: Record<string, unknown> | undefined, issues: ZodError['issues']): ToolError {
+  const errors: Record<string, string> = {};
+  let missing = false;
+  for (const issue of issues) {
+    const field = String(issue.path[0]);
+    const given = params?.[field];
+    missing ||= given === undefined;
+    errors[field] = given === undefined ? `missing; ${FIELD_NEEDS[field]}` : `${FIELD_NEEDS[field]}, got ${JSON.stringify(given)}`;
+  }
+  return new ToolError(JSON.stringify({ status: 'error', errors, next: missing ? ASK_AGAIN_STEP : FIX_AND_RETRY_STEP }));
+}
 
 export interface MovementsToolDeps {
   // Shows the draft to the user for confirmation. Must never write to the DB.
@@ -273,16 +277,7 @@ export function createMovementsToolFunctions({ stageDraft, getToday, language }:
         amount: amount.ok ? amount.value : NaN,
       });
 
-      // A short error per field, so the model can tell the user what to say again.
-      if (!success) {
-        const errors: Record<string, string> = {};
-        for (const issue of error.issues) {
-          const field = String(issue.path[0]);
-          const given = params?.[field];
-          errors[field] = given === undefined ? `missing; ${FIELD_NEEDS[field]}` : `${FIELD_NEEDS[field]}, got ${JSON.stringify(given)}`;
-        }
-        throw new ToolError(JSON.stringify({ status: 'error', errors, next: ERROR_NEXT_STEP }));
-      }
+      if (!success) throw draftError(params, error.issues);
 
       stageDraft({ name: data.name, amount: data.amount, type: 'expense', category: '', date: getToday() });
       return STAGED_REPLY[language];

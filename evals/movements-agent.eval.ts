@@ -22,9 +22,9 @@ import { describePenalties, llamaServerAskLLM, parsePenaltyFlags, SAMPLING } fro
 type Expect = {
   tool?: string;
   amount?: number;
-  // The amount the model's first call must send, whatever the tool then did with it.
+  // The amount the model's last call must send, whatever the tool then did with it.
   amountSent?: number;
-  // The model's first call should send no amount (empty or 0 is fine); a made-up one fails the run.
+  // The model's last call should send no amount (empty or 0 is fine); a made-up one fails the run.
   noAmountSent?: boolean;
   // The name the model sent (or, without a call, the staged one) should equal one of these (case, accents,
   // spaces and punctuation ignored); anything else only raises a warning.
@@ -95,22 +95,27 @@ const short = (text: string, max = 90) => {
   return oneLine.length > max ? `${oneLine.slice(0, max)}…` : oneLine;
 };
 
-// The name the model's first call sent, as written ('' when it sent none).
-function firstCallName(toolCalls: ToolCall[]): string {
-  const value = (toolCalls[0]?.args as Record<string, unknown> | undefined)?.name;
+// The arguments of the model's last tool call: a retry after a rejected call is what counts, not the rejected one.
+function lastCallArgs(toolCalls: ToolCall[]): Record<string, unknown> | undefined {
+  return toolCalls.at(-1)?.args as Record<string, unknown> | undefined;
+}
+
+// The name the model's last call sent, as written ('' when it sent none).
+function lastCallName(toolCalls: ToolCall[]): string {
+  const value = lastCallArgs(toolCalls)?.name;
   return typeof value === 'string' ? value.trim() : '';
 }
 
-// The amount the model's first call sent, read the way the app reads it ("4.500", "$ 4500" or a number).
+// The amount the model's last call sent, read the way the app reads it ("4.500", "$ 4500" or a number).
 // Undefined when it sent none, or one the app would reject (empty, 0, decimals, letters).
 function sentAmount(toolCalls: ToolCall[]): number | undefined {
-  const result = normalizeModelAmount((toolCalls[0]?.args as Record<string, unknown> | undefined)?.amount);
+  const result = normalizeModelAmount(lastCallArgs(toolCalls)?.amount);
   return result.ok ? result.value : undefined;
 }
 
-// The amount the model's first call sent, exactly as sent (undefined when it made no call or sent none).
+// The amount the model's last call sent, exactly as sent (undefined when it made no call or sent none).
 function rawSentAmount(toolCalls: ToolCall[]): unknown {
-  return (toolCalls[0]?.args as Record<string, unknown> | undefined)?.amount;
+  return lastCallArgs(toolCalls)?.amount;
 }
 
 // "No amount": absent, null, an empty string or 0. Anything else, even one the app would reject, is an amount.
@@ -119,7 +124,7 @@ function isEmptyAmount(raw: unknown): boolean {
 }
 
 /** Checks one run. `staged` is what this run staged. */
-function checkRun(e: Expect, r: { error?: string; toolsCalled: string[]; toolCalls: ToolCall[]; staged?: DraftValues; reply: string }): Check[] {
+function checkRun(e: Expect, r: { error?: string; toolsCalled: string[]; toolCalls: ToolCall[]; staged?: DraftValues; stagedCount: number; reply: string }): Check[] {
   const { staged, reply, toolsCalled } = r;
   const called = toolsCalled.join(', ') || 'no tools';
   const checks: Check[] = [{ name: 'finished', pass: !r.error, why: `the run crashed: ${r.error}` }];
@@ -127,7 +132,7 @@ function checkRun(e: Expect, r: { error?: string; toolsCalled: string[]; toolCal
   if (e.tool)
     checks.push({ name: `calls ${e.tool}`, pass: toolsCalled.includes(e.tool), why: `should call ${e.tool}, but called ${called}` });
   if (e.amount !== undefined)
-    checks.push({ name: 'one tool call', pass: toolsCalled.length === 1, why: `should make exactly one tool call, but made ${toolsCalled.length} (${called})` });
+    checks.push({ name: 'one draft', pass: r.stagedCount <= 1, why: `should stage one draft, but staged ${r.stagedCount}` });
   if (e.amountSent !== undefined) {
     const sent = sentAmount(r.toolCalls);
     checks.push({ name: 'amount sent', pass: sent === e.amountSent, why: `the call sent amount ${sent ?? 'none'}, expected ${e.amountSent}` });
@@ -156,7 +161,7 @@ function checkRun(e: Expect, r: { error?: string; toolsCalled: string[]; toolCal
 // too much to fail a run on, and the person reading the results judges them.
 function runWarnings(e: Expect, r: { toolCalls: ToolCall[]; staged?: DraftValues }): string[] {
   const warnings: string[] = [];
-  const name = firstCallName(r.toolCalls) || r.staged?.name || '';
+  const name = lastCallName(r.toolCalls) || r.staged?.name || '';
   if (e.nameOneOf && name && !e.nameOneOf.some((n) => norm(name) === norm(n)))
     warnings.push(`name is "${name}", not one of ${e.nameOneOf.map((n) => `"${n}"`).join(', ')}`);
   return warnings;
@@ -257,7 +262,7 @@ async function runCase(c: Case, seed: number) {
 
   const staged = stagedThisRun.at(-1);
   const reply = visibleContent(text);
-  const checks = checkRun(c.expect, { error, toolsCalled, toolCalls, staged, reply });
+  const checks = checkRun(c.expect, { error, toolsCalled, toolCalls, staged, stagedCount: stagedThisRun.length, reply });
   const warnings = runWarnings(c.expect, { toolCalls, staged });
   return { pass: checks.every((ch) => ch.pass), checks, warnings, toolsCalled, toolCalls, staged, reply, rawAnswer: text, promptTokens, turns, ms: Date.now() - started };
 }

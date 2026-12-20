@@ -31,7 +31,7 @@ async function run(caseId: string, turns: ScriptedTurn[]) {
     { askLLM },
   );
   const toolsCalled = result.messages.flatMap((m) => m.tool_calls?.map((call) => call.function.name) ?? []);
-  return { expect: c.expect, staged: staged.at(-1), reply: visibleContent(result.text), toolsCalled, requests };
+  return { expect: c.expect, staged: staged.at(-1), stagedCount: staged.length, reply: visibleContent(result.text), toolsCalled, requests };
 }
 
 type Run = Awaited<ReturnType<typeof run>>;
@@ -42,8 +42,8 @@ function expectToolCallsMatch(r: Run) {
   if (e.noTools) expect(r.toolsCalled).toEqual([]);
 }
 
-function expectSingleToolCall(r: Run) {
-  if (r.expect.amount !== undefined) expect(r.toolsCalled).toHaveLength(1);
+function expectOneDraft(r: Run) {
+  if (r.expect.amount !== undefined) expect(r.stagedCount).toBeLessThanOrEqual(1);
 }
 
 function expectDraftMatches(r: Run) {
@@ -56,7 +56,7 @@ function expectDraftMatches(r: Run) {
 // the two are kept in sync by hand.
 function expectMatchesCase(r: Run) {
   expectToolCallsMatch(r);
-  expectSingleToolCall(r);
+  expectOneDraft(r);
   expectDraftMatches(r);
   expect(r.reply.length).toBeGreaterThan(0);
 }
@@ -85,8 +85,7 @@ describe('eval cases, app side', () => {
     });
     // The scripted first call is rejected on purpose, so this case makes two calls.
     expect(r.toolsCalled).toHaveLength(2);
-    expectToolCallsMatch(r);
-    expectDraftMatches(r);
+    expectMatchesCase(r);
     expect(r.reply).toBe(STAGED_REPLY.es);
   });
 

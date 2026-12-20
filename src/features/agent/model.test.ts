@@ -1,10 +1,11 @@
 import {
+  ASK_AGAIN_STEP,
   buildMovementsAgentTools,
   buildMovementsSystemPrompt,
   createMovementsToolFunctions,
   discardedDraft,
   endingReply,
-  ERROR_NEXT_STEP,
+  FIX_AND_RETRY_STEP,
   hasOpenDraft,
   normalizeModelAmount,
   parseToolArgs,
@@ -62,7 +63,8 @@ describe('system prompt', () => {
 
   it('puts the call-anyway rule in the tool description and the follow-up in the error', () => {
     expect(JSON.stringify(TOOLS)).toMatch(/even if something is missing/);
-    expect(ERROR_NEXT_STEP).toMatch(/say the whole expense again/);
+    expect(ASK_AGAIN_STEP).toMatch(/say the whole expense again/);
+    expect(FIX_AND_RETRY_STEP).toMatch(/try again/);
   });
 
   it('never mentions a draft, a carried exchange, dates or categories', () => {
@@ -158,7 +160,27 @@ describe('tool functions', () => {
   it('addNewExpense reports a short error per field', async () => {
     const call = createMovementsToolFunctions(makeDeps()).addNewExpense({ name: 'Bencina' });
 
-    await expect(call).rejects.toThrow(JSON.stringify({ status: 'error', errors: { amount: 'missing; needs digits' }, next: ERROR_NEXT_STEP }));
+    await expect(call).rejects.toThrow(JSON.stringify({ status: 'error', errors: { amount: 'missing; needs digits' }, next: ASK_AGAIN_STEP }));
+  });
+
+  it('addNewExpense asks the user again when one field is missing and another invalid', async () => {
+    const call = createMovementsToolFunctions(makeDeps()).addNewExpense({ amount: 'nueve mil' });
+
+    await expect(call).rejects.toThrow(
+      JSON.stringify({
+        status: 'error',
+        errors: { name: 'missing; needs 2+ chars', amount: 'needs digits, got "nueve mil"' },
+        next: ASK_AGAIN_STEP,
+      }),
+    );
+  });
+
+  it('addNewExpense tells the model to fix a value it sent that is invalid', async () => {
+    const call = createMovementsToolFunctions(makeDeps()).addNewExpense({ name: 'Bencina', amount: 'nueve mil' });
+
+    await expect(call).rejects.toThrow(
+      JSON.stringify({ status: 'error', errors: { amount: 'needs digits, got "nueve mil"' }, next: FIX_AND_RETRY_STEP }),
+    );
   });
 });
 

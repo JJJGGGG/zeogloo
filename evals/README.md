@@ -108,10 +108,10 @@ The names `expense` and `none` are the agent's, not the user's.
 Each `expect` can set:
 
 - `tool`: a tool the model must call.
-- `amount`: checked against the staged draft. Amounts are positive; the draft's type says it's an expense. A case with an `amount` also requires exactly one tool call: a second call fails the run even if the first draft was right, and so does a retry after a rejected call.
+- `amount`: checked against the staged draft. Amounts are positive; the draft's type says it's an expense. A case with an `amount` also requires that the run stages one draft at most: a second draft fails the run, but a retry after a rejected call is fine.
 - `nameOneOf`: names that don't raise a warning. The whole staged name must equal one of these (case, accents, spaces and punctuation ignored). A name outside the list prints a `⚠` line and is saved in the report as a warning, but it never fails a run, because names vary too much to judge by code; read them when interpreting a run.
-- `amountSent`: the amount the model's first call must send, whatever the tool then does with it (so it also works when the tool rejects the call). Used where a field is missing: the model must pass on what the user said.
-- `noAmountSent`: the first call should send no amount (absent, null, an empty string, `0` or `"0"` is fine; anything else, even an invalid amount like `1.5` or `abc`, fails the run).
+- `amountSent`: the amount the model's last call must send, whatever the tool then does with it (so it also works when the tool rejects the call). Used where a field is missing: the model must pass on what the user said.
+- `noAmountSent`: the last call should send no amount (absent, null, an empty string, `0` or `"0"` is fine; anything else, even an invalid amount like `1.5` or `abc`, fails the run).
 - `noDraft`: the model must not stage anything.
 - `noTools`: the model must not call any tool.
 
