@@ -165,3 +165,28 @@ The goal changed to one row per feature, and the set grew so each goal feature h
   - The model replied that it was not an expense for "Cargué la bip en el metro", "Pagué la luz" and "Pagué el taxi de vuelta a la casa", which are expenses with no amount.
   - `numbers-10`: a phone number staged as an expense named "Bencina" with no amount.
 - **Reading (mine):** the amount description lost the luca sentence between iterations 4 and 5, which is the only change to the prompt, and `words-large` and `large-number-09` fell from 3/3 to 0/3 in the same run. One report cannot show whether the sentence helped; the intervals overlap. The digit errors match the baseline's, where `words-large` and `large-number-09` also failed before the penalties were halved.
+
+### Iteration 6: call condition without "cost", complex-number examples
+
+- **Changed:** in the tool description, the call condition became "wants to record an expense, says they paid, bought or spent something, or says what it cost them, with what they said, even if the price is missing" (before: "…or says something cost or took money…"). The luca example gave way to two number-word examples (105,300 and 3,040,000). Commit `244bb13`.
+- **Command:** `npm run eval:agent -- --only` on eight cases, default penalties. Report `movements-2026-12-20T02-58-10-452Z.json` (8 cases, not comparable with the full set).
+- **Result:** the three missing-data cases that had fallen (`missing-amount-04`, `missing-new-01`, `missing-new-03`) went back to 3/3, and so did `large-number-09`, `stage-new-13` and `stage-new-17`. `words-large` and `stage-new-12` still failed (25900 for 25,990; 699990 for 649,990).
+- **Reading (mine):** the model reads "says something cost" as "mentions a price", so the wording, not the luca sentence, probably caused the missing-data refusals.
+
+### Iteration 7: more number examples, the conversion rule, and penalty trials
+
+- **Changed (two things at once, which I flagged as a risk):** examples 2 and 3 became 475,000 (round thousands) and 149,990 (a 990 ending); the `amount` description gained "write number words as digits, keeping every part". Commits `52d5ae9`, `0b19589`.
+- **Result (six digit cases, default penalties, `…T03-10-15-240Z.json`):** 44%, worse than iteration 6. `stage-new-13` and `stage-new-17` went from 3/3 to 0/3 (890000 for 800,000; 321000 for 312,000).
+- **Penalty trials on the same prompt (six cases, `…T03-14-05` to `…T03-17-37`):** repeat/frequency/presence 1/0/0, 1.05/0/0, 1/0.25/0, 1/0/0.2 and 1.05/0.1/0.1 all scored the same 44%, case by case. The original 1.1/0.5/0.4 scored 28%. Penalties made no difference to the digit errors with this prompt.
+- **For reference:** iteration 6's prompt with all penalties off (`…T03-01-11-015Z.json`) passed 4 of the 6 cases (67%).
+- **Looping:** the six-case runs have no stress cases, so they don't test it; the longest model answer was 29 characters. A full run with penalties off is still needed before the penalties are removed.
+
+### Iteration 8: the tool reads number words (Microsoft Recognizers)
+
+- **Changed:** `normalizeModelAmount` tries digits first and then number words in the app's language, with `@microsoft/recognizers-text-number` (`amount-words.ts`): one number must cover the whole text, so "tres lucas" and decimals stay errors. The `amount` description became "Positive pesos in words, exactly as the user said them", and the examples pass the amount in words. Commits `1d3ca9f`, `5a33c60` (the package's `browser` build exports nothing under Metro, so the file is imported by path), `4ca11ee`.
+- **Full run `…T03-34-29-010Z.json` (114 cases, default penalties), before the library was committed (prompt of `0b19589`):** `expense` 90% [84.8-93.5] ✗, `none` 98% [95.4-99.3] ✓, `future` 75% (the `savings` case staged a draft). Against iteration 5: `words-large`, `large-number-09`, `missing-amount-04` and `stage-new-12` improved; `stage-new-09` and `savings` regressed.
+- **Failing in that run:** `large-number-07` (19500 for 17,950), `stage-new-09` (15900 for 15,990), `stage-new-12`, `stage-new-13`, `stage-new-17` (wrong digits); `missing-new-01` and `-03` (an amount of "000000" and "100000" sent when the user said none); `numbers-10` (phone number) and `savings` (called the tool).
+- **Not measured:** no full run exists for the final state (library plus the words prompt, `4ca11ee`). The goal is not reached: `expense` is below 95% at the 70% interval.
+- **On the phone (user):** the conversion time is fine. In an earlier prompt the model itself turned "tres cientos noventa y seis mil noventa y ocho" into 396908, and for Whisper's "396.098" it once wrote 3998; the same "396.098" came out right another time.
+- **On the desktop (mine):** with the library, "trescientos noventa y seis mil noventa y ocho" reads as 396098 (the split spelling "tres cientos" is rejected).
+- **Open, moved to ZEO-88:** Whisper sometimes writes digits, which the case set doesn't cover. The user chose turning digits into words before the model reads them over changing the Whisper prompt; which numbers it covers and the `n2words` library (my pick, desktop-tested only) are not decided.

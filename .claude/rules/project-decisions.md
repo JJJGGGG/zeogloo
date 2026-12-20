@@ -39,6 +39,12 @@ description: Decisions that apply to the whole app (on-device processing, React 
   - **Implications:**
     - The prompt and the eval set don't mention it, and a message that uses it may stage a wrong amount, which the user fixes on the card.
     - Supporting it later is a new card with its own cases.
+- **Decision (2026-12-20):** The model passes the amount as the user said it, and the `addNewExpense` tool reads number words with the Microsoft Recognizers library, in the app's language (Spanish or English). (user)
+  - **Why:** The small model drops or swaps digits when it converts long number words to digits, and the library does it exactly with no word table of our own to keep. (Claude's reading of the runs)
+  - **Implications:**
+    - The tool reads digits first and number words only if that fails; one number must cover the whole text, so "tres lucas", amounts with decimals and split hundreds ("tres cientos") are errors the model fixes.
+    - The package's `browser` build exports nothing under Metro, so `amount-words.ts` imports its main build by path, typed by `recognizers-umd.d.ts`.
+    - Whisper sometimes writes digits ("396.098"), which reach the model as written; handling them is ZEO-88.
 - **Decision (2026-12-12):** The agent runs Qwen3.5 2B with thinking off. (user)
   - **Why:** It passes 85% of the agent eval against 48% for Qwen2.5 1.5B, and Qwen2.5 3B scores about the same with a larger file.
   - **Implications:**
