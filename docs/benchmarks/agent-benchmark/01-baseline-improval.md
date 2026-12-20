@@ -4,7 +4,7 @@ Raise the agent's accuracy on the eval to 95% with the chosen model, before new 
 
 ## Goal
 
-At least 57 of 60 runs pass on the **original 20 cases** (20 cases x 3 seeds), with the prompt and tool descriptions as they ship, and no case that passed before now fails.
+95% accuracy for each feature and each category of the eval, read through a confidence interval at 70% (the table `eval:agent` prints), with the prompt and tool descriptions as they ship. The method is in `.claude/rules/agent/eval-method.md`. This replaces the earlier goal of 57 of 60 runs on the original 20 cases, which the iterations below were measured against; the user set the new one on 2026-12-19.
 
 ## Setup
 
@@ -16,10 +16,10 @@ At least 57 of 60 runs pass on the **original 20 cases** (20 cases x 3 seeds), w
 
 ## Cases
 
-- **Original 20** (`evals/cases/movements.json`, the first 20): the cases of the baseline in `agent-benchmark.md`. The goal is measured on these.
+- **Original 20** (`evals/cases/movements.json`, the first 20): the cases of the baseline in `agent-benchmark.md`. The earlier goal (57 of 60 runs) was measured on these; the current goal covers every case, by feature and category.
 - **Added 20** (2026-12-16, commit `4fe680a`): 15 from a set written by an independent session (missing amounts, large spoken amounts, not an expense), and 5 written by Claude with amounts that are not round thousands.
 - **Stress 6** (`stress-*`, same commit): inputs that could make a model repeat itself without end (a stutter, a very long number, fillers, a long item list, a repeated greeting).
-- The added and stress cases have their own baseline below. They are not part of the goal. Their expectations are Claude's and the independent session's, not reviewed by the user.
+- The added and stress cases have their own baseline below. They were outside the earlier goal; the current one includes them. Their expectations are Claude's and the independent session's, not reviewed by the user.
 
 ## Baseline
 
