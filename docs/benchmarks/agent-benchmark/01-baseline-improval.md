@@ -161,7 +161,7 @@ The goal changed to one row per feature, and the set grew so each goal feature h
 - **Against iteration 4 on the 102 shared cases:** `expense/missing-data` 100% to 81%, `expense/stage` 95% to 88%; `none` unchanged.
 - **Regressed:** `words-large` and `large-number-09` (3/3 to 0/3), `missing-amount-04` (3/3 to 0/3), `missing-new-01` and `-03` (3/3 to 1/3).
 - **Failing:**
-  - Wrong digits in long amounts: 25900 for 25,990; 6990 for 69,990; 64990 for 649,990; 89000 for 800,000; 32000 for 312,000; 19500 for 17,950. Six of the nine new and old long amounts.
+  - Wrong digits in long amounts: 25900 for 25,990; 6990 for 69,990; 64990 for 649,990; 89000 for 800,000; 32000 for 312,000; 19500 for 17,950. Six `expense/stage` cases.
   - The model replied that it was not an expense for "Cargué la bip en el metro", "Pagué la luz" and "Pagué el taxi de vuelta a la casa", which are expenses with no amount.
   - `numbers-10`: a phone number staged as an expense named "Bencina" with no amount.
 - **Reading (mine):** the amount description lost the luca sentence between iterations 4 and 5, which is the only change to the prompt, and `words-large` and `large-number-09` fell from 3/3 to 0/3 in the same run. One report cannot show whether the sentence helped; the intervals overlap. The digit errors match the baseline's, where `words-large` and `large-number-09` also failed before the penalties were halved.
