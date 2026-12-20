@@ -55,7 +55,6 @@ Details: `.claude/rules/architecture.md`. Code rules: `.claude/rules/code-style.
 ## Testing and evals
 
 - "Tested" means tested on the phone, plus evals for agent changes.
-- `evals/`: only paths and comments may change unless explicitly allowed.
 
 ## Docs and decisions
 
