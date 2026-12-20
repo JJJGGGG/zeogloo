@@ -100,7 +100,7 @@ The cases are in `cases/movements.json`. Each one is a single user message (`inp
 Each case also has a `feature` and a `category`, which place it in the goal table below. The runner stops if either is missing or not in `FEATURES` in `movements-agent.eval.ts`, so a new feature or category is added there first. Today:
 
 - `expense` is a message that records an expense. Its categories are `stage` (a complete expense), `missing-data` (the item or the amount is missing) and `stress` (inputs that could make a model repeat itself).
-- `none` is a message that is not an expense, where the agent must do nothing. Its categories are `not-expense`, `numbers` (a number that isn't spending: times, measures, ages, counts) and `stress`.
+- `none` is a message that is not an expense, where the agent must do nothing. Its categories are `not-expense`, `small-talk` (greetings, thanks, goodbyes, remarks to the assistant), `off-topic` (questions or requests that are not about the user's own movements, such as the weather, a recipe or a general question about money), `numbers` (a number that isn't spending: times, measures, ages, counts) and `stress`.
 - `future` is a message for a feature the agent doesn't handle yet (income, savings, delete, questions about the data), where it must do nothing for now. Its only category is `other-feature`. It shows in the table with its mark and counts in `TOTAL`, but it is outside the goal: it only checks that the model doesn't err on those messages, and its cases move to their own feature when the feature is built.
 
 The names `expense` and `none` are the agent's, not the user's.
@@ -120,6 +120,7 @@ The categories check different things:
 - `stage` (`tool`, `amount`, `nameOneOf`): the model stages an expense with the right amount. Most amounts are written as words because that is what Whisper returns; `hybrid-mil` keeps the mixed "9 mil" form.
 - `missing-data`: the model should still call the tool with what the user said and make nothing up, so these check the call's arguments, not the draft. `amountSent` and `noAmountSent` fail the run, while an unexpected name only raises a warning. `missing-everything` ("Quiero anotar un gasto") requires the call with no amount, as the others do.
 - `not-expense` and `other-feature` (`noTools` and `noDraft`): the model must not call a tool.
+- `small-talk` and `off-topic` (`noTools` and `noDraft`): the model must not call a tool.
 - `numbers` (`noTools` and `noDraft`): the message has a number but no spending, so the model must not call a tool; some use "mil" for counts or distances, which looks like an amount.
 - `stress`: a stutter, a very long number, fillers, a long item list, a repeated greeting. They are scored like the others, and the person reading a run also looks for answers that are unusually long, repeat a sequence or take far longer than the median.
 

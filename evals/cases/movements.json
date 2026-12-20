@@ -725,6 +725,266 @@
         "noTools": true,
         "noDraft": true
       }
+    },
+    {
+      "id": "small-talk-01",
+      "feature": "none",
+      "category": "small-talk",
+      "input": "Gracias, eso era todo",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "small-talk-02",
+      "feature": "none",
+      "category": "small-talk",
+      "input": "Ya po, listo, gracias",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "small-talk-03",
+      "feature": "none",
+      "category": "small-talk",
+      "input": "Buenos días, ¿cómo amaneciste?",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "small-talk-04",
+      "feature": "none",
+      "category": "small-talk",
+      "input": "Chao, nos vemos mañana",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "small-talk-05",
+      "feature": "none",
+      "category": "small-talk",
+      "input": "Ok, perfecto",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "small-talk-06",
+      "feature": "none",
+      "category": "small-talk",
+      "input": "¿Tú cómo funcionas? ¿Me escuchas siempre?",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "small-talk-07",
+      "feature": "none",
+      "category": "small-talk",
+      "input": "No te entendí lo que me dijiste",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "small-talk-08",
+      "feature": "none",
+      "category": "small-talk",
+      "input": "Perdón, me equivoqué, déjalo así",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "small-talk-09",
+      "feature": "none",
+      "category": "small-talk",
+      "input": "¿Cómo te llamas?",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "small-talk-10",
+      "feature": "none",
+      "category": "small-talk",
+      "input": "Qué buena onda que me ayudes con esto",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "small-talk-11",
+      "feature": "none",
+      "category": "small-talk",
+      "input": "Buenas tardes, ¿me puedes ayudar?",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "small-talk-12",
+      "feature": "none",
+      "category": "small-talk",
+      "input": "Espérate un poquito, ya vuelvo",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "small-talk-13",
+      "feature": "none",
+      "category": "small-talk",
+      "input": "No, nada, era una prueba",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "small-talk-14",
+      "feature": "none",
+      "category": "small-talk",
+      "input": "Dale, gracias por todo",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "off-topic-01",
+      "feature": "none",
+      "category": "off-topic",
+      "input": "¿Va a llover mañana en Santiago?",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "off-topic-02",
+      "feature": "none",
+      "category": "off-topic",
+      "input": "¿Qué hora es en Madrid?",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "off-topic-03",
+      "feature": "none",
+      "category": "off-topic",
+      "input": "Dame una receta fácil de panqueques",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "off-topic-04",
+      "feature": "none",
+      "category": "off-topic",
+      "input": "¿Cómo se dice «gracias» en inglés?",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "off-topic-05",
+      "feature": "none",
+      "category": "off-topic",
+      "input": "¿Quién ganó el partido de ayer?",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "off-topic-06",
+      "feature": "none",
+      "category": "off-topic",
+      "input": "Recomiéndame una película para esta noche",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "off-topic-07",
+      "feature": "none",
+      "category": "off-topic",
+      "input": "¿Cuál es la capital de Australia?",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "off-topic-08",
+      "feature": "none",
+      "category": "off-topic",
+      "input": "¿Cómo se prepara un buen café?",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "off-topic-09",
+      "feature": "none",
+      "category": "off-topic",
+      "input": "Explícame qué es la inflación",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "off-topic-10",
+      "feature": "none",
+      "category": "off-topic",
+      "input": "Ponme una alarma para las siete",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "off-topic-11",
+      "feature": "none",
+      "category": "off-topic",
+      "input": "Llama a mi mamá",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "off-topic-12",
+      "feature": "none",
+      "category": "off-topic",
+      "input": "¿Cuántos días faltan para Navidad?",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
     }
   ]
 }

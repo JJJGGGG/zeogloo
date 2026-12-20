@@ -35,7 +35,7 @@ type Expect = {
 // The agent's features, each with its categories. A new feature adds its entry here.
 const FEATURES = {
   expense: ['stage', 'missing-data', 'stress'],
-  none: ['not-expense', 'numbers', 'stress'],
+  none: ['not-expense', 'small-talk', 'off-topic', 'numbers', 'stress'],
   future: ['other-feature'],
 } as const;
 type Feature = keyof typeof FEATURES;
