@@ -30,9 +30,15 @@ description: Decisions that apply to the whole app (on-device processing, React 
 - **Decision (2026-11-27, changed 2026-12-19):** The agent handles one message at a time, with nothing carried between messages, and always calls `addNewExpense` with what the user said, leaving a missing item or amount empty on the draft for the user to fill in on the card. (user)
   - **Why:** Multi-turn clarification was more than the small model could handle reliably, and asking the user to say the whole expense again was frustrating for the user. (user)
   - **Implications:**
+    - A message that doesn't clearly report an expense gets no call: an activity with no spending, zero pesos, or only the wish to record one. The model is right not to draft them. (user)
     - A draft with an empty name or amount can't be saved: the card refuses it until the name has 2+ characters and the amount is positive.
     - A value the model sends that can't be used (an amount that isn't a number, a name under 2 characters) comes back to the model as an error saying to fix it and call again.
     - Multi-turn support is an optional, last-priority step in `docs/plans/agent-improvement-plan.md` (A6).
+- **Decision (2026-12-19):** The agent doesn't support slang for amounts such as "lucas" or "palos"; it reads numbers written out in words. (user)
+  - **Why:** The small model added a digit to them (for example "tres lucas" came out as 3500), and Whisper only returns words, so supporting it would take prompt space and cases for little.
+  - **Implications:**
+    - The prompt and the eval set don't mention it, and a message that uses it may stage a wrong amount, which the user fixes on the card.
+    - Supporting it later is a new card with its own cases.
 - **Decision (2026-12-12):** The agent runs Qwen3.5 2B with thinking off. (user)
   - **Why:** It passes 85% of the agent eval against 48% for Qwen2.5 1.5B, and Qwen2.5 3B scores about the same with a larger file.
   - **Implications:**

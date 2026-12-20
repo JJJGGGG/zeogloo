@@ -205,7 +205,7 @@ export function buildMovementsAgentTools(language: Language) {
           type: 'object',
           properties: {
             name: { type: "string", description: "What was bought or where, as the user said it. E.g. 'Pan'." },
-            amount: { type: "string", description: "Positive pesos as digits. E.g. '4500'. 1 luca = 1000 ('nueve lucas' = '9000'); 1 palo = 1000000." },
+            amount: { type: "string", description: "Positive pesos as digits. E.g. '4500'." },
           }
         }
       }

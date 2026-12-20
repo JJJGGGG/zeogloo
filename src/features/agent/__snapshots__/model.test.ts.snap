@@ -12,7 +12,7 @@ exports[`system prompt matches the snapshot (en; review prompt changes deliberat
         "parameters": {
           "properties": {
             "amount": {
-              "description": "Positive pesos as digits. E.g. '4500'. 1 luca = 1000 ('nueve lucas' = '9000'); 1 palo = 1000000.",
+              "description": "Positive pesos as digits. E.g. '4500'.",
               "type": "string",
             },
             "name": {
@@ -41,7 +41,7 @@ exports[`system prompt matches the snapshot (es; review prompt changes deliberat
         "parameters": {
           "properties": {
             "amount": {
-              "description": "Positive pesos as digits. E.g. '4500'. 1 luca = 1000 ('nueve lucas' = '9000'); 1 palo = 1000000.",
+              "description": "Positive pesos as digits. E.g. '4500'.",
               "type": "string",
             },
             "name": {

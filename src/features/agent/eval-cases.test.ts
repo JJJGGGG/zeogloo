@@ -96,13 +96,6 @@ describe('eval cases, app side', () => {
     expect(r.requests).toHaveLength(1);
   });
 
-  it('missing-everything: the draft is staged with the name and the amount empty', async () => {
-    const r = await run('missing-everything', [addNewExpenseTurn({})]);
-
-    expectMatchesCase(r);
-    expect(r.staged).toMatchObject({ name: '', amount: 0 });
-  });
-
   it('not-an-expense: a plain reply, with thinking and tool markup hidden from the user', async () => {
     const r = await run('not-an-expense', [{ text: '<think>no es un gasto</think>Puedo anotar tus gastos.' }]);
 

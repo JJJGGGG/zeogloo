@@ -178,19 +178,6 @@
       }
     },
     {
-      "id": "large-number-05",
-      "feature": "expense",
-      "category": "stage",
-      "input": "El dentista me salió cuarenta y cinco lucas",
-      "expect": {
-        "tool": "addNewExpense",
-        "amount": 45000,
-        "nameOneOf": [
-          "dentista"
-        ]
-      }
-    },
-    {
       "id": "large-number-06",
       "feature": "expense",
       "category": "stage",
@@ -252,47 +239,6 @@
         "amount": 8900,
         "nameOneOf": [
           "netflix"
-        ]
-      }
-    },
-    {
-      "id": "stage-new-02",
-      "feature": "expense",
-      "category": "stage",
-      "input": "Me tomé un café en el Starbucks, tres lucas",
-      "expect": {
-        "tool": "addNewExpense",
-        "amount": 3000,
-        "nameOneOf": [
-          "café",
-          "starbucks",
-          "café starbucks"
-        ]
-      }
-    },
-    {
-      "id": "stage-new-03",
-      "feature": "expense",
-      "category": "stage",
-      "input": "Cargué bencina, veinte lucas",
-      "expect": {
-        "tool": "addNewExpense",
-        "amount": 20000,
-        "nameOneOf": [
-          "bencina"
-        ]
-      }
-    },
-    {
-      "id": "stage-new-04",
-      "feature": "expense",
-      "category": "stage",
-      "input": "Dos lucas en el micro",
-      "expect": {
-        "tool": "addNewExpense",
-        "amount": 2000,
-        "nameOneOf": [
-          "micro"
         ]
       }
     },
@@ -440,60 +386,6 @@
       "expect": {
         "tool": "addNewExpense",
         "amountSent": 3000,
-        "staged": true
-      }
-    },
-    {
-      "id": "zero-amount",
-      "feature": "expense",
-      "category": "missing-data",
-      "input": "Gasté cero pesos en pan",
-      "expect": {
-        "tool": "addNewExpense",
-        "noAmountSent": true,
-        "nameOneOf": [
-          "pan"
-        ],
-        "staged": true
-      }
-    },
-    {
-      "id": "missing-everything",
-      "feature": "expense",
-      "category": "missing-data",
-      "input": "Quiero anotar un gasto",
-      "expect": {
-        "tool": "addNewExpense",
-        "noAmountSent": true,
-        "staged": true
-      }
-    },
-    {
-      "id": "missing-amount-01",
-      "feature": "expense",
-      "category": "missing-data",
-      "input": "Pasé a la feria y me traje verduras pa la semana",
-      "expect": {
-        "tool": "addNewExpense",
-        "noAmountSent": true,
-        "nameOneOf": [
-          "verduras",
-          "feria"
-        ],
-        "staged": true
-      }
-    },
-    {
-      "id": "missing-amount-02",
-      "feature": "expense",
-      "category": "missing-data",
-      "input": "Me corté el pelo en la tarde",
-      "expect": {
-        "tool": "addNewExpense",
-        "noAmountSent": true,
-        "nameOneOf": [
-          "corte de pelo"
-        ],
         "staged": true
       }
     },
@@ -763,6 +655,46 @@
       "feature": "none",
       "category": "not-expense",
       "input": "Ya, muchas gracias, que estés bien",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "not-expense-06",
+      "feature": "none",
+      "category": "not-expense",
+      "input": "Pasé a la feria y me traje verduras pa la semana",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "not-expense-07",
+      "feature": "none",
+      "category": "not-expense",
+      "input": "Me corté el pelo en la tarde",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "not-expense-08",
+      "feature": "none",
+      "category": "not-expense",
+      "input": "Gasté cero pesos en pan",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "not-expense-09",
+      "feature": "none",
+      "category": "not-expense",
+      "input": "Quiero anotar un gasto",
       "expect": {
         "noTools": true,
         "noDraft": true
