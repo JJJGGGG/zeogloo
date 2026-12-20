@@ -236,15 +236,15 @@ describe('voice agent screen', () => {
     expect(await services.movements.list()).toEqual([]);
   });
 
-  it('shows the reply and no card when the model finds a value missing', async () => {
+  it('shows a card with an empty amount to fill in when the model finds the amount missing', async () => {
     mockTranscribe.mockResolvedValue({ text: 'Registra un gasto en comida', language: 'es', model: 'ggml-small.bin', ms: 1 });
-    await renderScreen(scriptedLLM([addNewExpenseTurn({ name: 'Comida' }), { text: 'Falta el monto. Dime el gasto completo.' }]).askLLM);
+    await renderScreen(scriptedLLM([addNewExpenseTurn({ name: 'Comida' })]).askLLM);
 
     await speak();
 
-    expect(await screen.findByLabelText('Asistente: Falta el monto. Dime el gasto completo.')).toBeTruthy();
-    expect(screen.queryByText('Revisa antes de guardar')).toBeNull();
-    expect(screen.getByLabelText('Mantén presionado para dictar un gasto').props.accessibilityState).toMatchObject({ disabled: false });
+    expect(await screen.findByText('Revisa antes de guardar')).toBeTruthy();
+    expect(screen.getByLabelText('Monto del gasto').props.value).toBe('');
+    expect(await services.movements.list()).toEqual([]);
   });
 
   it('shows a generic error with retry when the model fails', async () => {

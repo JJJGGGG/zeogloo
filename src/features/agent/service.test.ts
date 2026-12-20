@@ -212,12 +212,9 @@ describe('agent writes need confirmation', () => {
     expect(requests).toHaveLength(1);
   });
 
-  it('a missing amount goes back to the model, which replies', async () => {
+  it('a missing amount still stages the draft, with the amount empty', async () => {
     const deps = makeDeps();
-    const { askLLM, requests } = scriptedLLM([
-      addNewExpenseTurn({ name: 'Bencina' }),
-      { text: 'Falta el monto. Dime el gasto completo.' },
-    ]);
+    const { askLLM, requests } = scriptedLLM([addNewExpenseTurn({ name: 'Bencina' })]);
 
     const result = await runAgent(
       { systemPrompt: buildMovementsSystemPrompt('es'), tools: TOOLS, toolFunctions: createMovementsToolFunctions(deps) },
@@ -225,9 +222,24 @@ describe('agent writes need confirmation', () => {
       { askLLM },
     );
 
-    expect(deps.stageDraft).not.toHaveBeenCalled();
+    expect(deps.stageDraft).toHaveBeenCalledWith(expect.objectContaining({ name: 'Bencina', amount: 0 }));
+    expect(result.text).toBe(STAGED_REPLY.es);
+    expect(requests).toHaveLength(1);
+  });
+
+  it('an amount that is not a number goes back to the model, which fixes it', async () => {
+    const deps = makeDeps();
+    const { askLLM, requests } = scriptedLLM([addNewExpenseTurn({ name: 'Bencina', amount: 'veinte' }), addNewExpenseTurn({ name: 'Bencina', amount: '20000' })]);
+
+    const result = await runAgent(
+      { systemPrompt: buildMovementsSystemPrompt('es'), tools: TOOLS, toolFunctions: createMovementsToolFunctions(deps) },
+      'cargué bencina, veinte mil',
+      { askLLM },
+    );
+
     expect(JSON.parse(requestAt(requests, 1).messages.at(-1)!.content).status).toBe('error');
-    expect(result.text).toBe('Falta el monto. Dime el gasto completo.');
+    expect(deps.stageDraft).toHaveBeenCalledTimes(1);
+    expect(result.text).toBe(STAGED_REPLY.es);
   });
 });
 
@@ -278,10 +290,14 @@ describe('createAgentService', () => {
     expect(draft).toEqual({ name: 'Pan', amount: 5000, type: 'expense', category: '', date: '2026-11-25' });
   });
 
-  it('interpret returns the model reply and no draft when a value is missing', async () => {
-    const { agent } = setup([addNewExpenseTurn({ name: 'Bencina' }), { text: 'Falta el monto.' }], 'anota la bencina');
+  it('interpret returns a draft with the amount empty when the amount is missing', async () => {
+    const { agent } = setup([addNewExpenseTurn({ name: 'Bencina' })], 'anota la bencina');
 
-    await expect(agent.interpret(audio)).resolves.toEqual({ transcript: 'anota la bencina', reply: 'Falta el monto.', draft: undefined });
+    await expect(agent.interpret(audio)).resolves.toEqual({
+      transcript: 'anota la bencina',
+      reply: STAGED_REPLY.es,
+      draft: { name: 'Bencina', amount: 0, type: 'expense', category: '', date: '2026-11-25' },
+    });
   });
 
   it('interpret sends the model only the system prompt and the transcript', async () => {

@@ -1,4 +1,3 @@
-import type { ZodError } from 'zod';
 import type { Language } from '@/domain/language';
 import { type AmountResult, parseAmount } from '@/domain/money';
 import { type CardState, MovementFieldsSchema, newCardState, type NewMovement } from '@/features/movements/model';
@@ -57,7 +56,7 @@ type ResolvePropType<P extends JSONSchemaProperty> =
 
 type Simplify<T> = { [Key in keyof T]: T[Key] } & {};
 
-// Every parameter is optional: the model may leave one out, and the tool reports what is missing.
+// Every parameter is optional: the model may leave one out.
 type InferParams<Props extends Record<string, JSONSchemaProperty>> = Simplify<{
   [K in keyof Props]?: ResolvePropType<Props[K]>;
 }>;
@@ -186,8 +185,8 @@ export const STAGED_REPLY: Record<Language, string> = {
 // Localized example phrasings; the instructions and reasoning stay in English.
 // Never copy eval case sentences here, so the eval keeps measuring generalization.
 const ADD_EXPENSE_EXAMPLES: Record<Language, string> = {
-  es: `'me compré un jarabe para la tos por seis mil novecientos noventa' → {name:'Jarabe para la tos',amount:'6990'} (bought something with a price, so call; number words as digits); 'la entrada al museo me salió cuatro mil doscientos' → {name:'Entrada museo',amount:'4200'} (paid for a ticket, so call; keep every part of the number); 'pedí un café en Starbucks por tres mil ochocientos' → {name:'Café Starbucks',amount:'3800'} (bought something at a place, so call; keep the place in the name); 'fueron mil doscientas personas al teatro' → no call, one short reply (a count of people, not a price, so don't call); 'anota la bencina' → {name:'Bencina'} → error amount missing (a spend with no price: still call, the tool reports what's missing)`,
-  en: `'got cough syrup for six thousand nine hundred ninety' → {name:'Cough syrup',amount:'6990'} (bought something with a price, so call; number words as digits); 'the museum ticket cost me four thousand two hundred' → {name:'Museum ticket',amount:'4200'} (paid for a ticket, so call; keep every part of the number); 'got a coffee at Starbucks for three thousand eight hundred' → {name:'Coffee Starbucks',amount:'3800'} (bought something at a place, so call; keep the place in the name); 'twelve hundred people went to the theater' → no call, one short reply (a count of people, not a price, so don't call); 'log the gas' → {name:'Gas'} → error amount missing (a spend with no price: still call, the tool reports what's missing)`,
+  es: `'me compré un jarabe para la tos por seis mil novecientos noventa' → {name:'Jarabe para la tos',amount:'6990'} (bought something with a price, so call; number words as digits); 'la entrada al museo me salió cuatro mil doscientos' → {name:'Entrada museo',amount:'4200'} (paid for a ticket, so call; keep every part of the number); 'pedí un café en Starbucks por tres mil ochocientos' → {name:'Café Starbucks',amount:'3800'} (bought something at a place, so call; keep the place in the name); 'fueron mil doscientas personas al teatro' → no call, one short reply (a count of people, not a price, so don't call); 'anota la bencina' → {name:'Bencina'} (a spend with no price: still call, the user fills the amount in)`,
+  en: `'got cough syrup for six thousand nine hundred ninety' → {name:'Cough syrup',amount:'6990'} (bought something with a price, so call; number words as digits); 'the museum ticket cost me four thousand two hundred' → {name:'Museum ticket',amount:'4200'} (paid for a ticket, so call; keep every part of the number); 'got a coffee at Starbucks for three thousand eight hundred' → {name:'Coffee Starbucks',amount:'3800'} (bought something at a place, so call; keep the place in the name); 'twelve hundred people went to the theater' → no call, one short reply (a count of people, not a price, so don't call); 'log the gas' → {name:'Gas'} (a spend with no price: still call, the user fills the amount in)`,
 };
 
 export function buildMovementsSystemPrompt(language: Language): string {
@@ -201,7 +200,7 @@ export function buildMovementsAgentTools(language: Language) {
       end_in_tool_use: true,
       function: {
         name: 'addNewExpense',
-        description: `Shows the user an expense draft to confirm; does not save. Call it when the user wants to record an expense or says something cost or took money, with what they said, even if something is missing. Not for income or questions. On success the user sees the draft; otherwise it returns status error with the missing or invalid fields and what to do next. Examples: ${ADD_EXPENSE_EXAMPLES[language]}`,
+        description: `Shows the user an expense draft to confirm; does not save. Call it when the user wants to record an expense or says something cost or took money, with what they said, even if something is missing. Not for income or questions. On success the user sees the draft, with any missing name or amount left empty for the user to fill in; otherwise it returns status error with the invalid fields. Examples: ${ADD_EXPENSE_EXAMPLES[language]}`,
         parameters: {
           type: 'object',
           properties: {
@@ -232,29 +231,31 @@ export function normalizeModelAmount(value: unknown): AmountResult {
 }
 
 // Sent with every addNewExpense error: the model gets one more turn, and this says what to do with it.
-// A missing value only the user can give; an invalid one the model can fix itself.
-export const ASK_AGAIN_STEP = 'Reply in one short sentence saying what is missing and asking the user to say the whole expense again.';
-export const FIX_AND_RETRY_STEP = 'Fix the invalid fields and try again.';
+export const FIX_AND_RETRY_STEP = 'Fix it and do it again.';
 
-// What each addNewExpense field needs, sent back to the model when it's invalid.
-const FIELD_NEEDS: Record<string, string> = {
-  name: 'needs 2+ chars',
-  amount: 'needs digits',
-};
+type Read<T> = { value: T } | { error: string };
 
-const DraftInputSchema = MovementFieldsSchema.pick({ name: true, amount: true });
+// A name the model left out is empty, for the user to fill in; one it sent that is too short is an error.
+function readName(raw: unknown): Read<string> {
+  if (raw == null) return { value: '' };
+  const name = typeof raw === 'string' ? raw.trim() : raw;
+  if (name === '') return { value: '' };
+  if (MovementFieldsSchema.shape.name.safeParse(name).success) return { value: name as string };
+  return { error: `must be 2+ characters, got ${JSON.stringify(raw)}` };
+}
 
-// A short error per field, so the model can fix what is invalid or tell the user what to say again.
-function draftError(params: Record<string, unknown> | undefined, issues: ZodError['issues']): ToolError {
-  const errors: Record<string, string> = {};
-  let missing = false;
-  for (const issue of issues) {
-    const field = String(issue.path[0]);
-    const given = params?.[field];
-    missing ||= given === undefined;
-    errors[field] = given === undefined ? `missing; ${FIELD_NEEDS[field]}` : `${FIELD_NEEDS[field]}, got ${JSON.stringify(given)}`;
-  }
-  return new ToolError(JSON.stringify({ status: 'error', errors, next: missing ? ASK_AGAIN_STEP : FIX_AND_RETRY_STEP }));
+// An amount the model left out, or sent as 0, is empty (0), for the user to fill in; one that isn't a number is an error.
+function readAmount(raw: unknown): Read<number> {
+  const amount = normalizeModelAmount(raw);
+  if (amount.ok) return { value: amount.value };
+  if (amount.error === 'invalid') return { error: `must be a number, got ${JSON.stringify(raw)}` };
+  return { value: 0 };
+}
+
+// One short error per invalid field, with what to do about it.
+function invalidDraft(name: Read<string>, amount: Read<number>): ToolError {
+  const errors = { ...('error' in name && { name: name.error }), ...('error' in amount && { amount: amount.error }) };
+  return new ToolError(JSON.stringify({ status: 'error', errors, next: FIX_AND_RETRY_STEP }));
 }
 
 export interface MovementsToolDeps {
@@ -269,17 +270,11 @@ export function createMovementsToolFunctions({ stageDraft, getToday, language }:
     // Stages a draft for the user to review; nothing is written until confirmDraft().
     // The date is today and the category is left for the user; both are set in the card.
     "addNewExpense": async (params: any) => {
-      // Set the amount after the spread so the model's raw value never reaches validation;
-      // NaN makes validation report the amount.
-      const amount = normalizeModelAmount(params?.amount);
-      const { data, success, error } = DraftInputSchema.safeParse({
-        ...params,
-        amount: amount.ok ? amount.value : NaN,
-      });
+      const name = readName(params?.name);
+      const amount = readAmount(params?.amount);
+      if ('error' in name || 'error' in amount) throw invalidDraft(name, amount);
 
-      if (!success) throw draftError(params, error.issues);
-
-      stageDraft({ name: data.name, amount: data.amount, type: 'expense', category: '', date: getToday() });
+      stageDraft({ name: name.value, amount: amount.value, type: 'expense', category: '', date: getToday() });
       return STAGED_REPLY[language];
     },
   };

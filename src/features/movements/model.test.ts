@@ -185,6 +185,17 @@ describe('movement card', () => {
     expect(newCardState(values)).toEqual({ form: toMovementForm(values), open: closed, fieldErrors: {}, failure: null });
   });
 
+  it.each([
+    ['an empty amount', { amount: 0 }, { amount: true, name: false }, ''],
+    ['an empty name', { name: '' }, { amount: false, name: true }, '4500'],
+    ['nothing in it', { name: '', amount: 0 }, opened, ''],
+  ])('newCardState opens only the fields that have nothing in them (%s)', (_label, change, open, amount) => {
+    const card = newCardState({ ...values, ...change });
+
+    expect(card.open).toEqual(open);
+    expect(card.form.amount).toBe(amount);
+  });
+
   it('emptyCardState opens the inputs with everything but the date empty', () => {
     expect(emptyCardState('2026-11-25')).toEqual({
       form: { name: '', amount: '', category: '', date: '2026-11-25' },

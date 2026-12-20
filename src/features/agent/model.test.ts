@@ -1,5 +1,4 @@
 import {
-  ASK_AGAIN_STEP,
   buildMovementsAgentTools,
   buildMovementsSystemPrompt,
   createMovementsToolFunctions,
@@ -61,10 +60,9 @@ describe('system prompt', () => {
     expect(prompt).not.toMatch(/addNewExpense/);
   });
 
-  it('puts the call-anyway rule in the tool description and the follow-up in the error', () => {
+  it('puts the call-anyway rule in the tool description and the fix-and-retry follow-up in the error', () => {
     expect(JSON.stringify(TOOLS)).toMatch(/even if something is missing/);
-    expect(ASK_AGAIN_STEP).toMatch(/say the whole expense again/);
-    expect(FIX_AND_RETRY_STEP).toMatch(/try again/);
+    expect(FIX_AND_RETRY_STEP).toMatch(/do it again/);
   });
 
   it('never mentions a draft, a carried exchange, dates or categories', () => {
@@ -144,42 +142,46 @@ describe('tool functions', () => {
   });
 
   it.each([
-    ['missing amount', { name }],
-    ['spoken amount', { name, amount: 'cuatro mil' }],
-    ['missing name', { amount: '4500' }],
-    ['short name', { name: 'P', amount: '4500' }],
-    ['no params', undefined],
-  ])('addNewExpense rejects %s with a ToolError, without staging', async (_label, params) => {
+    ['missing amount', { name }, { name, amount: 0 }],
+    ['zero amount', { name, amount: '0' }, { name, amount: 0 }],
+    ['missing name', { amount: '4500' }, { name: '', amount: 4500 }],
+    ['no params', undefined, { name: '', amount: 0 }],
+  ])('addNewExpense stages a draft with the %s left empty', async (_label, params, staged) => {
     const deps = makeDeps();
-    const call = createMovementsToolFunctions(deps).addNewExpense(params as any);
+    const result = await createMovementsToolFunctions(deps).addNewExpense(params as any);
+
+    expect(deps.stageDraft).toHaveBeenCalledWith({ ...staged, type: 'expense', category: '', date: TODAY });
+    expect(result).toBe(STAGED_REPLY.es);
+  });
+
+  it.each([
+    ['spoken amount', { name, amount: 'cuatro mil' }],
+    ['short name', { name: 'P', amount: '4500' }],
+  ])('addNewExpense rejects a %s with a ToolError, without staging', async (_label, params) => {
+    const deps = makeDeps();
+    const call = createMovementsToolFunctions(deps).addNewExpense(params);
 
     await expect(call).rejects.toBeInstanceOf(ToolError);
     expect(deps.stageDraft).not.toHaveBeenCalled();
   });
 
-  it('addNewExpense reports a short error per field', async () => {
-    const call = createMovementsToolFunctions(makeDeps()).addNewExpense({ name: 'Bencina' });
+  it('addNewExpense tells the model to fix the value it sent that is invalid', async () => {
+    const call = createMovementsToolFunctions(makeDeps()).addNewExpense({ name, amount: 'nueve mil' });
 
-    await expect(call).rejects.toThrow(JSON.stringify({ status: 'error', errors: { amount: 'missing; needs digits' }, next: ASK_AGAIN_STEP }));
+    await expect(call).rejects.toThrow(
+      JSON.stringify({ status: 'error', errors: { amount: 'must be a number, got "nueve mil"' }, next: FIX_AND_RETRY_STEP }),
+    );
   });
 
-  it('addNewExpense asks the user again when one field is missing and another invalid', async () => {
-    const call = createMovementsToolFunctions(makeDeps()).addNewExpense({ amount: 'nueve mil' });
+  it('addNewExpense reports every invalid field at once', async () => {
+    const call = createMovementsToolFunctions(makeDeps()).addNewExpense({ name: 'P', amount: 'nueve mil' });
 
     await expect(call).rejects.toThrow(
       JSON.stringify({
         status: 'error',
-        errors: { name: 'missing; needs 2+ chars', amount: 'needs digits, got "nueve mil"' },
-        next: ASK_AGAIN_STEP,
+        errors: { name: 'must be 2+ characters, got "P"', amount: 'must be a number, got "nueve mil"' },
+        next: FIX_AND_RETRY_STEP,
       }),
-    );
-  });
-
-  it('addNewExpense tells the model to fix a value it sent that is invalid', async () => {
-    const call = createMovementsToolFunctions(makeDeps()).addNewExpense({ name: 'Bencina', amount: 'nueve mil' });
-
-    await expect(call).rejects.toThrow(
-      JSON.stringify({ status: 'error', errors: { amount: 'needs digits, got "nueve mil"' }, next: FIX_AND_RETRY_STEP }),
     );
   });
 });

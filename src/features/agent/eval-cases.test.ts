@@ -75,13 +75,13 @@ describe('eval cases, app side', () => {
     expect(r.requests).toHaveLength(1);
   });
 
-  it('words-mil: a spoken amount is sent back as an error, and the retry stages the draft', async () => {
+  it('words-mil: an amount that is not a number is sent back as an error, and the retry stages the draft', async () => {
     const r = await run('words-mil', [addNewExpenseTurn({ name: 'Gimnasio', amount: '9 mil' }), addNewExpenseTurn({ name: 'Gimnasio', amount: '9000' })]);
 
     expect(JSON.parse(requestAt(r.requests, 1).messages.at(-1)!.content)).toEqual({
       status: 'error',
-      next: expect.any(String),
-      errors: { amount: 'needs digits, got "9 mil"' },
+      errors: { amount: 'must be a number, got "9 mil"' },
+      next: 'Fix it and do it again.',
     });
     // The scripted first call is rejected on purpose, so this case makes two calls.
     expect(r.toolsCalled).toHaveLength(2);
@@ -89,27 +89,20 @@ describe('eval cases, app side', () => {
     expect(r.reply).toBe(STAGED_REPLY.es);
   });
 
-  it('missing-amount: the error goes back to the model and its reply is shown, with no draft', async () => {
-    const r = await run('missing-amount', [addNewExpenseTurn({ name: 'Comida' }), { text: 'Falta el monto. Dime el gasto completo.' }]);
+  it('missing-amount: the draft is staged with the amount empty', async () => {
+    const r = await run('missing-amount', [addNewExpenseTurn({ name: 'Comida' })]);
 
-    expect(JSON.parse(requestAt(r.requests, 1).messages.at(-1)!.content)).toEqual({
-      status: 'error',
-      next: expect.any(String),
-      errors: { amount: 'missing; needs digits' },
-    });
     expectMatchesCase(r);
-    expect(r.reply).toBe('Falta el monto. Dime el gasto completo.');
+    expect(r.staged).toMatchObject({ name: 'Comida', amount: 0 });
+    expect(r.reply).toBe(STAGED_REPLY.es);
+    expect(r.requests).toHaveLength(1);
   });
 
-  it('missing-everything: both fields are reported missing', async () => {
-    const r = await run('missing-everything', [addNewExpenseTurn({}), { text: '¿Qué compraste y cuánto fue?' }]);
+  it('missing-everything: the draft is staged with the name and the amount empty', async () => {
+    const r = await run('missing-everything', [addNewExpenseTurn({})]);
 
-    expect(JSON.parse(requestAt(r.requests, 1).messages.at(-1)!.content)).toEqual({
-      status: 'error',
-      next: expect.any(String),
-      errors: { name: 'missing; needs 2+ chars', amount: 'missing; needs digits' },
-    });
     expectMatchesCase(r);
+    expect(r.staged).toMatchObject({ name: '', amount: 0 });
   });
 
   it('not-an-expense: a plain reply, with thinking and tool markup hidden from the user', async () => {
