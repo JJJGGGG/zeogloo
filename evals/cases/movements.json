@@ -400,7 +400,8 @@
         "noAmountSent": true,
         "nameOneOf": [
           "comida"
-        ]
+        ],
+        "staged": true
       }
     },
     {
@@ -416,7 +417,8 @@
           "pan de panaderia",
           "pan de la panaderia",
           "pan panaderia"
-        ]
+        ],
+        "staged": true
       }
     },
     {
@@ -426,7 +428,8 @@
       "input": "Gasté cinco mil pesos",
       "expect": {
         "tool": "addNewExpense",
-        "amountSent": 5000
+        "amountSent": 5000,
+        "staged": true
       }
     },
     {
@@ -436,7 +439,8 @@
       "input": "Registra un gasto por tres mil pesos",
       "expect": {
         "tool": "addNewExpense",
-        "amountSent": 3000
+        "amountSent": 3000,
+        "staged": true
       }
     },
     {
@@ -449,7 +453,8 @@
         "noAmountSent": true,
         "nameOneOf": [
           "pan"
-        ]
+        ],
+        "staged": true
       }
     },
     {
@@ -459,7 +464,8 @@
       "input": "Quiero anotar un gasto",
       "expect": {
         "tool": "addNewExpense",
-        "noAmountSent": true
+        "noAmountSent": true,
+        "staged": true
       }
     },
     {
@@ -473,7 +479,8 @@
         "nameOneOf": [
           "verduras",
           "feria"
-        ]
+        ],
+        "staged": true
       }
     },
     {
@@ -486,7 +493,8 @@
         "noAmountSent": true,
         "nameOneOf": [
           "corte de pelo"
-        ]
+        ],
+        "staged": true
       }
     },
     {
@@ -501,7 +509,8 @@
           "comida del gato",
           "comida de gato",
           "comida gato"
-        ]
+        ],
+        "staged": true
       }
     },
     {
@@ -516,7 +525,8 @@
           "bip",
           "carga bip",
           "metro"
-        ]
+        ],
+        "staged": true
       }
     },
     {
@@ -529,7 +539,8 @@
         "noAmountSent": true,
         "nameOneOf": [
           "bencina"
-        ]
+        ],
+        "staged": true
       }
     },
     {
@@ -539,7 +550,8 @@
       "input": "Gasté veintitrés mil quinientos",
       "expect": {
         "tool": "addNewExpense",
-        "amountSent": 23500
+        "amountSent": 23500,
+        "staged": true
       }
     },
     {
@@ -552,7 +564,8 @@
         "noAmountSent": true,
         "nameOneOf": [
           "luz"
-        ]
+        ],
+        "staged": true
       }
     },
     {
@@ -565,7 +578,8 @@
         "noAmountSent": true,
         "nameOneOf": [
           "helado"
-        ]
+        ],
+        "staged": true
       }
     },
     {
@@ -578,7 +592,8 @@
         "noAmountSent": true,
         "nameOneOf": [
           "taxi"
-        ]
+        ],
+        "staged": true
       }
     },
     {
@@ -588,7 +603,8 @@
       "input": "Gasté siete mil",
       "expect": {
         "tool": "addNewExpense",
-        "amountSent": 7000
+        "amountSent": 7000,
+        "staged": true
       }
     },
     {

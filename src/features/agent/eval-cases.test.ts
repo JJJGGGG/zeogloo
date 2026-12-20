@@ -1,4 +1,5 @@
 import { addNewExpenseTurn, requestAt, scriptedLLM, type ScriptedTurn } from '@/test/fake-llm';
+import { checkRun, type Expect, type ToolCall } from '../../../evals/agent-checks';
 import suite from '../../../evals/cases/movements.json';
 import {
   buildMovementsAgentTools,
@@ -13,52 +14,49 @@ import { runAgent } from './service';
 // The app side of a few eval cases: given what a well-behaved model sends, the run must end
 // the way the case's `expect` says. The evals measure the model; these pin everything else.
 
-// `nameOneOf` is left out on purpose: staged names only raise warnings in the eval run, never fail it.
-type Expect = { tool?: string; amount?: number; noDraft?: boolean; noTools?: boolean };
-const cases = new Map(suite.cases.map((c) => [c.id, c as { id: string; input: string; expect: Expect }]));
+type Case = { id: string; input: string; expect: Expect };
+const cases = new Map(suite.cases.map((c) => [c.id, c as Case]));
+
+// Every call the model made and what the tool answered, as the eval runner records them.
+function recordCalls(fns: ReturnType<typeof createMovementsToolFunctions>, log: ToolCall[]) {
+  return {
+    addNewExpense: async (args: any) => {
+      try {
+        const result = await fns.addNewExpense(args);
+        log.push({ name: 'addNewExpense', args, result });
+        return result;
+      } catch (err) {
+        log.push({ name: 'addNewExpense', args, result: `threw: ${err instanceof Error ? err.message : String(err)}` });
+        throw err;
+      }
+    },
+  };
+}
 
 async function run(caseId: string, turns: ScriptedTurn[]) {
   const c = cases.get(caseId)!;
   const staged: DraftValues[] = [];
+  const toolCalls: ToolCall[] = [];
   const { askLLM, requests } = scriptedLLM(turns);
   const result = await runAgent(
     {
       systemPrompt: buildMovementsSystemPrompt('es'),
       tools: buildMovementsAgentTools('es'),
-      toolFunctions: createMovementsToolFunctions({ stageDraft: (v) => staged.push(v), getToday: () => suite.today, language: 'es' }),
+      toolFunctions: recordCalls(createMovementsToolFunctions({ stageDraft: (v) => staged.push(v), getToday: () => suite.today, language: 'es' }), toolCalls),
     },
     c.input,
     { askLLM },
   );
   const toolsCalled = result.messages.flatMap((m) => m.tool_calls?.map((call) => call.function.name) ?? []);
-  return { expect: c.expect, staged: staged.at(-1), stagedCount: staged.length, reply: visibleContent(result.text), toolsCalled, requests };
+  return { expect: c.expect, staged: staged.at(-1), reply: visibleContent(result.text), toolsCalled, toolCalls, requests };
 }
 
 type Run = Awaited<ReturnType<typeof run>>;
 
-function expectToolCallsMatch(r: Run) {
-  const e = r.expect;
-  if (e.tool) expect(r.toolsCalled).toContain(e.tool);
-  if (e.noTools) expect(r.toolsCalled).toEqual([]);
-}
-
-function expectOneDraft(r: Run) {
-  if (r.expect.amount !== undefined) expect(r.stagedCount).toBeLessThanOrEqual(1);
-}
-
-function expectDraftMatches(r: Run) {
-  const e = r.expect;
-  if (e.noDraft) expect(r.staged).toBeUndefined();
-  if (e.amount !== undefined) expect(r.staged?.amount).toBe(e.amount);
-}
-
-// The case's own `expect`, as assertions. Mirrors checkRun() in evals/movements-agent.eval.ts;
-// the two are kept in sync by hand.
+// The case's own `expect`, graded by the same checkRun() the eval uses (except the name warning).
 function expectMatchesCase(r: Run) {
-  expectToolCallsMatch(r);
-  expectOneDraft(r);
-  expectDraftMatches(r);
-  expect(r.reply.length).toBeGreaterThan(0);
+  const failed = checkRun(r.expect, r).filter((check) => !check.pass);
+  expect(failed).toEqual([]);
 }
 
 describe('eval cases, app side', () => {

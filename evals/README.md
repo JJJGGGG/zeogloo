@@ -108,7 +108,8 @@ The names `expense` and `none` are the agent's, not the user's.
 Each `expect` can set:
 
 - `tool`: a tool the model must call.
-- `amount`: checked against the staged draft. Amounts are positive; the draft's type says it's an expense. A case with an `amount` also requires that the run stages one draft at most: a second draft fails the run, but a retry after a rejected call is fine.
+- `amount`: checked against the staged draft. Amounts are positive; the draft's type says it's an expense. A rejected call that the model then fixes is fine, but any call after the one that staged a draft fails the run (`stops after the draft`), a second draft included.
+- `staged`: a draft must be staged, whatever it holds. A missing name or amount stays empty on the draft, so the missing-data cases use it.
 - `nameOneOf`: names that don't raise a warning. The whole staged name must equal one of these (case, accents, spaces and punctuation ignored). A name outside the list prints a `⚠` line and is saved in the report as a warning, but it never fails a run, because names vary too much to judge by code; read them when interpreting a run.
 - `amountSent`: the amount the model's last call must send, whatever the tool then does with it (so it also works when the tool rejects the call). Used where a field is missing: the model must pass on what the user said.
 - `noAmountSent`: the last call should send no amount (absent, null, an empty string, `0` or `"0"` is fine; anything else, even an invalid amount like `1.5` or `abc`, fails the run).
@@ -118,7 +119,7 @@ Each `expect` can set:
 The categories check different things:
 
 - `stage` (`tool`, `amount`, `nameOneOf`): the model stages an expense with the right amount. Amounts are written as words because that is what Whisper returns.
-- `missing-data`: the model should still call the tool with what the user said and make nothing up, so these check the call's arguments, not the draft. `amountSent` and `noAmountSent` fail the run, while an unexpected name only raises a warning. `missing-everything` ("Quiero anotar un gasto") requires the call with no amount, as the others do.
+- `missing-data`: the model should still call the tool with what the user said and make nothing up, and the draft is staged with the missing field empty (`staged`). `amountSent` and `noAmountSent` check the last call's arguments and fail the run, while an unexpected name only raises a warning. `missing-everything` ("Quiero anotar un gasto") requires a fully empty draft.
 - `not-expense` and `other-feature` (`noTools` and `noDraft`): the model must not call a tool.
 - `small-talk` and `off-topic` (`noTools` and `noDraft`): the model must not call a tool.
 - `numbers` (`noTools` and `noDraft`): the message has a number but no spending, so the model must not call a tool; some use "mil" for counts or distances, which looks like an amount.
