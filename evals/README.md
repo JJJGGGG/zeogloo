@@ -139,7 +139,7 @@ goal 95%: ✓ interval above   ~ 95% inside   ✗ interval below
 
 - `acc` is the share of runs that did what the case expected, amount included: the mean pass rate of the row's cases. Precision and recall are not used.
 - The interval is Wilson's, at a 70% level (`INTERVAL_LEVEL` in `agent-report.ts`, the one place to change it). Its n is the number of cases, not of runs, because the runs of a case are not independent.
-- The goal is 95% for every feature and category: `✓` if the whole interval is above it, `✗` if the whole interval is below, `~` if 95% is inside. A row with few cases stays `~` until more are added. The reasons are in `.claude/rules/agent/eval-method.md`.
+- The goal is 95% for every feature (`none` counts as one); the category rows are detail: `✓` if the whole interval is above it, `✗` if the whole interval is below, `~` if 95% is inside. A feature with few cases stays `~` until more are added. The reasons are in `.claude/rules/agent/eval-method.md`.
 - Each case line carries its `feature/category` (`✗ FAIL  expense/missing-data  zero-amount: …`).
 
 ## Comparing two reports

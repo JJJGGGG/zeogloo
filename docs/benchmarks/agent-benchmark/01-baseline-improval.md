@@ -4,7 +4,7 @@ Raise the agent's accuracy on the eval to 95% with the chosen model, before new 
 
 ## Goal
 
-95% accuracy for each feature and each category of the eval, read through a confidence interval at 70% (the table `eval:agent` prints), with the prompt and tool descriptions as they ship. The method is in `.claude/rules/agent/eval-method.md`. This replaces the earlier goal of 57 of 60 runs on the original 20 cases, which the iterations below were measured against; the user set the new one on 2026-12-19.
+95% accuracy for each feature of the eval (`none`, the cases where the agent must not act, counts as a feature), read through a confidence interval at 70% (the table `eval:agent` prints, which still lists each category as detail), with the prompt and tool descriptions as they ship. The method is in `.claude/rules/agent/eval-method.md`. This replaces the earlier goal of 57 of 60 runs on the original 20 cases, which the iterations below were measured against; the user set the new one on 2026-12-19 and narrowed it from each feature and category to each feature the same day.
 
 ## Setup
 
@@ -16,7 +16,7 @@ Raise the agent's accuracy on the eval to 95% with the chosen model, before new 
 
 ## Cases
 
-- **Original 20** (`evals/cases/movements.json`, the first 20): the cases of the baseline in `agent-benchmark.md`. The earlier goal (57 of 60 runs) was measured on these; the current goal covers every case, by feature and category.
+- **Original 20** (`evals/cases/movements.json`, the first 20): the cases of the baseline in `agent-benchmark.md`. The earlier goal (57 of 60 runs) was measured on these; the current goal covers every case, by feature (the table also lists categories as detail).
 - **Added 20** (2026-12-16, commit `4fe680a`): 15 from a set written by an independent session (missing amounts, large spoken amounts, not an expense), and 5 written by Claude with amounts that are not round thousands.
 - **Stress 6** (`stress-*`, same commit): inputs that could make a model repeat itself without end (a stutter, a very long number, fillers, a long item list, a repeated greeting).
 - The added and stress cases have their own baseline below. They were outside the earlier goal; the current one includes them. Their expectations are Claude's and the independent session's, not reviewed by the user.

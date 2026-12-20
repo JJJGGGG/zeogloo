@@ -34,14 +34,15 @@ paths:
 - **Decision (2026-12-19):** A real failure becomes a case and stays in the set after it is fixed; a case's label can be changed later if it was wrong. (user)
   - **Why:** Cases from real failures keep the set close to real use, and a fixed failure that returns is a regression.
   - **Implications:** Changing a case's input or expected result makes it not comparable with older reports (`compare:agent` leaves it out).
-- **Decision (2026-12-19):** The goal is 95% accuracy for each feature and each category, read through a confidence interval whose level is 70% for now. (user)
-  - **Why:** Accuracy alone ignores how many cases are behind it; the interval tells a proven row from a proven miss and from an undecided one. 70% is low confidence, and the user will raise it if there is budget.
+- **Decision (2026-12-19, changed 2026-12-19):** The goal is 95% accuracy for each feature, read through a confidence interval whose level is 70% for now; the table still lists each category as detail, but a category row does not decide the goal. (user)
+  - **Why:** Accuracy alone ignores how many cases are behind it; the interval tells a proven row from a proven miss and from an undecided one. 70% is low confidence, and the user will raise it if there is budget. One row per feature is simpler to read than one per category. (user)
   - **Implications:**
     - Accuracy is the share of runs that did what the case expected, amount included. Precision and recall are not used.
+    - `none`, the cases where the agent must not act, counts as a feature. (user)
     - A row is ✓ if its interval is entirely above 95%, ✗ if it is entirely below, and ~ if 95% is inside it.
     - The interval is Wilson's over cases, not runs, because the 3 runs of a case are not independent; its level is one constant.
     - A ✓ needs spotless cases: 21 at 70% (14 at 60%, 32 at 80%, 52 at 90%, 73 at 95%); with one failure, about 53 at 70%.
-    - A row with few cases stays ~ until more cases are added.
+    - A feature with few cases stays ~ until more cases are added; a category with few cases no longer holds the goal back.
 
 ## Open items
 
