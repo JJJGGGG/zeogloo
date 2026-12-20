@@ -54,6 +54,9 @@ paths:
 - **Decision (2026-12-19):** `evals/cases/movements.json` is ordered by feature, then by category, in the order of `FEATURES` in `evals/movements-agent.eval.ts`; a new case goes at the end of its category. (user)
   - **Why:** The run prints cases, and the table lists features and categories, in file order, so an unordered file gives an unordered report.
   - **Implications:** A new category goes into `FEATURES` and the file in the same place.
+- **Decision (2026-12-19):** A run is graded on the model's final tool call: a rejected call that the model then fixes passes, and any call after the one that staged a draft fails the run. (user)
+  - **Why:** A fixed call ends in the right draft for the user, while a second draft after the first is a wrong result.
+  - **Implications:** The arguments checks (`amountSent`, `noAmountSent`) read the last call, and the name warning too.
 
 ## Open items
 
