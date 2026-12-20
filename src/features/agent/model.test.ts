@@ -54,9 +54,10 @@ describe('system prompt', () => {
     expect(buildMovementsSystemPrompt('en')).toContain('Always answer in English.');
   });
 
-  it('tells the model to use <tool_call> tags, retry fixable errors and report missing values', () => {
+  it('tells the model to use <tool_call> tags, always call the tool and report missing values', () => {
     expect(prompt).toContain('<tool_call>');
-    expect(prompt).toMatch(/If addNewExpense returns an error you can fix/);
+    expect(prompt).toMatch(/always call addNewExpense with what they said, even if something is missing/);
+    expect(prompt).toMatch(/returns an error saying a value is missing/);
     expect(prompt).toMatch(/say the whole expense again/);
   });
 

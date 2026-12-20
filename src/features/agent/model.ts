@@ -194,15 +194,15 @@ export const STAGED_REPLY: Record<Language, string> = {
   en: 'Review the expense and confirm it.',
 };
 
-// Localized example phrasings; the instructions and reasons stay in English.
+// Localized example phrasings; the instructions and reasoning stay in English.
 // Never copy eval case sentences here, so the eval keeps measuring generalization.
 const ADD_EXPENSE_EXAMPLES: Record<Language, string> = {
-  es: `'me compré un jarabe para la tos por 6.990' → {name:'Jarabe para la tos',amount:'6990'} (the dot separates thousands); 'la entrada al museo me salió cuatro mil doscientos' → {name:'Entrada museo',amount:'4200'} (spoken number as digits, every part kept); 'pedí un café en Starbucks por 3500' → {name:'Café Starbucks',amount:'3500'} (the store name is kept); 'anota la bencina' → {name:'Bencina'} → error amount missing (call anyway; the tool reports what's missing)`,
-  en: `'got cough syrup for 6,990' → {name:'Cough syrup',amount:'6990'} (the comma separates thousands); 'the museum ticket cost me four thousand two hundred' → {name:'Museum ticket',amount:'4200'} (spoken number as digits, every part kept); 'got a coffee at Starbucks for 3500' → {name:'Coffee Starbucks',amount:'3500'} (the store name is kept); 'log the gas' → {name:'Gas'} → error amount missing (call anyway; the tool reports what's missing)`,
+  es: `'me compré un jarabe para la tos por seis mil novecientos noventa' → {name:'Jarabe para la tos',amount:'6990'} (bought something with a price, so call; number words as digits); 'la entrada al museo me salió cuatro mil doscientos' → {name:'Entrada museo',amount:'4200'} (paid for a ticket, so call; keep every part of the number); 'pedí un café en Starbucks por tres mil ochocientos' → {name:'Café Starbucks',amount:'3800'} (bought something at a place, so call; keep the place in the name); 'fueron mil doscientas personas al teatro' → no call, one short reply (a count of people, not a price, so don't call); 'anota la bencina' → {name:'Bencina'} → error amount missing (a spend with no price: still call, the tool reports what's missing)`,
+  en: `'got cough syrup for six thousand nine hundred ninety' → {name:'Cough syrup',amount:'6990'} (bought something with a price, so call; number words as digits); 'the museum ticket cost me four thousand two hundred' → {name:'Museum ticket',amount:'4200'} (paid for a ticket, so call; keep every part of the number); 'got a coffee at Starbucks for three thousand eight hundred' → {name:'Coffee Starbucks',amount:'3800'} (bought something at a place, so call; keep the place in the name); 'twelve hundred people went to the theater' → no call, one short reply (a count of people, not a price, so don't call); 'log the gas' → {name:'Gas'} → error amount missing (a spend with no price: still call, the tool reports what's missing)`,
 };
 
 export function buildMovementsSystemPrompt(language: Language): string {
-  return `You record the user's expenses. Always answer in ${REPLY_LANGUAGE[language]}. Call tools inside <tool_call> tags. When the user reports a spend, call addNewExpense with what they said, even if something is missing. If addNewExpense returns an error you can fix (a format), fix the arguments and call it again; if a value is missing, reply in one short sentence saying what is missing and asking the user to say the whole expense again. If the message is not an expense, reply in one short sentence without calling a tool.`;
+  return `You record the user's expenses. Always answer in ${REPLY_LANGUAGE[language]}. Call tools inside <tool_call> tags. For an expense, always call addNewExpense with what they said, even if something is missing. If addNewExpense returns an error saying a value is missing, reply in one short sentence saying what is missing and asking the user to say the whole expense again. If the message is not an expense, reply in one short sentence without calling a tool.`;
 }
 
 export function buildMovementsAgentTools(language: Language) {
@@ -212,12 +212,12 @@ export function buildMovementsAgentTools(language: Language) {
       end_in_tool_use: true,
       function: {
         name: 'addNewExpense',
-        description: `Shows the user an expense draft to confirm; does not save. Call it when the user reports a spend. Not for income or questions. On success the user sees the draft; otherwise it returns status error with the missing or invalid fields. Examples: ${ADD_EXPENSE_EXAMPLES[language]}`,
+        description: `Shows the user an expense draft to confirm; does not save. Call it only if the user says they paid, bought or spent something. Not for income or questions. On success the user sees the draft; otherwise it returns status error with the missing or invalid fields. Examples: ${ADD_EXPENSE_EXAMPLES[language]}`,
         parameters: {
           type: 'object',
           properties: {
-            name: { type: "string", description: "What was bought or where, as the user said it, 2+ chars. E.g. 'Pan'." },
-            amount: { type: "string", description: "Positive pesos as digits. E.g. '4500'." },
+            name: { type: "string", description: "What was bought or where, as the user said it. E.g. 'Pan'." },
+            amount: { type: "string", description: "Positive pesos as digits. E.g. '4500'. 1 luca = 1000 ('nueve lucas' = '9000'); 1 palo = 1000000." },
           }
         }
       }
