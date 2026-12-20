@@ -1,4 +1,4 @@
-import { Culture, recognizeNumber } from '@microsoft/recognizers-text-number';
+import { Culture, recognizeNumber } from '@microsoft/recognizers-text-number/dist/recognizers-text-number.umd.js';
 
 import type { Language } from '@/domain/language';
 
