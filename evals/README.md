@@ -1,6 +1,6 @@
 # Evals
 
-- Agent evals (this page): `npm run eval:agent`. When to rerun them and the results so far are in `docs/benchmarks/agent-benchmark.md`.
+- Agent evals (this page): `npm run eval:agent`, and `npm run compare:agent` to compare two of its reports. When to rerun them and the results so far are in `docs/benchmarks/agent-benchmark.md`.
 - Whisper benchmark: `npm run eval:whisper` and `npm run eval:whisper:add`, documented in `docs/benchmarks/whisper-benchmark.md`.
 
 # Agent evals (real model)
@@ -97,7 +97,12 @@ The summary gives the score, the average and median time per run (desktop; only 
 
 The cases are in `cases/movements.json`. Each one is a single user message (`input`) and an `expect`; nothing is carried between messages, as in the app. `today` is fixed (2026-11-25) and is the date of every staged draft. The cases of the earlier, larger agent (dates, categories, last movement, multi-turn) are archived in `cases/legacy/movements-full-agent.json`.
 
-Each case also has a `feature` and a `category` (`expense`: `stage`, `missing-data`, `stress`; `none`: `not-expense`, `stress`). The runner stops if either is missing or not in `FEATURES` in `movements-agent.eval.ts`.
+Each case also has a `feature` and a `category`, which place it in the goal table below. The runner stops if either is missing or not in `FEATURES` in `movements-agent.eval.ts`, so a new feature or category is added there first. Today:
+
+- `expense` is a message that records an expense. Its categories are `stage` (a complete expense), `missing-data` (the item or the amount is missing) and `stress` (inputs that could make a model repeat itself).
+- `none` is a message that is not an expense, where the agent must do nothing. Its categories are `not-expense` and `stress`.
+
+The names `expense` and `none` are the agent's, not the user's.
 
 Each `expect` can set:
 
@@ -109,11 +114,49 @@ Each `expect` can set:
 - `noDraft`: the model must not stage anything.
 - `noTools`: the model must not call any tool.
 
-The cases fall in four groups (the first three are described here; the fourth is below): stage an expense (`tool`, `amount`, `nameOneOf`), missing information (the model should still call the tool with what the user said and make nothing up, so these check the call's arguments, not the draft; `amountSent` and `noAmountSent` fail the run, while an unexpected name only raises a warning; `missing-everything` requires the call with no amount, as the others do), and not an expense (`noTools` and `noDraft`). Most amounts are written as words because that is what Whisper returns; `hybrid-mil` keeps the mixed "9 mil" form.
+The categories check different things:
 
-The fourth group, `stress-*`, holds inputs that could make a model repeat itself without end: a stutter, a very long number, fillers, a long item list, a repeated greeting. They are scored like the others but reported apart from them, and the person reading a run also looks for answers that are unusually long, repeat a sequence or take far longer than the median. The original 20 cases (the ids listed before the `large-number-*` ones in `cases/movements.json`) keep their own score; the cases added after them (2026-12-16, ZEO-74) have a separate baseline (see "Adding a feature" in `docs/benchmarks/agent-benchmark.md`).
+- `stage` (`tool`, `amount`, `nameOneOf`): the model stages an expense with the right amount. Most amounts are written as words because that is what Whisper returns; `hybrid-mil` keeps the mixed "9 mil" form.
+- `missing-data`: the model should still call the tool with what the user said and make nothing up, so these check the call's arguments, not the draft. `amountSent` and `noAmountSent` fail the run, while an unexpected name only raises a warning. `missing-everything` ("Quiero anotar un gasto") requires the call with no amount, as the others do.
+- `not-expense` (`noTools` and `noDraft`): the model must not call a tool.
+- `stress`: a stutter, a very long number, fillers, a long item list, a repeated greeting. They are scored like the others, and the person reading a run also looks for answers that are unusually long, repeat a sequence or take far longer than the median.
 
 Every run also checks that it finished and that the visible reply isn't empty.
+
+## Goal table
+
+At the end of every run the eval prints a table with one row per feature, one per category under it, and a `TOTAL`:
+
+```
+interval: 70%
+                  cases   acc  70% interval  goal
+expense              35   92%  86–96         ~
+  stage              18   96%  89–99         ~
+  missing-data       12   83%  70–92         ✗
+TOTAL                46   92%  87–95         ~
+goal 95%: ✓ interval above   ~ 95% inside   ✗ interval below
+```
+
+- `acc` is the share of runs that did what the case expected, amount included: the mean pass rate of the row's cases. Precision and recall are not used.
+- The interval is Wilson's, at a 70% level (`INTERVAL_LEVEL` in `agent-report.ts`, the one place to change it). Its n is the number of cases, not of runs, because the runs of a case are not independent.
+- The goal is 95% for every feature and category: `✓` if the whole interval is above it, `✗` if the whole interval is below, `~` if 95% is inside. A row with few cases stays `~` until more are added. The reasons are in `.claude/rules/agent/eval-method.md`.
+- Each case line carries its `feature/category` (`✗ FAIL  expense/missing-data  zero-amount: …`).
+
+## Comparing two reports
+
+```sh
+npm run compare:agent                          # the two latest agent reports in evals/results/
+npm run compare:agent -- before.json now.json  # or two files
+```
+
+It runs no model. It compares only the cases both reports share: the same id, and the same `input` and `expect` (a hash of both is saved in each report and recomputed for older ones). A case that changed category but not its `input` or `expect` is compared and counted in its new category. Reports older than the per-case `input` and `expect` can't be compared and are skipped.
+
+The output has:
+
+- A `before` / `now` / `Δ` table per feature and category, with `≈` where the 70% intervals of before and now overlap, so the difference is not taken as real. The `TOTAL` row shows both intervals. The line `N shared of M cases` says how much of the newer report was compared.
+- Two lists, `improved` and `regressed`, with the case and its runs (`0/3 → 3/3`). A `~` marks a change of one run only. Read the regressions case by case before accepting a change.
+
+New, removed, moved and changed-`expect` cases are not printed. They are saved with the rest in `evals/results/compare-<date>.json`.
 
 ## Prompt size
 
