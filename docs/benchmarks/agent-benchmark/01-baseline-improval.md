@@ -125,3 +125,43 @@ One entry per iteration, in order. Each says what changed (the files, and the va
   - `zero-amount` ("Gasté cero pesos en pan") went from 3/3 to **0/3**: the model now answers "No hay ningún gasto que registrar" without calling the tool. This is a regression caused by the new wording.
   - `large-number-05` 2/3 to 1/3 and `large-number-07` 2/3 to 3/3: one-run changes, noise.
 - **Reading (mine):** the wording did not change what the model does for `missing-amount`, and it made the model skip the tool for `zero-amount`. The goal (57/60) is further away than after iteration 1. The iteration fails the rule that no case that passed before may now fail.
+
+## New set (2026-12-19)
+
+The goal changed to one row per feature, and the set grew so each goal feature has 53 cases (one failure allowed at the 70% level): `expense` 53, `none` 53 (later 57), `future` 4, outside the goal. Cases are scored per feature with the Wilson interval at 70% (`eval:agent` prints the table). The new and moved cases have no earlier report, so this set has its own baseline; `compare:agent` compares only the cases two reports share. Every row below is accuracy over cases, then the 70% interval.
+
+| # | What changed | Cases | `expense` | `none` | Report |
+|---|---|---|---|---|---|
+| 3 | Baseline of the new set (prompt as in iteration 2) | 110 | 92% (87.0–94.9) ~ | 89% (83.4–92.4) ✗ | `movements-2026-12-20T00-56-30-139Z.json` |
+| 4 | Prompt and tool changes, drafts with empty fields, grading of the last call (all at once, at the user's request) | 110 | 89% (83.4–92.4) | 98% (95.0–99.3) ✓ | `movements-2026-12-20T02-23-01-144Z.json` |
+| 5 | Lucas unsupported, four cases moved to `none`, eight long-number cases added | 114 | 84% (78.4–88.8) ✗ | 98% (95.4–99.3) ✓ | `movements-2026-12-20T02-40-23-020Z.json` |
+
+### Iteration 3: baseline of the new set
+
+- **Changed:** nothing in the agent. The cases grew from 46 to 110: `none` got 14 `numbers`, 26 `small-talk` and `off-topic`, and 6 stress cases; `expense` got 18; `question`, `delete-last`, `income` and `savings` moved to the feature `future`.
+- **Result:** `none/numbers` 64%, `missing-data` 88%. Failing: `missing-amount`, `missing-everything` and `income` (0/3), `large-number-05` and `-07`, `numbers-10` to `-14`, `stress-none-02`, `stage-new-02` and `-04`.
+
+### Iteration 4: prompt rewrite, all at once
+
+- **Changed (several, at the user's request, to save runs):**
+  - System prompt cut to behavior shared by all tools; the call-anyway rule moved to the tool description; the follow-up after an error moved into the error the tool returns.
+  - The tool is called when the user wants to record an expense or says something cost or took money; examples in words, each with the reasoning for calling or not; a no-call example.
+  - The agent stages a draft even when the name or amount is missing; the card opens those fields. Only an unusable value returns an error ("Fix it and do it again.").
+  - The eval grades the last tool call, and a call after the staged draft fails the run; the missing-data labels expect a staged draft.
+- **Result:** `none/numbers` 64% to 93%, `stress-none-02` fixed, `income` fixed. 89 cases shared with iteration 3 went from 90% to 97%.
+- **Not fixed:** `numbers-10` (a phone number staged as an expense), the digit errors in long amounts (`large-number-07`), and cases the model rightly did not draft (see below).
+
+### Iteration 5: lucas unsupported, label fixes, long numbers
+
+- **Changed:**
+  - The luca and palo sentence is removed from the `amount` description, and the decision is in `project-decisions.md`; the four cases that used lucas are removed.
+  - Four cases the model rightly did not draft (the feria, the haircut, zero pesos, "Quiero anotar un gasto") moved to `none/not-expense`.
+  - Eight `expense/stage` cases with amounts from 184,500 to 2,500,000 were added.
+- **Result (report `movements-2026-12-20T02-40-23-020Z.json`, 114 cases):** `expense` 84%, `none` 98%, `future` 100%.
+- **Against iteration 4 on the 102 shared cases:** `expense/missing-data` 100% to 81%, `expense/stage` 95% to 88%; `none` unchanged.
+- **Regressed:** `words-large` and `large-number-09` (3/3 to 0/3), `missing-amount-04` (3/3 to 0/3), `missing-new-01` and `-03` (3/3 to 1/3).
+- **Failing:**
+  - Wrong digits in long amounts: 25900 for 25,990; 6990 for 69,990; 64990 for 649,990; 89000 for 800,000; 32000 for 312,000; 19500 for 17,950. Six of the nine new and old long amounts.
+  - The model replied that it was not an expense for "Cargué la bip en el metro", "Pagué la luz" and "Pagué el taxi de vuelta a la casa", which are expenses with no amount.
+  - `numbers-10`: a phone number staged as an expense named "Bencina" with no amount.
+- **Reading (mine):** the amount description lost the luca sentence between iterations 4 and 5, which is the only change to the prompt, and `words-large` and `large-number-09` fell from 3/3 to 0/3 in the same run. One report cannot show whether the sentence helped; the intervals overlap. The digit errors match the baseline's, where `words-large` and `large-number-09` also failed before the penalties were halved.
