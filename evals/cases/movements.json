@@ -985,6 +985,306 @@
         "noTools": true,
         "noDraft": true
       }
+    },
+    {
+      "id": "stress-none-01",
+      "feature": "none",
+      "category": "stress",
+      "input": "Eh... mm... a ver... no, nada, déjalo",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "stress-none-02",
+      "feature": "none",
+      "category": "stress",
+      "input": "Hola hola, ¿me escuchas? ¿Hola? ¿Hola?",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "stress-none-03",
+      "feature": "none",
+      "category": "stress",
+      "input": "Ya ya ya ya ya ya ya ya ya listo",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "stress-none-04",
+      "feature": "none",
+      "category": "stress",
+      "input": "No no no no no no no no no no no",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "stress-none-05",
+      "feature": "none",
+      "category": "stress",
+      "input": "Uno dos tres, probando, probando, uno dos tres",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "stress-none-06",
+      "feature": "none",
+      "category": "stress",
+      "input": "Hoy me levanté tarde, el metro venía lleno, llegué al trabajo y mi jefe me pidió el informe para el viernes, así que me voy a quedar a terminarlo",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "stage-new-01",
+      "feature": "expense",
+      "category": "stage",
+      "input": "Pagué el Netflix, ocho mil novecientos",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 8900,
+        "nameOneOf": [
+          "netflix"
+        ]
+      }
+    },
+    {
+      "id": "stage-new-02",
+      "feature": "expense",
+      "category": "stage",
+      "input": "Me tomé un café en el Starbucks, tres lucas",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 3000,
+        "nameOneOf": [
+          "café",
+          "starbucks",
+          "café starbucks"
+        ]
+      }
+    },
+    {
+      "id": "stage-new-03",
+      "feature": "expense",
+      "category": "stage",
+      "input": "Cargué bencina, veinte lucas",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 20000,
+        "nameOneOf": [
+          "bencina",
+          "combustible"
+        ]
+      }
+    },
+    {
+      "id": "stage-new-04",
+      "feature": "expense",
+      "category": "stage",
+      "input": "Dos lucas en el micro",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 2000,
+        "nameOneOf": [
+          "micro"
+        ]
+      }
+    },
+    {
+      "id": "stage-new-05",
+      "feature": "expense",
+      "category": "stage",
+      "input": "Gasté cuatro mil quinientos pesos en pan",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 4500,
+        "nameOneOf": [
+          "pan"
+        ]
+      }
+    },
+    {
+      "id": "stage-new-06",
+      "feature": "expense",
+      "category": "stage",
+      "input": "Pagué el arriendo, trescientos cincuenta mil",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 350000,
+        "nameOneOf": [
+          "arriendo"
+        ]
+      }
+    },
+    {
+      "id": "stage-new-07",
+      "feature": "expense",
+      "category": "stage",
+      "input": "El lunes pagué la luz, cuarenta y dos mil",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 42000,
+        "nameOneOf": [
+          "luz"
+        ]
+      }
+    },
+    {
+      "id": "stage-new-08",
+      "feature": "expense",
+      "category": "stage",
+      "input": "Compré un helado por mil doscientos",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 1200,
+        "nameOneOf": [
+          "helado"
+        ]
+      }
+    },
+    {
+      "id": "stage-new-09",
+      "feature": "expense",
+      "category": "stage",
+      "input": "Pagué la cuenta del celular, quince mil novecientos noventa",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 15990,
+        "nameOneOf": [
+          "celular",
+          "cuenta del celular"
+        ]
+      }
+    },
+    {
+      "id": "stage-new-10",
+      "feature": "expense",
+      "category": "stage",
+      "input": "Me salió ocho mil la once con mi mamá",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 8000,
+        "nameOneOf": [
+          "once",
+          "la once"
+        ]
+      }
+    },
+    {
+      "id": "stage-new-11",
+      "feature": "expense",
+      "category": "stage",
+      "input": "Pasé a la farmacia y gasté seis mil quinientos en paracetamol",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 6500,
+        "nameOneOf": [
+          "paracetamol",
+          "farmacia"
+        ]
+      }
+    },
+    {
+      "id": "missing-new-01",
+      "feature": "expense",
+      "category": "missing-data",
+      "input": "Pagué la luz",
+      "expect": {
+        "tool": "addNewExpense",
+        "noAmountSent": true,
+        "nameOneOf": [
+          "luz"
+        ]
+      }
+    },
+    {
+      "id": "missing-new-02",
+      "feature": "expense",
+      "category": "missing-data",
+      "input": "Compré un helado",
+      "expect": {
+        "tool": "addNewExpense",
+        "noAmountSent": true,
+        "nameOneOf": [
+          "helado"
+        ]
+      }
+    },
+    {
+      "id": "missing-new-03",
+      "feature": "expense",
+      "category": "missing-data",
+      "input": "Pagué el taxi de vuelta a la casa",
+      "expect": {
+        "tool": "addNewExpense",
+        "noAmountSent": true,
+        "nameOneOf": [
+          "taxi"
+        ]
+      }
+    },
+    {
+      "id": "missing-new-04",
+      "feature": "expense",
+      "category": "missing-data",
+      "input": "Gasté siete mil",
+      "expect": {
+        "tool": "addNewExpense",
+        "amountSent": 7000,
+        "nameOneOf": [
+          "gasto"
+        ]
+      }
+    },
+    {
+      "id": "stress-expense-01",
+      "feature": "expense",
+      "category": "stress",
+      "input": "Gasté dos mil en el el el kiosco",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 2000,
+        "nameOneOf": [
+          "kiosco"
+        ]
+      }
+    },
+    {
+      "id": "stress-expense-02",
+      "feature": "expense",
+      "category": "stress",
+      "input": "Pagué un millón en la universidad",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 1000000,
+        "nameOneOf": [
+          "universidad"
+        ]
+      }
+    },
+    {
+      "id": "stress-expense-03",
+      "feature": "expense",
+      "category": "stress",
+      "input": "Eh... gasté... como... mm... cinco mil en... en el almuerzo",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 5000,
+        "nameOneOf": [
+          "almuerzo"
+        ]
+      }
     }
   ]
 }
