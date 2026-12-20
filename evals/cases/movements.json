@@ -337,6 +337,116 @@
       }
     },
     {
+      "id": "stage-new-12",
+      "feature": "expense",
+      "category": "stage",
+      "input": "Compré un notebook en seiscientos cuarenta y nueve mil novecientos noventa",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 649990,
+        "nameOneOf": [
+          "notebook"
+        ]
+      }
+    },
+    {
+      "id": "stage-new-13",
+      "feature": "expense",
+      "category": "stage",
+      "input": "Pagué la matrícula del colegio, ochocientos mil",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 800000,
+        "nameOneOf": [
+          "matrícula",
+          "matrícula del colegio"
+        ]
+      }
+    },
+    {
+      "id": "stage-new-14",
+      "feature": "expense",
+      "category": "stage",
+      "input": "Me cobraron un millón doscientos mil por arreglar el techo",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 1200000,
+        "nameOneOf": [
+          "techo",
+          "arreglo del techo"
+        ]
+      }
+    },
+    {
+      "id": "stage-new-15",
+      "feature": "expense",
+      "category": "stage",
+      "input": "Pagamos el seguro del auto, ciento ochenta y cuatro mil quinientos",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 184500,
+        "nameOneOf": [
+          "seguro del auto",
+          "seguro"
+        ]
+      }
+    },
+    {
+      "id": "stage-new-16",
+      "feature": "expense",
+      "category": "stage",
+      "input": "Compré un pasaje a Punta Arenas por doscientos treinta y cinco mil novecientos",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 235900,
+        "nameOneOf": [
+          "pasaje",
+          "pasaje a punta arenas"
+        ]
+      }
+    },
+    {
+      "id": "stage-new-17",
+      "feature": "expense",
+      "category": "stage",
+      "input": "El arreglo del refrigerador salió trescientos doce mil",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 312000,
+        "nameOneOf": [
+          "refrigerador",
+          "arreglo del refrigerador"
+        ]
+      }
+    },
+    {
+      "id": "stage-new-18",
+      "feature": "expense",
+      "category": "stage",
+      "input": "Pagué el dividendo, cuatrocientos noventa y ocho mil trescientos cuarenta",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 498340,
+        "nameOneOf": [
+          "dividendo"
+        ]
+      }
+    },
+    {
+      "id": "stage-new-19",
+      "feature": "expense",
+      "category": "stage",
+      "input": "Gasté dos millones quinientos mil en remodelar el baño",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 2500000,
+        "nameOneOf": [
+          "baño",
+          "remodelación del baño"
+        ]
+      }
+    },
+    {
       "id": "missing-amount",
       "feature": "expense",
       "category": "missing-data",
