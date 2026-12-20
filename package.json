@@ -71,6 +71,7 @@
     "test:hooks": "node --test '.claude/hooks/**/*.test.mjs'",
     "test": "npm run test:hooks && jest",
     "eval:agent": "tsx evals/movements-agent.eval.ts",
+    "compare:agent": "tsx evals/compare-agent.ts",
     "eval:whisper": "tsx evals/whisper/whisper.eval.ts",
     "eval:whisper:add": "tsx evals/whisper/add-clips.ts",
     "prepare": "husky"
