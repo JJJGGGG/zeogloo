@@ -246,4 +246,7 @@ The goal changed to one row per feature, and the set grew so each goal feature h
 - **Changed (commit `f6fa007`):** the `amount` parameter went from text to a number, described as "Only the price the user said, in pesos, as digits; leave it out if they said none." Number words are no longer read, the comma grouping and trailing "pesos" of iteration 12 are removed (dot thousands in text stay), and the error says "must be the price in digits".
 - **Why (user):** the number examples may have been what confused the conversion earlier.
 - **Watch:** a number written with a thousands dot, such as 4.000, arrives as 4 (found in review, not seen in a run).
-- **Result:** pending the run.
+- **Result (`movements-2026-12-26T21-07-15-493Z.json`, 120 cases):** `expense` 87.0% [81.8-90.9] ✗, `none` 94.7% [90.8-97.1] ~, `future` 100%. 328 of 360 runs.
+- **Against iteration 11 on all 120 cases:** 91% to 91%. The eight format failures passed; wrong digits came back (`words-large`, `large-number-07`, `stage-new-12`, `-13`, `-17`, `missing-item-large`, `chile-micro`: 25900 for 25,990, 890 for 800, 64999090 for 649,990).
+- **Against iteration 9 on 112 shared cases:** 96% to 92%.
+- **Reading (mine):** with no examples in the prompt the model still converts long amounts wrong, so the examples were not what caused the digit errors.
