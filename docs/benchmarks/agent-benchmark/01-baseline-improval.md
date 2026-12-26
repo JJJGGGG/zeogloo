@@ -201,3 +201,11 @@ The goal changed to one row per feature, and the set grew so each goal feature h
 - **On the phone (user):** the conversion time is fine. In an earlier prompt the model itself turned "tres cientos noventa y seis mil noventa y ocho" into 396908, and for Whisper's "396.098" it once wrote 3998; the same "396.098" came out right another time.
 - **On the desktop (mine):** with the library, "trescientos noventa y seis mil noventa y ocho" reads as 396098 (the split spelling "tres cientos" is rejected).
 - **Open, moved to ZEO-88:** Whisper sometimes writes digits, which the case set doesn't cover. The user chose turning digits into words before the model reads them over changing the Whisper prompt; which numbers it covers and the `n2words` library (my pick, desktop-tested only) are not decided.
+
+### Iteration 9: a paid-with-no-price example, leave the amount out
+
+- **Changed (two edits at once, at the user's request):** the no-price example `'anota la bencina'` became `'pagué el internet'` (in English, `'log the gas'` became `'paid the internet bill'`), and the `amount` description gained "leave it out if they said none". Commit `6b5979e`.
+- **Aimed at:** `missing-new-01` and `missing-amount-04`.
+- **Read with care:** the new example is close to `missing-new-01` ("Pagué la luz"), so a pass there says less about other phrasings. No example asks to note a spend without a payment verb any more, so check the cases that do.
+- **Not changed:** the parser stays strict for `stress-fillers`; the user finds a looser one difficult to maintain.
+- **Result:** pending the run.
