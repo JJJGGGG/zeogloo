@@ -12,8 +12,8 @@ exports[`system prompt matches the snapshot (en; review prompt changes deliberat
         "parameters": {
           "properties": {
             "amount": {
-              "description": "Only the price the user said, in pesos, copied as said, in words or digits; leave it out if they said none.",
-              "type": "string",
+              "description": "Only the price the user said, in pesos, as digits; leave it out if they said none.",
+              "type": "number",
             },
             "name": {
               "description": "What was bought or where, as the user said it.",
@@ -41,8 +41,8 @@ exports[`system prompt matches the snapshot (es; review prompt changes deliberat
         "parameters": {
           "properties": {
             "amount": {
-              "description": "Only the price the user said, in pesos, copied as said, in words or digits; leave it out if they said none.",
-              "type": "string",
+              "description": "Only the price the user said, in pesos, as digits; leave it out if they said none.",
+              "type": "number",
             },
             "name": {
               "description": "What was bought or where, as the user said it.",

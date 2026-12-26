@@ -2,8 +2,6 @@ import type { Language } from '@/domain/language';
 import { type AmountResult, CURRENCY_NAME, parseAmount } from '@/domain/money';
 import { type CardState, MovementFieldsSchema, newCardState, type NewMovement } from '@/features/movements/model';
 
-import { amountFromWords } from './amount-words';
-
 // The voice agent's pure parts: types, the movements prompt and tool, and the decisions
 // runAgent (service.ts) makes after each model turn. No React, I/O or native imports,
 // so it also runs in the desktop evals.
@@ -201,7 +199,7 @@ export function buildMovementsAgentTools(_language: Language) {
           type: 'object',
           properties: {
             name: { type: "string", description: "What was bought or where, as the user said it." },
-            amount: { type: "string", description: `Only the price the user said, in ${CURRENCY_NAME}, copied as said, in words or digits; leave it out if they said none.` },
+            amount: { type: "number", description: `Only the price the user said, in ${CURRENCY_NAME}, as digits; leave it out if they said none.` },
           }
         }
       }
@@ -209,37 +207,25 @@ export function buildMovementsAgentTools(_language: Language) {
   ] as const;
 }
 
-// Dots or commas grouping every three digits are thousands separators ("4.500", "1,000,000"); pesos have no
-// decimals, so any other dot or comma makes the digits invalid. One number uses one of the two.
-const GROUPED_THOUSANDS = /^\d{1,3}([.,])\d{3}(\1\d{3})*$/;
-// Digits with separators are never number words: the word reader would take "2350.00" as 2350.
-const DIGITS_AND_SEPARATORS = /^[\d.,]+$/;
-const TRAILING_CURRENCY = /\s+(de\s+)?pesos?$/i;
+// Dots grouping every three digits are thousands separators ("4.500"); any other dot is a decimal point.
+const THOUSANDS_DOTS = /^\d{1,3}(\.\d{3})+$/;
 
 /**
- * Reads the amount the model sent, which may be a number, text like "$ 4.500" or "-4500", or number words
- * ("ochocientos mil"), as whole pesos. The sign is dropped (the movement type says whether it's an expense);
- * decimals, other text and 0 are rejected.
+ * Reads the amount the model sent, which may be a number or digits in text like "$ 4.500" or "-4500", as whole
+ * pesos. The sign is dropped (the movement type says whether it's an expense); decimals, other text (number words
+ * included) and 0 are rejected. The language is unused while number words aren't read (iteration 13, ZEO-74).
  */
-export function normalizeModelAmount(value: unknown, language: Language): AmountResult {
+export function normalizeModelAmount(value: unknown, _language: Language): AmountResult {
   if (value == null) return { ok: false, error: 'empty' };
   if (typeof value === 'number') {
     return Number.isInteger(value) ? parseAmount(String(Math.abs(value))) : { ok: false, error: 'invalid' };
   }
-  return typeof value === 'string' ? parseAmountText(value, language) : { ok: false, error: 'invalid' };
+  return typeof value === 'string' ? parseAmountText(value) : { ok: false, error: 'invalid' };
 }
 
-function parseAmountText(value: string, language: Language): AmountResult {
-  const unsigned = value.trim().replace(/^-/, '').replace(/^\$\s*/, '').replace(TRAILING_CURRENCY, '');
-  const digits = parseAmount(GROUPED_THOUSANDS.test(unsigned) ? unsigned.replace(/[.,]/g, '') : unsigned);
-  if (digits.ok || digits.error !== 'invalid' || DIGITS_AND_SEPARATORS.test(unsigned)) return digits;
-  return parseSpokenAmount(unsigned, language) ?? digits;
-}
-
-// The digits parse failed, so the text may be number words; undefined when it isn't.
-function parseSpokenAmount(text: string, language: Language): AmountResult | undefined {
-  const spoken = amountFromWords(text, language);
-  return spoken === undefined ? undefined : parseAmount(String(spoken));
+function parseAmountText(value: string): AmountResult {
+  const unsigned = value.trim().replace(/^-/, '').replace(/^\$\s*/, '');
+  return parseAmount(THOUSANDS_DOTS.test(unsigned) ? unsigned.replace(/\./g, '') : unsigned);
 }
 
 // Sent with every addNewExpense error: the model gets one more turn, and this says what to do with it.
@@ -260,7 +246,7 @@ function readName(raw: unknown): Read<string> {
 function readAmount(raw: unknown, language: Language): Read<number> {
   const amount = normalizeModelAmount(raw, language);
   if (amount.ok) return { value: amount.value };
-  if (amount.error === 'invalid') return { error: `must be only the price the user said, got ${JSON.stringify(raw)}` };
+  if (amount.error === 'invalid') return { error: `must be the price in digits, got ${JSON.stringify(raw)}` };
   return { value: 0 };
 }
 
