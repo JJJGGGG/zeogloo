@@ -230,4 +230,5 @@ The goal changed to one row per feature, and the set grew so each goal feature h
 
 - **Changed (commit `d084d17`):** the `amount` description went from "Only the price the user said, copied as said, …" to "Only the price the user said, in Chilean pesos, copied as said, …".
 - **Aimed at:** the amounts sent with another currency or format in iteration 10.
+- **Changed again after a run the user stopped (commit `598ef5a`):** "in Chilean pesos" became "in pesos", because the model sent "4500 pesos chilenos" as the amount. The word comes from a `CURRENCY_NAME` constant, so a currency setting can change it later.
 - **Result:** pending the run.
