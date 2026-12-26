@@ -186,7 +186,18 @@ The goal changed to one row per feature, and the set grew so each goal feature h
 - **Changed:** `normalizeModelAmount` tries digits first and then number words in the app's language, with `@microsoft/recognizers-text-number` (`amount-words.ts`): one number must cover the whole text, so "tres lucas" and decimals stay errors. The `amount` description became "Positive pesos in words, exactly as the user said them", and the examples pass the amount in words. Commits `1d3ca9f`, `5a33c60` (the package's `browser` build exports nothing under Metro, so the file is imported by path), `4ca11ee`.
 - **Full run `…T03-34-29-010Z.json` (114 cases, default penalties), before the library was committed (prompt of `0b19589`):** `expense` 90% [84.8-93.5] ✗, `none` 98% [95.4-99.3] ✓, `future` 75% (the `savings` case staged a draft). Against iteration 5: `words-large`, `large-number-09`, `missing-amount-04` and `stage-new-12` improved; `stage-new-09` and `savings` regressed.
 - **Failing in that run:** `large-number-07` (19500 for 17,950), `stage-new-09` (15900 for 15,990), `stage-new-12`, `stage-new-13`, `stage-new-17` (wrong digits); `missing-new-01` and `-03` (an amount of "000000" and "100000" sent when the user said none); `numbers-10` (phone number) and `savings` (called the tool).
-- **Not measured:** no full run exists for the final state (library plus the words prompt, `4ca11ee`). The goal is not reached: `expense` is below 95% at the 70% interval.
+- **Full run of the final state (`…T04-28-43-549Z.json`, 114 cases, default penalties; matched to `4ca11ee` by its time):** `expense` 94% [90.1-96.8] ~, `none` 98% [94.5-99.0] ~, `future` 75% (outside the goal). Neither goal row is proven.
+- **Against the run above on the 114 cases:** `expense/stage` 87% to 100%, `expense/missing-data` 92% to 81%, `expense/stress` 100% to 92%.
+- **Improved:** `large-number-07`, `stage-new-09`, `-12`, `-13`, `-17`, `missing-new-03` and `savings`.
+- **Regressed:** `missing-amount-04` and `income` (3/3 to 0/3), `missing-new-01` (2/3 to 0/3), `stress-fillers` (3/3 to 1/3), `missing-new-04` and `not-expense-08` (3/3 to 2/3).
+- **Failing:**
+  - `missing-amount-04` ("Cargué la bip en el metro"): no call; the model answers that there is no expense with a price.
+  - `missing-new-01` ("Pagué la luz"): the model invents a long amount in words that can't be read; one run repeated it until the step limit.
+  - `stress-fillers`: sends "dos mil en el metro" as the amount, and after the error asks the user instead of calling again.
+  - `missing-new-04` ("Gasté siete mil"): one run sent the amount as the name and no amount.
+  - `not-expense-08` (zero pesos): one run drafted it.
+  - `numbers-10` (a phone number): drafted as "Bencina", the item in one of the examples.
+  - `income`: drafted as an expense.
 - **On the phone (user):** the conversion time is fine. In an earlier prompt the model itself turned "tres cientos noventa y seis mil noventa y ocho" into 396908, and for Whisper's "396.098" it once wrote 3998; the same "396.098" came out right another time.
 - **On the desktop (mine):** with the library, "trescientos noventa y seis mil noventa y ocho" reads as 396098 (the split spelling "tres cientos" is rejected).
 - **Open, moved to ZEO-88:** Whisper sometimes writes digits, which the case set doesn't cover. The user chose turning digits into words before the model reads them over changing the Whisper prompt; which numbers it covers and the `n2words` library (my pick, desktop-tested only) are not decided.
