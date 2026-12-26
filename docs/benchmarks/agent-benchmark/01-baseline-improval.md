@@ -252,3 +252,9 @@ The goal changed to one row per feature, and the set grew so each goal feature h
 - **Reading (mine):** with no examples in the prompt the model still converts long amounts wrong, so the examples were not what caused the digit errors.
 
 Iteration 13 was reverted at the user's request (commit `65741cf`). The code is back to iteration 11's prompt with iteration 12's parser, a pair that has not been run.
+
+### Iteration 14: converter only, no comma thousands
+
+- **Changed (commit `b8fb89a`; prompt as in iteration 11):** commas no longer group thousands (dots do); a trailing "pesos", "de pesos" or "en pesos" is removed before reading; digits with any other separator never go to the word reader.
+- **Not changed:** the user did not take a proposed `amount` wording that asked for words.
+- **Result:** pending the run.
