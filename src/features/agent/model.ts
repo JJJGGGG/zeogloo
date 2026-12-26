@@ -201,7 +201,7 @@ export function buildMovementsAgentTools(_language: Language) {
           type: 'object',
           properties: {
             name: { type: "string", description: "What was bought or where, as the user said it." },
-            amount: { type: "string", description: "Positive pesos in words, exactly as the user said them; leave it out if they said none." },
+            amount: { type: "string", description: "Only the price the user said, copied as said, in words or digits; leave it out if they said none." },
           }
         }
       }
@@ -256,7 +256,7 @@ function readName(raw: unknown): Read<string> {
 function readAmount(raw: unknown, language: Language): Read<number> {
   const amount = normalizeModelAmount(raw, language);
   if (amount.ok) return { value: amount.value };
-  if (amount.error === 'invalid') return { error: `must be a number, got ${JSON.stringify(raw)}` };
+  if (amount.error === 'invalid') return { error: `must be only the price the user said, got ${JSON.stringify(raw)}` };
   return { value: 0 };
 }
 

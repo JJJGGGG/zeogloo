@@ -180,7 +180,7 @@ describe('tool functions', () => {
     const call = createMovementsToolFunctions(makeDeps()).addNewExpense({ name, amount: 'nueve lucas' });
 
     await expect(call).rejects.toThrow(
-      JSON.stringify({ status: 'error', errors: { amount: 'must be a number, got "nueve lucas"' }, next: FIX_AND_RETRY_STEP }),
+      JSON.stringify({ status: 'error', errors: { amount: 'must be only the price the user said, got "nueve lucas"' }, next: FIX_AND_RETRY_STEP }),
     );
   });
 
@@ -190,7 +190,7 @@ describe('tool functions', () => {
     await expect(call).rejects.toThrow(
       JSON.stringify({
         status: 'error',
-        errors: { name: 'must be 2+ characters, got "P"', amount: 'must be a number, got "nueve lucas"' },
+        errors: { name: 'must be 2+ characters, got "P"', amount: 'must be only the price the user said, got "nueve lucas"' },
         next: FIX_AND_RETRY_STEP,
       }),
     );
