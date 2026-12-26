@@ -11,8 +11,6 @@ describe('amountFromWords', () => {
     ['dos millones quinientos mil', 2500000],
     ['cien mil', 100000],
     ['mil', 1000],
-    ['un peso', 1],
-    ['cinco mil pesos', 5000],
     ['  tres mil quinientos ', 3500],
   ])('reads %j in Spanish as %d', (text, expected) => {
     expect(amountFromWords(text, 'es')).toBe(expected);

@@ -355,6 +355,7 @@ describe('normalizeModelAmount', () => {
     [4500],
     ['4500'],
     ['4.500'],
+    ['4,500'],
     ['$4.500'],
     ['$ 4.500'],
     [-4500],
@@ -370,7 +371,24 @@ describe('normalizeModelAmount', () => {
   });
 
   it.each([
+    ['39,800 pesos', 39800],
+    ['1,000,000', 1000000],
+    ['1,234,567 pesos', 1234567],
+    ['4.500 Pesos', 4500],
+    ['1000 de pesos', 1000],
+  ])('reads grouped digits and a trailing currency: %p -> %d', (value, expected) => {
+    expect(normalizeModelAmount(value, 'es')).toEqual({ ok: true, value: expected });
+  });
+
+  it.each(['1,5', '4,50', '1,0000', '1.000,000', '2350.00', '1,000,000 USD'])('rejects %p', (value) => {
+    expect(normalizeModelAmount(value, 'es')).toEqual({ ok: false, error: 'invalid' });
+  });
+
+  it.each([
     ['es', 'ochocientos mil', 800000],
+    ['es', 'diez millones de pesos', 10000000],
+    ['es', 'cinco mil pesos', 5000],
+    ['es', 'un peso', 1],
     ['es', 'cuatro mil', 4000],
     ['es', '9 mil', 9000],
     ['es', '4 500', 4500],
@@ -398,7 +416,6 @@ describe('normalizeModelAmount', () => {
     ['45.50'],
     [45.5],
     ['4.5'],
-    ['4,500'],
     ['4500abc'],
     ['--4500'],
     ['4 5 0 0'],

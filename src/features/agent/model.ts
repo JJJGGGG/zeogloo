@@ -209,8 +209,12 @@ export function buildMovementsAgentTools(_language: Language) {
   ] as const;
 }
 
-// Dots grouping every three digits are thousands separators ("4.500"); any other dot is a decimal point.
-const THOUSANDS_DOTS = /^\d{1,3}(\.\d{3})+$/;
+// Dots or commas grouping every three digits are thousands separators ("4.500", "1,000,000"); pesos have no
+// decimals, so any other dot or comma makes the digits invalid. One number uses one of the two.
+const GROUPED_THOUSANDS = /^\d{1,3}([.,])\d{3}(\1\d{3})*$/;
+// Digits with separators are never number words: the word reader would take "2350.00" as 2350.
+const DIGITS_AND_SEPARATORS = /^[\d.,]+$/;
+const TRAILING_CURRENCY = /\s+(de\s+)?pesos?$/i;
 
 /**
  * Reads the amount the model sent, which may be a number, text like "$ 4.500" or "-4500", or number words
@@ -226,9 +230,9 @@ export function normalizeModelAmount(value: unknown, language: Language): Amount
 }
 
 function parseAmountText(value: string, language: Language): AmountResult {
-  const unsigned = value.trim().replace(/^-/, '').replace(/^\$\s*/, '');
-  const digits = parseAmount(THOUSANDS_DOTS.test(unsigned) ? unsigned.replace(/\./g, '') : unsigned);
-  if (digits.ok || digits.error !== 'invalid') return digits;
+  const unsigned = value.trim().replace(/^-/, '').replace(/^\$\s*/, '').replace(TRAILING_CURRENCY, '');
+  const digits = parseAmount(GROUPED_THOUSANDS.test(unsigned) ? unsigned.replace(/[.,]/g, '') : unsigned);
+  if (digits.ok || digits.error !== 'invalid' || DIGITS_AND_SEPARATORS.test(unsigned)) return digits;
   return parseSpokenAmount(unsigned, language) ?? digits;
 }
 
