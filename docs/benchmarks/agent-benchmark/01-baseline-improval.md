@@ -208,4 +208,7 @@ The goal changed to one row per feature, and the set grew so each goal feature h
 - **Aimed at:** `missing-new-01` and `missing-amount-04`.
 - **Read with care:** the new example is close to `missing-new-01` ("Pagué la luz"), so a pass there says less about other phrasings. No example asks to note a spend without a payment verb any more, so check the cases that do.
 - **Not changed:** the parser stays strict for `stress-fillers`; the user finds a looser one difficult to maintain.
-- **Result:** pending the run.
+- **Result (`movements-2026-12-26T14-33-29-585Z.json`, 114 cases, default penalties):** `expense` 96% [91.7-97.7] ~, `none` 96% [93.0-98.3] ~, `future` 50% (outside the goal). Neither goal row moved to a pass; all runs went from 326 to 323 of 342.
+- **Improved:** `missing-new-01` (0/3 to 3/3), `stress-fillers` (1/3 to 3/3), `missing-new-04` (2/3 to 3/3).
+- **Regressed:** `missing-item-large` and `stage-new-10` (3/3 to 1/3), `not-expense-08` (2/3 to 0/3), `savings` (3/3 to 0/3).
+- **Reading (mine):** the failing runs of `missing-item-large` put the amount in `name` and left `amount` out, and `not-expense-08` now leaves the zero out and drafts it, which fits the "leave it out" sentence. With two edits in one run this is not shown. `missing-amount-04` is still 0/3.
