@@ -225,3 +225,9 @@ The goal changed to one row per feature, and the set grew so each goal feature h
 - **Against iteration 9 on the 112 shared cases:** `expense` 97% to 87%, `none` 98% to 93%, `future` 50% to 100%; 3 cases improved, 12 regressed.
 - **Failures seen:** amounts as "ciento veinte mil euros", "1,000,000 USD", "39,800" or "quinze mil…"; the description's own text sent as the amount (`missing-amount-verb`); "Me corté el pelo", the feria and the photos drafted; the amount put in `name`.
 - **Chile cases:** all passed but `chile-marraquetas` (2/3, "quinientos mil pesos"), both bip top-ups included.
+
+### Iteration 11: the amount is in Chilean pesos
+
+- **Changed (commit `d084d17`):** the `amount` description went from "Only the price the user said, copied as said, …" to "Only the price the user said, in Chilean pesos, copied as said, …".
+- **Aimed at:** the amounts sent with another currency or format in iteration 10.
+- **Result:** pending the run.
