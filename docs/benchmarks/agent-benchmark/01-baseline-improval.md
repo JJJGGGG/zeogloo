@@ -263,4 +263,7 @@ Iteration 13 was reverted at the user's request (commit `65741cf`). The code is 
 
 - **Changed (commit `2f4483b`):** an amount whose commas group thousands now returns `remove the comma from "…"`; other unreadable amounts, decimal commas included, keep the old error. The rest is iteration 14, which was not run on its own.
 - **Probed before (3 seeds each):** "9,000" came back as "9000"; "9,5" as "9.5".
-- **Result:** pending the run.
+- **Result (`movements-2026-12-26T22-08-16-380Z.json`, 120 cases):** `expense` 93.2% [89.0-95.9] ~, `none` 94.7% [90.8-97.1] ~, `future` 100%. 339 of 360 runs.
+- **Against iteration 11 on all 120 cases:** 91% to 94%; `large-number-02`, `-08`, `stress-zeros` and `stress-expense-02` went from 0/3 to 3/3. The comma error was returned in 10 runs.
+- **Against iteration 9 on 112 shared cases:** 96% to 95%.
+- **Failing:** `stage-new-09` ("quinze"), `missing-item-large` (amount "23500.00", also in the name), `chile-marraquetas` and `stress-stutter` ("quinientos pesos" for mil quinientos), `stress-long-number`, and three non-expenses drafted.
