@@ -43,6 +43,8 @@ description: Decisions that apply to the whole app (on-device processing, React 
   - **Why:** The small model drops or swaps digits when it converts long number words to digits, and the library does it exactly with no word table of our own to keep. (Claude's reading of the runs)
   - **Implications:**
     - The tool reads digits first and number words only if that fails; one number must cover the whole text, so "tres lucas", amounts with decimals and split hundreds ("tres cientos") are errors the model fixes.
+    - Digits may group thousands with dots or commas, only in groups of three, and a trailing "pesos" or "de pesos" is removed before reading. (user, 2026-12-26)
+    - Digits with any other dot or comma are an error and are not read as number words.
     - The package's `browser` build exports nothing under Metro, so `amount-words.ts` imports its main build by path, typed by `recognizers-umd.d.ts`.
     - Whisper sometimes writes digits ("396.098"), which reach the model as written; handling them is ZEO-88.
 - **Decision (2026-12-12):** The agent runs Qwen3.5 2B with thinking off. (user)

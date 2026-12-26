@@ -36,8 +36,8 @@ function lastCallName(toolCalls: ToolCall[]): string {
   return typeof value === 'string' ? value.trim() : '';
 }
 
-// The amount the model's last call sent, read the way the app reads it ("4.500", "$ 4500" or a number).
-// Undefined when it sent none, or one the app would reject (empty, 0, decimals, number words, other text).
+// The amount the model's last call sent, read the way the app reads it ("4.500", "$ 4500", number words or a number).
+// Undefined when it sent none, or one the app would reject (empty, 0, decimals, other text).
 function sentAmount(toolCalls: ToolCall[], language: Language): number | undefined {
   const result = normalizeModelAmount(lastCallArgs(toolCalls)?.amount, language);
   return result.ok ? result.value : undefined;

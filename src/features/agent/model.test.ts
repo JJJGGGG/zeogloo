@@ -130,6 +130,17 @@ describe('tool functions', () => {
     },
   );
 
+  it.each([
+    ['es', 'seiscientos cuarenta y nueve mil novecientos noventa', 649990],
+    ['es', 'un peso', 1],
+    ['en', 'eight hundred thousand', 800000],
+  ] as const)('addNewExpense stages the amount said in words (%s: %s)', async (language, amount, expected) => {
+    const deps = makeDeps(language);
+    await createMovementsToolFunctions(deps).addNewExpense({ name, amount });
+
+    expect(deps.stageDraft).toHaveBeenCalledWith({ name, amount: expected, type: 'expense', category: '', date: TODAY });
+  });
+
   it('ignores a category or date sent by the model', async () => {
     const deps = makeDeps();
     await createMovementsToolFunctions(deps).addNewExpense({ name, amount: '4500', category: 'Comida', date: '2026-01-01' });
@@ -169,7 +180,7 @@ describe('tool functions', () => {
     const call = createMovementsToolFunctions(makeDeps()).addNewExpense({ name, amount: 'nueve lucas' });
 
     await expect(call).rejects.toThrow(
-      JSON.stringify({ status: 'error', errors: { amount: 'must be the price in digits, got "nueve lucas"' }, next: FIX_AND_RETRY_STEP }),
+      JSON.stringify({ status: 'error', errors: { amount: 'must be only the price the user said, got "nueve lucas"' }, next: FIX_AND_RETRY_STEP }),
     );
   });
 
@@ -179,7 +190,7 @@ describe('tool functions', () => {
     await expect(call).rejects.toThrow(
       JSON.stringify({
         status: 'error',
-        errors: { name: 'must be 2+ characters, got "P"', amount: 'must be the price in digits, got "nueve lucas"' },
+        errors: { name: 'must be 2+ characters, got "P"', amount: 'must be only the price the user said, got "nueve lucas"' },
         next: FIX_AND_RETRY_STEP,
       }),
     );
@@ -344,6 +355,7 @@ describe('normalizeModelAmount', () => {
     [4500],
     ['4500'],
     ['4.500'],
+    ['4,500'],
     ['$4.500'],
     ['$ 4.500'],
     [-4500],
@@ -358,8 +370,37 @@ describe('normalizeModelAmount', () => {
     expect(normalizeModelAmount('$1.234.500', 'es')).toEqual({ ok: true, value: 1234500 });
   });
 
-  it.each(['ochocientos mil', 'cinco mil pesos', '9 mil', '4 500', '1e3'])('does not read number words: %p', (value) => {
+  it.each([
+    ['39,800 pesos', 39800],
+    ['1,000,000', 1000000],
+    ['1,234,567 pesos', 1234567],
+    ['4.500 Pesos', 4500],
+    ['1000 de pesos', 1000],
+  ])('reads grouped digits and a trailing currency: %p -> %d', (value, expected) => {
+    expect(normalizeModelAmount(value, 'es')).toEqual({ ok: true, value: expected });
+  });
+
+  it.each(['1,5', '4,50', '1,0000', '1.000,000', '2350.00', '1,000,000 USD'])('rejects %p', (value) => {
     expect(normalizeModelAmount(value, 'es')).toEqual({ ok: false, error: 'invalid' });
+  });
+
+  it.each([
+    ['es', 'ochocientos mil', 800000],
+    ['es', 'diez millones de pesos', 10000000],
+    ['es', 'cinco mil pesos', 5000],
+    ['es', 'un peso', 1],
+    ['es', 'cuatro mil', 4000],
+    ['es', '9 mil', 9000],
+    ['es', '4 500', 4500],
+    ['es', '1e3', 1000],
+    ['es', 'veinticinco mil novecientos noventa pesos', 25990],
+    ['en', 'one hundred twenty thousand', 120000],
+  ] as const)('reads number words in %s: %p -> %d', (language, value, expected) => {
+    expect(normalizeModelAmount(value, language)).toEqual({ ok: true, value: expected });
+  });
+
+  it('reads number words in the app language only', () => {
+    expect(normalizeModelAmount('ochocientos mil', 'en')).toEqual({ ok: false, error: 'invalid' });
   });
 
   it.each([[undefined], [null], [''], ['  '], ['$']])('%p -> empty', (value) => {
@@ -375,7 +416,6 @@ describe('normalizeModelAmount', () => {
     ['45.50'],
     [45.5],
     ['4.5'],
-    ['4,500'],
     ['4500abc'],
     ['--4500'],
     ['4 5 0 0'],

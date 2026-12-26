@@ -8,14 +8,13 @@ import type { Language } from '@/domain/language';
 const CULTURES: Record<Language, string> = { es: Culture.Spanish, en: Culture.English };
 
 const WHOLE_NUMBER = /^\d+$/;
-const TRAILING_CURRENCY = /\s+pesos?$/i;
 
 /**
- * The whole number the text says, or undefined. One number must cover the whole text (a trailing "pesos" aside),
+ * The whole number the text says, or undefined. One number must cover the whole text,
  * so "tres lucas" and "dos mil quinientos con cincuenta" are rejected instead of read wrong.
  */
 export function amountFromWords(text: string, language: Language): number | undefined {
-  const spoken = text.trim().replace(TRAILING_CURRENCY, '');
+  const spoken = text.trim();
   const found = recognizeNumber(spoken, CULTURES[language]);
   const [number] = found;
   if (found.length !== 1 || !number) return undefined;
