@@ -231,4 +231,6 @@ The goal changed to one row per feature, and the set grew so each goal feature h
 - **Changed (commit `d084d17`):** the `amount` description went from "Only the price the user said, copied as said, …" to "Only the price the user said, in Chilean pesos, copied as said, …".
 - **Aimed at:** the amounts sent with another currency or format in iteration 10.
 - **Changed again after a run the user stopped (commit `598ef5a`):** "in Chilean pesos" became "in pesos", because the model sent "4500 pesos chilenos" as the amount. The word comes from a `CURRENCY_NAME` constant, so a currency setting can change it later.
-- **Result:** pending the run.
+- **Result (`movements-2026-12-26T17-12-27-187Z.json`, 120 cases):** `expense` 86.4% [81.2-90.4] ✗, `none` 94.7% [90.8-97.1] ~, `future` 100% (outside the goal).
+- **Against iteration 10:** all 120 cases shared, 91% to 91%. Against iteration 9 on 112 shared cases: 96% to 91%.
+- **Failures seen:** amounts rejected for their format ("39,800 pesos", "1,000,000 pesos", "diez millones de pesos", "quinze mil… pesos"); wrong or missing values (`chile-marraquetas`, `stress-stutter`, `missing-item-large`); three non-expenses drafted.
