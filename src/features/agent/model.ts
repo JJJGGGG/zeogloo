@@ -184,25 +184,19 @@ export const STAGED_REPLY: Record<Language, string> = {
   en: 'Review the expense and confirm it.',
 };
 
-// Localized example phrasings; the instructions and reasoning stay in English.
-// Never copy eval case sentences here, so the eval keeps measuring generalization.
-const ADD_EXPENSE_EXAMPLES: Record<Language, string> = {
-  es: `'me compré un jarabe para la tos por seis mil novecientos noventa' → {name:'Jarabe para la tos',amount:'seis mil novecientos noventa'} (bought something with a price, so call); 'la reparación de la moto me salió cuatrocientos setenta y cinco mil' → {name:'Reparación moto',amount:'cuatrocientos setenta y cinco mil'} (paid for a repair, so call); 'pagué el curso, ciento cuarenta y nueve mil novecientos noventa' → {name:'Curso',amount:'ciento cuarenta y nueve mil novecientos noventa'} (a payment, so call); 'fueron mil doscientas personas al teatro' → no call, one short reply (a count of people, not a price, so don't call); 'pagué el internet' → {name:'Internet'} (a payment with no price: still call, leave amount out)`,
-  en: `'got cough syrup for six thousand nine hundred ninety' → {name:'Cough syrup',amount:'six thousand nine hundred ninety'} (bought something with a price, so call); 'the motorcycle repair cost me four hundred seventy-five thousand' → {name:'Motorcycle repair',amount:'four hundred seventy-five thousand'} (paid for a repair, so call); 'paid for the course, one hundred forty-nine thousand nine hundred ninety' → {name:'Course',amount:'one hundred forty-nine thousand nine hundred ninety'} (a payment, so call); 'twelve hundred people went to the theater' → no call, one short reply (a count of people, not a price, so don't call); 'paid the internet bill' → {name:'Internet'} (a payment with no price: still call, leave amount out)`,
-};
-
 export function buildMovementsSystemPrompt(language: Language): string {
   return `You record the user's expenses. Always answer in ${REPLY_LANGUAGE[language]}. Call tools inside <tool_call> tags. If the message is not an expense, reply in one short sentence without calling a tool.`;
 }
 
-export function buildMovementsAgentTools(language: Language) {
+// The language is unused while the description has no examples in the user's words (iteration 10, ZEO-74).
+export function buildMovementsAgentTools(_language: Language) {
   return [
     {
       type: 'function',
       end_in_tool_use: true,
       function: {
         name: 'addNewExpense',
-        description: `Shows the user an expense draft to confirm; does not save. Call it when the user wants to record an expense, says they paid, bought or spent something, or says what it cost them, with what they said, even if the price is missing. Not for income or questions. On success the user sees the draft, with any missing name or amount left empty for the user to fill in; otherwise it returns status error with the invalid fields. Examples: ${ADD_EXPENSE_EXAMPLES[language]}`,
+        description: `Shows the user an expense draft to confirm; does not save. Call it when the user wants to record an expense, says they paid, bought or spent something, or says what it cost them, with what they said, even if the price is missing. Not for income or questions. On success the user sees the draft, with any missing name or amount left empty for the user to fill in; otherwise it returns status error with the invalid fields.`,
         parameters: {
           type: 'object',
           properties: {
