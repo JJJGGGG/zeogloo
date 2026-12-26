@@ -200,8 +200,8 @@ export function buildMovementsAgentTools(_language: Language) {
         parameters: {
           type: 'object',
           properties: {
-            name: { type: "string", description: "What was bought or where, as the user said it. E.g. 'Pan'." },
-            amount: { type: "string", description: "Positive pesos in words, exactly as the user said them; leave it out if they said none. E.g. 'cuatro mil quinientos'." },
+            name: { type: "string", description: "What was bought or where, as the user said it." },
+            amount: { type: "string", description: "Positive pesos in words, exactly as the user said them; leave it out if they said none." },
           }
         }
       }
