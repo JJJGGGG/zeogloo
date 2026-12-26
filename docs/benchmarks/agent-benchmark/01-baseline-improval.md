@@ -250,3 +250,5 @@ The goal changed to one row per feature, and the set grew so each goal feature h
 - **Against iteration 11 on all 120 cases:** 91% to 91%. The eight format failures passed; wrong digits came back (`words-large`, `large-number-07`, `stage-new-12`, `-13`, `-17`, `missing-item-large`, `chile-micro`: 25900 for 25,990, 890 for 800, 64999090 for 649,990).
 - **Against iteration 9 on 112 shared cases:** 96% to 92%.
 - **Reading (mine):** with no examples in the prompt the model still converts long amounts wrong, so the examples were not what caused the digit errors.
+
+Iteration 13 was reverted at the user's request (commit `65741cf`). The code is back to iteration 11's prompt with iteration 12's parser, a pair that has not been run.
