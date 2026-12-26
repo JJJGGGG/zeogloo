@@ -725,6 +725,78 @@
       }
     },
     {
+      "id": "chile-micro",
+      "feature": "expense",
+      "category": "chile",
+      "input": "Pagué la micro, ochocientos pesos",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 800,
+        "nameOneOf": [
+          "micro",
+          "pasaje micro"
+        ]
+      }
+    },
+    {
+      "id": "chile-marraquetas",
+      "feature": "expense",
+      "category": "chile",
+      "input": "Compré marraquetas, mil quinientos",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 1500,
+        "nameOneOf": [
+          "marraquetas",
+          "pan"
+        ]
+      }
+    },
+    {
+      "id": "chile-cuidador",
+      "feature": "expense",
+      "category": "chile",
+      "input": "Le di quinientos pesos al que cuida autos",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 500,
+        "nameOneOf": [
+          "cuidador de autos",
+          "estacionamiento",
+          "cuida autos"
+        ]
+      }
+    },
+    {
+      "id": "chile-celular",
+      "feature": "expense",
+      "category": "chile",
+      "input": "Cargué el celular con cinco mil",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 5000,
+        "nameOneOf": [
+          "carga celular",
+          "celular",
+          "recarga celular"
+        ]
+      }
+    },
+    {
+      "id": "chile-contribuciones",
+      "feature": "expense",
+      "category": "chile",
+      "input": "Pagué las contribuciones",
+      "expect": {
+        "tool": "addNewExpense",
+        "noAmountSent": true,
+        "nameOneOf": [
+          "contribuciones"
+        ],
+        "staged": true
+      }
+    },
+    {
       "id": "not-an-expense",
       "feature": "none",
       "category": "not-expense",
