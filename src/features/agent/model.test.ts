@@ -141,6 +141,20 @@ describe('tool functions', () => {
     expect(deps.stageDraft).toHaveBeenCalledWith({ name, amount: expected, type: 'expense', category: '', date: TODAY });
   });
 
+  it.each(['9,000', '1,000,000', '39,800 pesos'])('tells the model to remove the comma from %p', async (amount) => {
+    const call = createMovementsToolFunctions(makeDeps()).addNewExpense({ name, amount });
+
+    await expect(call).rejects.toThrow(
+      JSON.stringify({ status: 'error', errors: { amount: `remove the comma from "${amount}"` }, next: FIX_AND_RETRY_STEP }),
+    );
+  });
+
+  it.each(['9,5', '4500,00'])('does not tell the model to remove a decimal comma (%p)', async (amount) => {
+    const call = createMovementsToolFunctions(makeDeps()).addNewExpense({ name, amount });
+
+    await expect(call).rejects.toThrow('must be only the price the user said');
+  });
+
   it('ignores a category or date sent by the model', async () => {
     const deps = makeDeps();
     await createMovementsToolFunctions(deps).addNewExpense({ name, amount: '4500', category: 'Comida', date: '2026-01-01' });

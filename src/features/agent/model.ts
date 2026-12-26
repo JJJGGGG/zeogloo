@@ -255,11 +255,20 @@ function readName(raw: unknown): Read<string> {
   return { error: `must be 2+ characters, got ${JSON.stringify(raw)}` };
 }
 
+// Only commas that group thousands: removing a decimal comma ("4500,00") would multiply the amount.
+const COMMA_THOUSANDS = /^\$?\s*\d{1,3}(,\d{3})+$/;
+
+// Names what to correct where it is known: the model fixes a comma when told to remove it.
+function amountError(raw: unknown): string {
+  const sent = JSON.stringify(raw);
+  return typeof raw === 'string' && COMMA_THOUSANDS.test(raw.trim().replace(TRAILING_CURRENCY, '')) ? `remove the comma from ${sent}` : `must be only the price the user said, got ${sent}`;
+}
+
 // An amount the model left out, or sent as 0, is empty (0), for the user to fill in; one that isn't a number is an error.
 function readAmount(raw: unknown, language: Language): Read<number> {
   const amount = normalizeModelAmount(raw, language);
   if (amount.ok) return { value: amount.value };
-  if (amount.error === 'invalid') return { error: `must be only the price the user said, got ${JSON.stringify(raw)}` };
+  if (amount.error === 'invalid') return { error: amountError(raw) };
   return { value: 0 };
 }
 
