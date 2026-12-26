@@ -267,3 +267,9 @@ Iteration 13 was reverted at the user's request (commit `65741cf`). The code is 
 - **Against iteration 11 on all 120 cases:** 91% to 94%; `large-number-02`, `-08`, `stress-zeros` and `stress-expense-02` went from 0/3 to 3/3. The comma error was returned in 10 runs.
 - **Against iteration 9 on 112 shared cases:** 96% to 95%.
 - **Failing:** `stage-new-09` ("quinze"), `missing-item-large` (amount "23500.00", also in the name), `chile-marraquetas` and `stress-stutter` ("quinientos pesos" for mil quinientos), `stress-long-number`, and three non-expenses drafted.
+
+### Iteration 9 rerun on the 120 cases
+
+- **Changed:** nothing kept. `model.ts` and `amount-words.ts` were set to commit `6b5979e` for one run, on the current cases, then restored (user's request, to compare on the same cases).
+- **Result (`movements-2026-12-26T22-22-43-150Z.json`):** `expense` 96.0% [92.5-98.0] ~, `none` 98.2% [95.4-99.3] ✓, `future` 50% (outside the goal). 344 of 360 runs.
+- **Iteration 15 against it, same 120 cases:** 96% to 94%; 5 improved (`stage-new-10`, `chile-cuidador`, `numbers-10`, `income`, `savings`) and 8 regressed (`stage-new-09`, `missing-item-large`, `stress-stutter`, `stress-long-number`, `chile-marraquetas`, `not-expense-06`, `-07`, `numbers-13`).
