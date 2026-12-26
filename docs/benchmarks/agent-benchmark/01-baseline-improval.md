@@ -221,4 +221,7 @@ The goal changed to one row per feature, and the set grew so each goal feature h
 - **Cases, changed before this run (commit `449caef`):** "Gasté cero pesos en pan" became "Al final no compré el pan"; "Cargué la bip en el metro" became "Pagué la carga de la bip"; "Cargué mil pesos en la bip" is new; the two bip cases are in a new category, `chile`. These three have no earlier result to compare with.
 - **Five more `chile` cases (commit `7f5ed51`):** micro, marraquetas, car minder, phone top-up and contribuciones. This run is their first, so report them apart from the shared cases.
 - **If it works (user):** the rules that ask for examples (3 to 5 per tool, one value per parameter) get an exception for small models. Until then it is unchanged.
-- **Result:** pending the run.
+- **Result (`movements-2026-12-26T15-46-24-720Z.json`, 120 cases):** worse. `expense` 87.6% [82.4-91.4] ✗, `none` 93.0% [88.6-95.8] ~, `future` 100% (outside the goal).
+- **Against iteration 9 on the 112 shared cases:** `expense` 97% to 87%, `none` 98% to 93%, `future` 50% to 100%; 3 cases improved, 12 regressed.
+- **Failures seen:** amounts as "ciento veinte mil euros", "1,000,000 USD", "39,800" or "quinze mil…"; the description's own text sent as the amount (`missing-amount-verb`); "Me corté el pelo", the feria and the photos drafted; the amount put in `name`.
+- **Chile cases:** all passed but `chile-marraquetas` (2/3, "quinientos mil pesos"), both bip top-ups included.
