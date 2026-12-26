@@ -201,7 +201,7 @@ export function buildMovementsAgentTools(_language: Language) {
           type: 'object',
           properties: {
             name: { type: "string", description: "What was bought or where, as the user said it." },
-            amount: { type: "string", description: "Only the price the user said, copied as said, in words or digits; leave it out if they said none." },
+            amount: { type: "string", description: "Only the price the user said, in Chilean pesos, copied as said, in words or digits; leave it out if they said none." },
           }
         }
       }
