@@ -239,4 +239,11 @@ The goal changed to one row per feature, and the set grew so each goal feature h
 
 - **Changed (commit `92d4d0d`; prompt unchanged):** digits may group thousands with commas as well as dots, only in groups of three; a trailing "pesos" or "de pesos" is removed before reading. Digits with any other separator are now rejected instead of going to the word reader, which read "2350.00" as 2350.
 - **Aimed at:** the amounts rejected for their format in iteration 11.
+- **Result:** not run; removed again in iteration 13 at the user's request.
+
+### Iteration 13: the amount is a number
+
+- **Changed (commit `f6fa007`):** the `amount` parameter went from text to a number, described as "Only the price the user said, in pesos, as digits; leave it out if they said none." Number words are no longer read, the comma grouping and trailing "pesos" of iteration 12 are removed (dot thousands in text stay), and the error says "must be the price in digits".
+- **Why (user):** the number examples may have been what confused the conversion earlier.
+- **Watch:** a number written with a thousands dot, such as 4.000, arrives as 4 (found in review, not seen in a run).
 - **Result:** pending the run.
