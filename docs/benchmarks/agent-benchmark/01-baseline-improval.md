@@ -212,3 +212,11 @@ The goal changed to one row per feature, and the set grew so each goal feature h
 - **Improved:** `missing-new-01` (0/3 to 3/3), `stress-fillers` (1/3 to 3/3), `missing-new-04` (2/3 to 3/3).
 - **Regressed:** `missing-item-large` and `stage-new-10` (3/3 to 1/3), `not-expense-08` (2/3 to 0/3), `savings` (3/3 to 0/3).
 - **Reading (mine):** the failing runs of `missing-item-large` put the amount in `name` and left `amount` out, and `not-expense-08` now leaves the zero out and drafts it, which fits the "leave it out" sentence. With two edits in one run this is not shown. `missing-amount-04` is still 0/3.
+
+### Iteration 10: no examples in the tool description
+
+- **Changed:** the five examples were removed from the `addNewExpense` description, in both languages. The `E.g.` values of `name` and `amount` stay. Commit `f73fdc8`.
+- **Why:** a recommendation the user received: the model tends to copy textual examples.
+- **Cases, changed before this run (commit `449caef`):** "Gasté cero pesos en pan" became "Al final no compré el pan"; "Cargué la bip en el metro" became "Pagué la carga de la bip"; "Cargué mil pesos en la bip" is new; the two bip cases are in a new category, `chile`. These three have no earlier result to compare with.
+- **If it works (user):** the rule that asks for 3 to 5 examples gets an exception for small models. Until then it is unchanged.
+- **Result:** pending the run.
