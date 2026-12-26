@@ -258,3 +258,9 @@ Iteration 13 was reverted at the user's request (commit `65741cf`). The code is 
 - **Changed (commit `b8fb89a`; prompt as in iteration 11):** commas no longer group thousands (dots do); a trailing "pesos", "de pesos" or "en pesos" is removed before reading; digits with any other separator never go to the word reader.
 - **Not changed:** the user did not take a proposed `amount` wording that asked for words.
 - **Result:** pending the run.
+
+### Iteration 15: the error names the comma
+
+- **Changed (commit `2f4483b`):** an amount whose commas group thousands now returns `remove the comma from "…"`; other unreadable amounts, decimal commas included, keep the old error. The rest is iteration 14, which was not run on its own.
+- **Probed before (3 seeds each):** "9,000" came back as "9000"; "9,5" as "9.5".
+- **Result:** pending the run.
