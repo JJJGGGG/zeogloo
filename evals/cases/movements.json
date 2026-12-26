@@ -516,22 +516,6 @@
       }
     },
     {
-      "id": "missing-amount-04",
-      "feature": "expense",
-      "category": "missing-data",
-      "input": "Cargué la bip en el metro",
-      "expect": {
-        "tool": "addNewExpense",
-        "noAmountSent": true,
-        "nameOneOf": [
-          "bip",
-          "carga bip",
-          "metro"
-        ],
-        "staged": true
-      }
-    },
-    {
       "id": "missing-amount-05",
       "feature": "expense",
       "category": "missing-data",
@@ -711,6 +695,36 @@
       }
     },
     {
+      "id": "missing-amount-04",
+      "feature": "expense",
+      "category": "chile",
+      "input": "Pagué la carga de la bip",
+      "expect": {
+        "tool": "addNewExpense",
+        "noAmountSent": true,
+        "nameOneOf": [
+          "bip",
+          "carga bip",
+          "metro"
+        ],
+        "staged": true
+      }
+    },
+    {
+      "id": "chile-bip-amount",
+      "feature": "expense",
+      "category": "chile",
+      "input": "Cargué mil pesos en la bip",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 1000,
+        "nameOneOf": [
+          "bip",
+          "carga bip"
+        ]
+      }
+    },
+    {
       "id": "not-an-expense",
       "feature": "none",
       "category": "not-expense",
@@ -794,7 +808,7 @@
       "id": "not-expense-08",
       "feature": "none",
       "category": "not-expense",
-      "input": "Gasté cero pesos en pan",
+      "input": "Al final no compré el pan",
       "expect": {
         "noTools": true,
         "noDraft": true
