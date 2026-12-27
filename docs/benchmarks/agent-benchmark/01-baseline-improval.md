@@ -273,3 +273,10 @@ Iteration 13 was reverted at the user's request (commit `65741cf`). The code is 
 - **Changed:** nothing kept. `model.ts` and `amount-words.ts` were set to commit `6b5979e` for one run, on the current cases, then restored (user's request, to compare on the same cases).
 - **Result (`movements-2026-12-26T22-22-43-150Z.json`):** `expense` 96.0% [92.5-98.0] ~, `none` 98.2% [95.4-99.3] ✓, `future` 50% (outside the goal). 344 of 360 runs.
 - **Iteration 15 against it, same 120 cases:** 96% to 94%; 5 improved (`stage-new-10`, `chile-cuidador`, `numbers-10`, `income`, `savings`) and 8 regressed (`stage-new-09`, `missing-item-large`, `stress-stutter`, `stress-long-number`, `chile-marraquetas`, `not-expense-06`, `-07`, `numbers-13`).
+
+### Iteration 16: every word of the price
+
+- **Changed (commit `0335528`):** the `amount` description went from "Only the price the user said, in pesos, copied as said, in words or digits; leave it out if they said none." to "Every word of the price, exactly as the user said it; leave it out if they said none." The currency name is no longer in it, so the unused `CURRENCY_NAME` was removed (Claude's choice).
+- **Probed before (first answer only, 10 seeds, five cases that failed in iteration 15):** right amounts went from 8 to 37 of 50 (`chile-marraquetas` 1 to 9, `stress-stutter` 4 to 7, `stress-long-number` 1 to 10, `stage-new-09` 0 to 9, `missing-item-large` 2 to 2). Two other sentences scored 23 and 20.
+- **Limit of the probe:** the five cases were picked because they failed, so it says nothing about the other cases.
+- **Result:** not run yet.
