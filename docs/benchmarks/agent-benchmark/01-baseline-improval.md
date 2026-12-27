@@ -279,4 +279,7 @@ Iteration 13 was reverted at the user's request (commit `65741cf`). The code is 
 - **Changed (commit `0335528`):** the `amount` description went from "Only the price the user said, in pesos, copied as said, in words or digits; leave it out if they said none." to "Every word of the price, exactly as the user said it; leave it out if they said none." The currency name is no longer in it, so the unused `CURRENCY_NAME` was removed (Claude's choice).
 - **Probed before (first answer only, 10 seeds, five cases that failed in iteration 15):** right amounts went from 8 to 37 of 50 (`chile-marraquetas` 1 to 9, `stress-stutter` 4 to 7, `stress-long-number` 1 to 10, `stage-new-09` 0 to 9, `missing-item-large` 2 to 2). Two other sentences scored 23 and 20.
 - **Limit of the probe:** the five cases were picked because they failed, so it says nothing about the other cases.
-- **Result:** not run yet.
+- **Result (`movements-2026-12-27T02-52-35-352Z.json`, 120 cases):** `expense` 95% ~ (not proven either way), `none` 88%, `future` 100%. 331 of 360 runs.
+- **Against iteration 15, same 120 cases:** 94% to 92%. `chile-marraquetas` and `stage-new-09` went from 0/3 to 3/3; `missing-amount-verb` and `numbers-02`, `-09`, `-10`, `-14` went from 3/3 to 0/3. The `numbers` category fell from 93% to 64%.
+- **Against iteration 9:** 96% to 92%.
+- **Failing:** non-expenses with numbers in them are now drafted or sent to the tool; on "Compré pan en la panadería" the model fills `amount` with other text instead of leaving it out.
