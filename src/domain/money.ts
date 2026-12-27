@@ -2,8 +2,6 @@ import { Language, LOCALES } from './language';
 
 // Amounts are whole Chilean pesos: CLP has no decimals.
 export const CURRENCY = 'CLP';
-// What the currency is called in speech; the agent's tool description uses it.
-export const CURRENCY_NAME = 'pesos';
 
 /** Whether money comes in or goes out; amounts themselves are always positive. */
 export type MoneyDirection = 'income' | 'expense';

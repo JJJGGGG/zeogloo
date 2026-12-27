@@ -1,5 +1,5 @@
 import type { Language } from '@/domain/language';
-import { type AmountResult, CURRENCY_NAME, parseAmount } from '@/domain/money';
+import { type AmountResult, parseAmount } from '@/domain/money';
 import { type CardState, MovementFieldsSchema, newCardState, type NewMovement } from '@/features/movements/model';
 
 import { amountFromWords } from './amount-words';
@@ -201,7 +201,7 @@ export function buildMovementsAgentTools(_language: Language) {
           type: 'object',
           properties: {
             name: { type: "string", description: "What was bought or where, as the user said it." },
-            amount: { type: "string", description: `Only the price the user said, in ${CURRENCY_NAME}, copied as said, in words or digits; leave it out if they said none.` },
+            amount: { type: "string", description: "Every word of the price, exactly as the user said it; leave it out if they said none." },
           }
         }
       }
