@@ -283,3 +283,10 @@ Iteration 13 was reverted at the user's request (commit `65741cf`). The code is 
 - **Against iteration 15, same 120 cases:** 94% to 92%. `chile-marraquetas` and `stage-new-09` went from 0/3 to 3/3; `missing-amount-verb` and `numbers-02`, `-09`, `-10`, `-14` went from 3/3 to 0/3. The `numbers` category fell from 93% to 64%.
 - **Against iteration 9:** 96% to 92%.
 - **Failing:** non-expenses with numbers in them are now drafted or sent to the tool; on "Compré pan en la panadería" the model fills `amount` with other text instead of leaving it out.
+
+### Iteration 17: the amount must be a number the user said
+
+- **Changed (commit `12af076`):** code only; the prompt and descriptions are iteration 16's. The `addNewExpense` tool accepts an amount only if its value is one of the whole numbers in the message, in words or digits. Otherwise it returns `Incorrect number. Did you mean "…"? If it is not a price, leave amount out.`, or `No price was said. Leave amount out.` when the message has no number; a second wrong amount is staged empty.
+- **Also changed:** "millón y medio" is spelled out before reading, because the Spanish reader took it as 500000.
+- **Checked without the model:** the reader finds the expected amount in all 50 cases that have one.
+- **Result:** not run yet.
