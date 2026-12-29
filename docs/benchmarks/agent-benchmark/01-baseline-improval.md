@@ -301,4 +301,11 @@ Iteration 13 was reverted at the user's request (commit `65741cf`). The code is 
 - **Changed (commit `1bb5d47`), two things at once at the user's request:** the tool description, `name` and `amount` are those of commit `6b5979e` (iteration 9, with its examples). An amount the user did not say, and a name with no word in the message (same first three letters counts), are staged empty; the amount errors are gone.
 - **Telling them apart:** a report keeps what the model sent and what was staged, so what the checks emptied can be counted.
 - **Known:** `missing-amount-verb` is graded on what the model sends, so it fails even when the draft's amount is empty.
+- **Result:** no finished report before iteration 19.
+
+### Iteration 19: longer example items, names matched by Levenshtein distance
+
+- **Changed (commit `83b1c48`), two things:** the five example items and the `name` example are longer words (humidificador, amortiguadores, ortodoncia, enciclopedia, impermeable), and the repair example's reason now reads "what something cost". A name is kept when a word of it is within half the longer word's length of a word in the message.
+- **Why:** with everyday items ("Pan", "Curso") a copied name passed the check, because short words sit close to many others. None of the five new words matches any of the 120 messages.
+- **Known:** short words still match loosely.
 - **Result:** not run yet.
