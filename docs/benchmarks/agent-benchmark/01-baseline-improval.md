@@ -290,3 +290,15 @@ Iteration 13 was reverted at the user's request (commit `65741cf`). The code is 
 - **Also changed:** "millón y medio" is spelled out before reading, because the Spanish reader took it as 500000.
 - **Checked without the model:** the reader finds the expected amount in all 50 cases that have one.
 - **Result:** not run yet.
+
+### Iteration 17 result
+
+- **Result (`movements-2026-12-29T19-19-59-670Z.json`, 120 cases):** 332 of 360 runs, `expense` 96%, `none` 88%. Against iteration 16: one more run.
+- **Why it did little:** an amount was rejected in 12 runs and the model called again in 1; the others ended with no draft.
+
+### Iteration 18: iteration 9's prompt, and empty fields for what was not said
+
+- **Changed (commit `1bb5d47`), two things at once at the user's request:** the tool description, `name` and `amount` are those of commit `6b5979e` (iteration 9, with its examples). An amount the user did not say, and a name with no word in the message (same first three letters counts), are staged empty; the amount errors are gone.
+- **Telling them apart:** a report keeps what the model sent and what was staged, so what the checks emptied can be counted.
+- **Known:** `missing-amount-verb` is graded on what the model sends, so it fails even when the draft's amount is empty.
+- **Result:** not run yet.
