@@ -46,7 +46,7 @@ description: Decisions that apply to the whole app (on-device processing, React 
     - Digits may group thousands with dots, not commas, and a trailing "pesos", "de pesos" or "en pesos" is removed before reading. (user, 2026-12-26)
     - Digits with any other dot or comma are not read, as digits or as number words.
     - An amount that is not one of the whole numbers in the message, compared by value, is left empty on the draft, with no error. (user, 2026-12-29)
-    - A name with none of its words in the message is left empty too; word forms count, as "arreglo" for "arreglar". (user, 2026-12-29)
+    - A name with none of its words in the message is left empty too; two words count as the same when their Levenshtein distance is at most half the longer one, as "arreglo" and "arreglar" (the threshold is Claude's). (user, 2026-12-29)
     - With slang such as "tres lucas" the reader finds "tres", so a model that sends "tres" stages 3.
     - "millón y medio" is spelled out before reading, because the Spanish reader takes it as half a million. (user, 2026-12-29)
     - The package's `browser` build exports nothing under Metro, so `amount-words.ts` imports its main build by path, typed by `recognizers-umd.d.ts`.

@@ -176,6 +176,8 @@ describe('tool functions', () => {
     ['Pagué la panadería', 'panaderia'],
     ['Cené, cinco mil', 'Cena'],
     ['Almorcé, cinco mil', 'Almuerzo'],
+    ['Fui al supermercado', 'mercado'],
+    ['Me cobraron por reparar la puerta', 'reparación'],
   ])('keeps a name with a word the user said (%j named %j)', async (message, said) => {
     expect(await draftFrom(message, { name: said })).toMatchObject({ name: said });
   });
@@ -185,6 +187,11 @@ describe('tool functions', () => {
     ['Pagué un millón en la universidad', 'tuition fee'],
     ['Cargué la bip', 'Bencina'],
     ['Gasté siete mil', 'Pan'],
+    ['Pagué cuatro mil', 'Ortodoncia'],
+    ['Me costó cinco mil', 'Amortiguadores'],
+    ['Gasté dos mil', 'Humidificador'],
+    ['Gasté tres mil', 'Enciclopedia'],
+    ['Compré pan', 'Impermeable'],
   ])('leaves empty a name the user did not say (%j named %j)', async (message, madeUp) => {
     expect(await draftFrom(message, { name: madeUp })).toMatchObject({ name: '' });
   });

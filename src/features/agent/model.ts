@@ -191,8 +191,8 @@ export function buildMovementsSystemPrompt(language: Language): string {
 // Localized example phrasings; the instructions and reasoning stay in English.
 // Never copy eval case sentences here, so the eval keeps measuring generalization.
 const ADD_EXPENSE_EXAMPLES: Record<Language, string> = {
-  es: `'me compré un jarabe para la tos por seis mil novecientos noventa' → {name:'Jarabe para la tos',amount:'seis mil novecientos noventa'} (bought something with a price, so call); 'la reparación de la moto me salió cuatrocientos setenta y cinco mil' → {name:'Reparación moto',amount:'cuatrocientos setenta y cinco mil'} (paid for a repair, so call); 'pagué el curso, ciento cuarenta y nueve mil novecientos noventa' → {name:'Curso',amount:'ciento cuarenta y nueve mil novecientos noventa'} (a payment, so call); 'fueron mil doscientas personas al teatro' → no call, one short reply (a count of people, not a price, so don't call); 'pagué el internet' → {name:'Internet'} (a payment with no price: still call, leave amount out)`,
-  en: `'got cough syrup for six thousand nine hundred ninety' → {name:'Cough syrup',amount:'six thousand nine hundred ninety'} (bought something with a price, so call); 'the motorcycle repair cost me four hundred seventy-five thousand' → {name:'Motorcycle repair',amount:'four hundred seventy-five thousand'} (paid for a repair, so call); 'paid for the course, one hundred forty-nine thousand nine hundred ninety' → {name:'Course',amount:'one hundred forty-nine thousand nine hundred ninety'} (a payment, so call); 'twelve hundred people went to the theater' → no call, one short reply (a count of people, not a price, so don't call); 'paid the internet bill' → {name:'Internet'} (a payment with no price: still call, leave amount out)`,
+  es: `'me compré un humidificador por seis mil novecientos noventa' → {name:'Humidificador',amount:'seis mil novecientos noventa'} (bought something with a price, so call); 'los amortiguadores me salieron cuatrocientos setenta y cinco mil' → {name:'Amortiguadores',amount:'cuatrocientos setenta y cinco mil'} (what something cost, so call); 'pagué la ortodoncia, ciento cuarenta y nueve mil novecientos noventa' → {name:'Ortodoncia',amount:'ciento cuarenta y nueve mil novecientos noventa'} (a payment, so call); 'fueron mil doscientas personas al teatro' → no call, one short reply (a count of people, not a price, so don't call); 'pagué la enciclopedia' → {name:'Enciclopedia'} (a payment with no price: still call, leave amount out)`,
+  en: `'got a humidifier for six thousand nine hundred ninety' → {name:'Humidifier',amount:'six thousand nine hundred ninety'} (bought something with a price, so call); 'the shock absorbers cost me four hundred seventy-five thousand' → {name:'Shock absorbers',amount:'four hundred seventy-five thousand'} (what something cost, so call); 'paid for the orthodontics, one hundred forty-nine thousand nine hundred ninety' → {name:'Orthodontics',amount:'one hundred forty-nine thousand nine hundred ninety'} (a payment, so call); 'twelve hundred people went to the theater' → no call, one short reply (a count of people, not a price, so don't call); 'paid for the encyclopedia' → {name:'Encyclopedia'} (a payment with no price: still call, leave amount out)`,
 };
 
 export function buildMovementsAgentTools(language: Language) {
@@ -206,7 +206,7 @@ export function buildMovementsAgentTools(language: Language) {
         parameters: {
           type: 'object',
           properties: {
-            name: { type: "string", description: "What was bought or where, as the user said it. E.g. 'Pan'." },
+            name: { type: "string", description: "What was bought or where, as the user said it. E.g. 'Impermeable'." },
             amount: { type: "string", description: "Positive pesos in words, exactly as the user said them; leave it out if they said none. E.g. 'cuatro mil quinientos'." },
           }
         }
@@ -255,9 +255,25 @@ function contentWords(text: string): string[] {
   return (plain.match(/[a-z0-9]+/g) ?? []).filter((word) => !FILLER_WORDS.has(word));
 }
 
-// Forms of one word share their start: "cena" and "cené", "almuerzo" and "almorcé".
+// The Levenshtein distance: how many letters to add, drop or change to turn one word into the other.
+function editDistance(a: string, b: string): number {
+  let previous = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const current = [i];
+    for (let j = 1; j <= b.length; j++) {
+      const change = a[i - 1] === b[j - 1] ? 0 : 1;
+      current.push(Math.min(previous[j]! + 1, current[j - 1]! + 1, previous[j - 1]! + change));
+    }
+    previous = current;
+  }
+  return previous[b.length]!;
+}
+
+// Two words are forms of one when the distance is at most this share of the longer word.
+const MAX_WORD_DISTANCE = 0.5;
+
 function isSameWord(a: string, b: string): boolean {
-  return a === b || (a.length >= 3 && b.length >= 3 && a.slice(0, 3) === b.slice(0, 3));
+  return editDistance(a, b) / Math.max(a.length, b.length) <= MAX_WORD_DISTANCE;
 }
 
 // Only a name with none of its words in the message is taken as made up: a model names "arreglo de techo" from "arreglar el techo".
