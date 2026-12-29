@@ -17,6 +17,15 @@ describe('amountFromWords', () => {
   });
 
   it.each([
+    ['un millón y medio', 1500000],
+    ['millón y medio', 1500000],
+    ['Un Millon y medio', 1500000],
+    ['dos millones y medio', 2500000],
+  ])('adds the half in %j', (text, expected) => {
+    expect(amountFromWords(text, 'es')).toBe(expected);
+  });
+
+  it.each([
     ['six hundred forty-nine thousand nine hundred ninety', 649990],
     ['eight hundred thousand', 800000],
     ['a hundred and twenty thousand', 120000],
