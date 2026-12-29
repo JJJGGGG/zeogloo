@@ -308,4 +308,8 @@ Iteration 13 was reverted at the user's request (commit `65741cf`). The code is 
 - **Changed (commit `83b1c48`), two things:** the five example items and the `name` example are longer words (humidificador, amortiguadores, ortodoncia, enciclopedia, impermeable), and the repair example's reason now reads "what something cost". A name is kept when a word of it is within half the longer word's length of a word in the message.
 - **Why:** with everyday items ("Pan", "Curso") a copied name passed the check, because short words sit close to many others. None of the five new words matches any of the 120 messages.
 - **Known:** short words still match loosely.
-- **Result:** not run yet.
+- **Result (`movements-2026-12-29T20-26-52-313Z.json`, 120 cases):** 334 of 360 runs, `expense` 92%, `none` 95%, `future` 75%.
+- **Against iteration 17, same 120 cases:** 92% to 93%; 8 improved (`missing-amount-verb`, `stress-expense-02`, `not-expense-06`, `-07`, `numbers-02`, `-09`, `-13`, `-14`) and 9 regressed (`stage-new-10`, `missing-item`, `missing-new-03`, `stress-fillers`, `chile-bip-amount`, `chile-cuidador`, `not-expense-08`, `stress-none-02`, `income`).
+- **Against iteration 9:** 96% to 93%.
+- **The checks:** 8 amounts and 3 names emptied. None of the five new example names was sent for another message.
+- **Failing most:** the price goes into `name` and no amount is sent ("Gasté cinco mil pesos", "quinientos pesos al que cuida autos").
