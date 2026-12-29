@@ -2,7 +2,7 @@ import type { Language } from '@/domain/language';
 import { type AmountResult, parseAmount } from '@/domain/money';
 import { type CardState, MovementFieldsSchema, newCardState, type NewMovement } from '@/features/movements/model';
 
-import { amountFromWords } from './amount-words';
+import { amountFromWords, numbersIn, type SaidNumber } from './amount-words';
 
 // The voice agent's pure parts: types, the movements prompt and tool, and the decisions
 // runAgent (service.ts) makes after each model turn. No React, I/O or native imports,
@@ -255,21 +255,20 @@ function readName(raw: unknown): Read<string> {
   return { error: `must be 2+ characters, got ${JSON.stringify(raw)}` };
 }
 
-// Only commas that group thousands: removing a decimal comma ("4500,00") would multiply the amount.
-const COMMA_THOUSANDS = /^\$?\s*\d{1,3}(,\d{3})+$/;
-
-// Names what to correct where it is known: the model fixes a comma when told to remove it.
-function amountError(raw: unknown): string {
-  const sent = JSON.stringify(raw);
-  return typeof raw === 'string' && COMMA_THOUSANDS.test(raw.trim().replace(TRAILING_CURRENCY, '')) ? `remove the comma from ${sent}` : `must be only the price the user said, got ${sent}`;
+// The error names the numbers the user said and not the one sent, which the model would copy again.
+function amountError(said: SaidNumber[]): string {
+  if (said.length === 0) return 'No price was said. Leave amount out.';
+  const options = [...new Set(said.map(({ text }) => `"${text}"`))].join(' or ');
+  return `Incorrect number. Did you mean ${options}? If it is not a price, leave amount out.`;
 }
 
-// An amount the model left out, or sent as 0, is empty (0), for the user to fill in; one that isn't a number is an error.
-function readAmount(raw: unknown, language: Language): Read<number> {
+// An amount the model left out, or sent as 0, is empty (0), for the user to fill in. Any other one must be
+// a number the user said: a small model drops or invents words ("quinientos" for "mil quinientos").
+function readAmount(raw: unknown, language: Language, said: SaidNumber[]): Read<number> {
   const amount = normalizeModelAmount(raw, language);
-  if (amount.ok) return { value: amount.value };
-  if (amount.error === 'invalid') return { error: amountError(raw) };
-  return { value: 0 };
+  if (!amount.ok && amount.error !== 'invalid') return { value: 0 };
+  if (amount.ok && said.some(({ value }) => value === amount.value)) return { value: amount.value };
+  return { error: amountError(said) };
 }
 
 // One short error per invalid field, with what to do about it.
@@ -283,16 +282,25 @@ export interface MovementsToolDeps {
   stageDraft: (values: DraftValues) => void;
   getToday: () => string;
   language: Language;
+  // What the user said or typed: the amount is checked against its numbers.
+  message: string;
 }
 
-export function createMovementsToolFunctions({ stageDraft, getToday, language }: MovementsToolDeps) {
+export function createMovementsToolFunctions({ stageDraft, getToday, language, message }: MovementsToolDeps) {
+  const said = numbersIn(message, language);
+  // The model gets one try to fix an amount; after that the draft is staged with it empty.
+  let amountRejected = false;
   return {
     // Stages a draft for the user to review; nothing is written until confirmDraft().
     // The date is today and the category is left for the user; both are set in the card.
     "addNewExpense": async (params: any) => {
       const name = readName(params?.name);
-      const amount = readAmount(params?.amount, language);
-      if ('error' in name || 'error' in amount) throw invalidDraft(name, amount);
+      const read = readAmount(params?.amount, language, said);
+      const amount = 'error' in read && amountRejected ? { value: 0 } : read;
+      if ('error' in name || 'error' in amount) {
+        amountRejected ||= 'error' in amount;
+        throw invalidDraft(name, amount);
+      }
 
       stageDraft({ name: name.value, amount: amount.value, type: 'expense', category: '', date: getToday() });
       return STAGED_REPLY[language];

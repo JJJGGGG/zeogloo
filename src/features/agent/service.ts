@@ -148,7 +148,7 @@ export function createAgentService({ speechToText, languageModel, today, languag
       const def = {
         systemPrompt: buildMovementsSystemPrompt(lang),
         tools: buildMovementsAgentTools(lang),
-        toolFunctions: createMovementsToolFunctions({ stageDraft, getToday: today, language: lang }),
+        toolFunctions: createMovementsToolFunctions({ stageDraft, getToday: today, language: lang, message: transcript }),
       };
       const { text } = await runAgent(def, transcript, { askLLM: languageModel.ask, onToken: progress.onToken });
       return { transcript, reply: text, draft };

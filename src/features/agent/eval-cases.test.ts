@@ -42,7 +42,7 @@ async function run(caseId: string, turns: ScriptedTurn[]) {
     {
       systemPrompt: buildMovementsSystemPrompt('es'),
       tools: buildMovementsAgentTools('es'),
-      toolFunctions: recordCalls(createMovementsToolFunctions({ stageDraft: (v) => staged.push(v), getToday: () => suite.today, language: 'es' }), toolCalls),
+      toolFunctions: recordCalls(createMovementsToolFunctions({ stageDraft: (v) => staged.push(v), getToday: () => suite.today, language: 'es', message: c.input }), toolCalls),
     },
     c.input,
     { askLLM },
@@ -78,7 +78,7 @@ describe('eval cases, app side', () => {
 
     expect(JSON.parse(requestAt(r.requests, 1).messages.at(-1)!.content)).toEqual({
       status: 'error',
-      errors: { amount: 'must be only the price the user said, got "nueve lucas"' },
+      errors: { amount: 'Incorrect number. Did you mean "nueve mil"? If it is not a price, leave amount out.' },
       next: 'Fix it and do it again.',
     });
     // The scripted first call is rejected on purpose, so this case makes two calls.

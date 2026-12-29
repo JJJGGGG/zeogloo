@@ -30,3 +30,22 @@ export function amountFromWords(text: string, language: Language): number | unde
   const covers = number.start === 0 && number.end === spoken.length - 1;
   return number.typeName === 'number' && covers && WHOLE_NUMBER.test(number.resolution.value) ? Number(number.resolution.value) : undefined;
 }
+
+// One run of digits with its separators, and whether those separators group thousands ("23.500", "9,000").
+const DIGIT_RUN = /\d+(?:[.,]\d+)*/g;
+const GROUPED_THOUSANDS = /^\d{1,3}([.,])\d{3}(?:\1\d{3})*$/;
+// Read as 1 by the Spanish reader, but in a message it is the article unless "peso" follows.
+const ARTICLE = /^una?$/i;
+const THEN_PESO = /^\s+pesos?(?![a-záéíóúñ])/i;
+
+export type SaidNumber = { text: string; value: number };
+
+/** Every whole number in a message, in digits or words, with thousands separators dropped from its text. */
+export function numbersIn(message: string, language: Language): SaidNumber[] {
+  const ungrouped = message.replace(DIGIT_RUN, (run) => (GROUPED_THOUSANDS.test(run) ? run.replace(/[.,]/g, '') : run));
+  const spoken = spellOutHalves(ungrouped);
+  return recognizeNumber(spoken, CULTURES[language]).flatMap(({ start, end, resolution }) => {
+    const text = spoken.slice(start, end + 1);
+    return WHOLE_NUMBER.test(resolution.value) && (!ARTICLE.test(text) || THEN_PESO.test(spoken.slice(end + 1))) ? [{ text, value: Number(resolution.value) }] : [];
+  });
+}

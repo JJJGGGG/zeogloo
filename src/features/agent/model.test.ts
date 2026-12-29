@@ -32,11 +32,12 @@ const TODAY = '2026-11-25';
 const LANGUAGES: Language[] = ['es', 'en'];
 const TOOLS = buildMovementsAgentTools('es');
 
-function makeDeps(language: Language = 'es') {
+function makeDeps(language: Language = 'es', message = 'Almuerzo 4500') {
   return {
     stageDraft: jest.fn(),
     getToday: jest.fn(() => TODAY),
     language,
+    message,
   };
 }
 
@@ -135,24 +136,49 @@ describe('tool functions', () => {
     ['es', 'un peso', 1],
     ['en', 'eight hundred thousand', 800000],
   ] as const)('addNewExpense stages the amount said in words (%s: %s)', async (language, amount, expected) => {
-    const deps = makeDeps(language);
+    const deps = makeDeps(language, `Almuerzo ${amount}`);
     await createMovementsToolFunctions(deps).addNewExpense({ name, amount });
 
     expect(deps.stageDraft).toHaveBeenCalledWith({ name, amount: expected, type: 'expense', category: '', date: TODAY });
   });
 
-  it.each(['9,000', '1,000,000', '39,800 pesos'])('tells the model to remove the comma from %p', async (amount) => {
-    const call = createMovementsToolFunctions(makeDeps()).addNewExpense({ name, amount });
+  const amountRejection = (error: string) => JSON.stringify({ status: 'error', errors: { amount: error }, next: FIX_AND_RETRY_STEP });
+  const send = (message: string, amount: string) => createMovementsToolFunctions(makeDeps('es', message)).addNewExpense({ name, amount });
 
-    await expect(call).rejects.toThrow(
-      JSON.stringify({ status: 'error', errors: { amount: `remove the comma from "${amount}"` }, next: FIX_AND_RETRY_STEP }),
-    );
+  it.each([
+    ['Compré marraquetas, mil quinientos', 'quinientos', '"mil quinientos"'],
+    ['Me salió ocho mil la once', 'ocho mil quinientos', '"ocho mil" or "once"'],
+    ['Pagué 23.500 en el auto', '2350', '"23500"'],
+    ['Gasté 9,000 en pan', '9,000', '"9000"'],
+    ['Pagué un millón en la universidad', 'un millón de dólares', '"un millón"'],
+  ])('rejects an amount the user did not say (%j sent as %j), naming the ones said', async (message, amount, options) => {
+    await expect(send(message, amount)).rejects.toThrow(amountRejection(`Incorrect number. Did you mean ${options}? If it is not a price, leave amount out.`));
   });
 
-  it.each(['9,5', '4500,00'])('does not tell the model to remove a decimal comma (%p)', async (amount) => {
-    const call = createMovementsToolFunctions(makeDeps()).addNewExpense({ name, amount });
+  it.each(['pan', 'cuatro mil quinientos'])('says no price was said when the message has no number (%j sent)', async (amount) => {
+    await expect(send('Compré un pan en la panadería', amount)).rejects.toThrow(amountRejection('No price was said. Leave amount out.'));
+  });
 
-    await expect(call).rejects.toThrow('must be only the price the user said');
+  it.each([
+    ['Gasté ocho mil en pan', '8000', 8000],
+    ['Gasté 8.000 en pan', '8000', 8000],
+    ['Gasté 5 mil en pan', '5000', 5000],
+    ['Pagué un millón y medio', 'un millón y medio', 1500000],
+    ['Gasté 9,000 en pan', '9000', 9000],
+  ])('accepts the value the user said, however written (%j sent as %j)', async (message, amount, expected) => {
+    const deps = makeDeps('es', message);
+    await createMovementsToolFunctions(deps).addNewExpense({ name, amount });
+
+    expect(deps.stageDraft).toHaveBeenCalledWith({ name, amount: expected, type: 'expense', category: '', date: TODAY });
+  });
+
+  it('leaves the amount empty when it is still wrong on the second try', async () => {
+    const deps = makeDeps('es', 'Compré marraquetas, mil quinientos');
+    const fns = createMovementsToolFunctions(deps);
+    await expect(fns.addNewExpense({ name, amount: 'quinientos' })).rejects.toBeInstanceOf(ToolError);
+    await fns.addNewExpense({ name, amount: 'quinientos' });
+
+    expect(deps.stageDraft).toHaveBeenCalledWith({ name, amount: 0, type: 'expense', category: '', date: TODAY });
   });
 
   it('ignores a category or date sent by the model', async () => {
@@ -180,7 +206,7 @@ describe('tool functions', () => {
   });
 
   it.each([
-    ['amount that is not a number', { name, amount: 'nueve lucas' }],
+    ['amount that is not a number', { name, amount: 'mucho' }],
     ['short name', { name: 'P', amount: '4500' }],
   ])('addNewExpense rejects a %s with a ToolError, without staging', async (_label, params) => {
     const deps = makeDeps();
@@ -191,20 +217,20 @@ describe('tool functions', () => {
   });
 
   it('addNewExpense tells the model to fix the value it sent that is invalid', async () => {
-    const call = createMovementsToolFunctions(makeDeps()).addNewExpense({ name, amount: 'nueve lucas' });
+    const call = createMovementsToolFunctions(makeDeps('es', 'Almuerzo')).addNewExpense({ name, amount: 'mucho' });
 
     await expect(call).rejects.toThrow(
-      JSON.stringify({ status: 'error', errors: { amount: 'must be only the price the user said, got "nueve lucas"' }, next: FIX_AND_RETRY_STEP }),
+      JSON.stringify({ status: 'error', errors: { amount: 'No price was said. Leave amount out.' }, next: FIX_AND_RETRY_STEP }),
     );
   });
 
   it('addNewExpense reports every invalid field at once', async () => {
-    const call = createMovementsToolFunctions(makeDeps()).addNewExpense({ name: 'P', amount: 'nueve lucas' });
+    const call = createMovementsToolFunctions(makeDeps('es', 'Almuerzo')).addNewExpense({ name: 'P', amount: 'mucho' });
 
     await expect(call).rejects.toThrow(
       JSON.stringify({
         status: 'error',
-        errors: { name: 'must be 2+ characters, got "P"', amount: 'must be only the price the user said, got "nueve lucas"' },
+        errors: { name: 'must be 2+ characters, got "P"', amount: 'No price was said. Leave amount out.' },
         next: FIX_AND_RETRY_STEP,
       }),
     );

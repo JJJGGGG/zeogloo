@@ -141,6 +141,7 @@ async function runCase(c: Case, seed: number) {
       stageDraft: (v) => stagedThisRun.push(v),
       getToday: () => suite.today,
       language: LANGUAGE,
+      message: c.input,
     }),
     toolCalls,
   );

@@ -195,7 +195,7 @@ describe('runAgent', () => {
 
 describe('agent writes need confirmation', () => {
   const TOOLS = buildMovementsAgentTools('es');
-  const makeDeps = () => ({ stageDraft: jest.fn(), getToday: jest.fn(() => '2026-11-25'), language: 'es' as const });
+  const makeDeps = () => ({ stageDraft: jest.fn(), getToday: jest.fn(() => '2026-11-25'), language: 'es' as const, message: 'gasté 4500 en almuerzo' });
 
   it('a full agent run that calls addNewExpense only stages a draft and ends with the fixed reply', async () => {
     const deps = makeDeps();
@@ -283,7 +283,7 @@ describe('createAgentService', () => {
           { name: 'addNewExpense', arguments: { name: 'Entrada museo', amount: '4200' } },
         ],
       },
-    ]);
+    ], 'pan por 5000 y entrada al museo por 4200');
 
     const { draft } = await agent.interpret(audio);
 
