@@ -213,7 +213,7 @@ describe('agent writes need confirmation', () => {
   });
 
   it('a missing amount still stages the draft, with the amount empty', async () => {
-    const deps = makeDeps();
+    const deps = { ...makeDeps(), message: 'anota la bencina' };
     const { askLLM, requests } = scriptedLLM([addNewExpenseTurn({ name: 'Bencina' })]);
 
     const result = await runAgent(
@@ -227,9 +227,9 @@ describe('agent writes need confirmation', () => {
     expect(requests).toHaveLength(1);
   });
 
-  it('an amount that is not a number goes back to the model, which fixes it', async () => {
-    const deps = makeDeps();
-    const { askLLM, requests } = scriptedLLM([addNewExpenseTurn({ name: 'Bencina', amount: 'veinte lucas' }), addNewExpenseTurn({ name: 'Bencina', amount: '20000' })]);
+  it('a name that is too short goes back to the model, which fixes it', async () => {
+    const deps = { ...makeDeps(), message: 'cargué bencina, veinte mil' };
+    const { askLLM, requests } = scriptedLLM([addNewExpenseTurn({ name: 'B', amount: '20000' }), addNewExpenseTurn({ name: 'Bencina', amount: '20000' })]);
 
     const result = await runAgent(
       { systemPrompt: buildMovementsSystemPrompt('es'), tools: TOOLS, toolFunctions: createMovementsToolFunctions(deps) },

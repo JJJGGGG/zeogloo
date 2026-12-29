@@ -73,12 +73,12 @@ describe('eval cases, app side', () => {
     expect(r.requests).toHaveLength(1);
   });
 
-  it('words-mil: an amount that is not a number is sent back as an error, and the retry stages the draft', async () => {
-    const r = await run('words-mil', [addNewExpenseTurn({ name: 'Gimnasio', amount: 'nueve lucas' }), addNewExpenseTurn({ name: 'Gimnasio', amount: '9000' })]);
+  it('words-mil: a name that is too short is sent back as an error, and the retry stages the draft', async () => {
+    const r = await run('words-mil', [addNewExpenseTurn({ name: 'G', amount: 'nueve mil' }), addNewExpenseTurn({ name: 'Gimnasio', amount: 'nueve mil' })]);
 
     expect(JSON.parse(requestAt(r.requests, 1).messages.at(-1)!.content)).toEqual({
       status: 'error',
-      errors: { amount: 'Incorrect number. Did you mean "nueve mil"? If it is not a price, leave amount out.' },
+      errors: { name: 'must be 2+ characters, got "G"' },
       next: 'Fix it and do it again.',
     });
     // The scripted first call is rejected on purpose, so this case makes two calls.

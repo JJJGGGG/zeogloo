@@ -38,14 +38,12 @@ const GROUPED_THOUSANDS = /^\d{1,3}([.,])\d{3}(?:\1\d{3})*$/;
 const ARTICLE = /^una?$/i;
 const THEN_PESO = /^\s+pesos?(?![a-záéíóúñ])/i;
 
-export type SaidNumber = { text: string; value: number };
-
-/** Every whole number in a message, in digits or words, with thousands separators dropped from its text. */
-export function numbersIn(message: string, language: Language): SaidNumber[] {
+/** The value of every whole number in a message, in digits or words; thousands separators are ignored. */
+export function numbersIn(message: string, language: Language): number[] {
   const ungrouped = message.replace(DIGIT_RUN, (run) => (GROUPED_THOUSANDS.test(run) ? run.replace(/[.,]/g, '') : run));
   const spoken = spellOutHalves(ungrouped);
   return recognizeNumber(spoken, CULTURES[language]).flatMap(({ start, end, resolution }) => {
-    const text = spoken.slice(start, end + 1);
-    return WHOLE_NUMBER.test(resolution.value) && (!ARTICLE.test(text) || THEN_PESO.test(spoken.slice(end + 1))) ? [{ text, value: Number(resolution.value) }] : [];
+    const isArticle = ARTICLE.test(spoken.slice(start, end + 1)) && !THEN_PESO.test(spoken.slice(end + 1));
+    return WHOLE_NUMBER.test(resolution.value) && !isArticle ? [Number(resolution.value)] : [];
   });
 }

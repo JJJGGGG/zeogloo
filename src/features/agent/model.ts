@@ -2,7 +2,7 @@ import type { Language } from '@/domain/language';
 import { type AmountResult, parseAmount } from '@/domain/money';
 import { type CardState, MovementFieldsSchema, newCardState, type NewMovement } from '@/features/movements/model';
 
-import { amountFromWords, numbersIn, type SaidNumber } from './amount-words';
+import { amountFromWords, numbersIn } from './amount-words';
 
 // The voice agent's pure parts: types, the movements prompt and tool, and the decisions
 // runAgent (service.ts) makes after each model turn. No React, I/O or native imports,
@@ -188,20 +188,26 @@ export function buildMovementsSystemPrompt(language: Language): string {
   return `You record the user's expenses. Always answer in ${REPLY_LANGUAGE[language]}. Call tools inside <tool_call> tags. If the message is not an expense, reply in one short sentence without calling a tool.`;
 }
 
-// The language is unused while the description has no examples in the user's words (iteration 10, ZEO-74).
-export function buildMovementsAgentTools(_language: Language) {
+// Localized example phrasings; the instructions and reasoning stay in English.
+// Never copy eval case sentences here, so the eval keeps measuring generalization.
+const ADD_EXPENSE_EXAMPLES: Record<Language, string> = {
+  es: `'me compré un jarabe para la tos por seis mil novecientos noventa' → {name:'Jarabe para la tos',amount:'seis mil novecientos noventa'} (bought something with a price, so call); 'la reparación de la moto me salió cuatrocientos setenta y cinco mil' → {name:'Reparación moto',amount:'cuatrocientos setenta y cinco mil'} (paid for a repair, so call); 'pagué el curso, ciento cuarenta y nueve mil novecientos noventa' → {name:'Curso',amount:'ciento cuarenta y nueve mil novecientos noventa'} (a payment, so call); 'fueron mil doscientas personas al teatro' → no call, one short reply (a count of people, not a price, so don't call); 'pagué el internet' → {name:'Internet'} (a payment with no price: still call, leave amount out)`,
+  en: `'got cough syrup for six thousand nine hundred ninety' → {name:'Cough syrup',amount:'six thousand nine hundred ninety'} (bought something with a price, so call); 'the motorcycle repair cost me four hundred seventy-five thousand' → {name:'Motorcycle repair',amount:'four hundred seventy-five thousand'} (paid for a repair, so call); 'paid for the course, one hundred forty-nine thousand nine hundred ninety' → {name:'Course',amount:'one hundred forty-nine thousand nine hundred ninety'} (a payment, so call); 'twelve hundred people went to the theater' → no call, one short reply (a count of people, not a price, so don't call); 'paid the internet bill' → {name:'Internet'} (a payment with no price: still call, leave amount out)`,
+};
+
+export function buildMovementsAgentTools(language: Language) {
   return [
     {
       type: 'function',
       end_in_tool_use: true,
       function: {
         name: 'addNewExpense',
-        description: `Shows the user an expense draft to confirm; does not save. Call it when the user wants to record an expense, says they paid, bought or spent something, or says what it cost them, with what they said, even if the price is missing. Not for income or questions. On success the user sees the draft, with any missing name or amount left empty for the user to fill in; otherwise it returns status error with the invalid fields.`,
+        description: `Shows the user an expense draft to confirm; does not save. Call it when the user wants to record an expense, says they paid, bought or spent something, or says what it cost them, with what they said, even if the price is missing. Not for income or questions. On success the user sees the draft, with any missing name or amount left empty for the user to fill in; otherwise it returns status error with the invalid fields. Examples: ${ADD_EXPENSE_EXAMPLES[language]}`,
         parameters: {
           type: 'object',
           properties: {
-            name: { type: "string", description: "What was bought or where, as the user said it." },
-            amount: { type: "string", description: "Every word of the price, exactly as the user said it; leave it out if they said none." },
+            name: { type: "string", description: "What was bought or where, as the user said it. E.g. 'Pan'." },
+            amount: { type: "string", description: "Positive pesos in words, exactly as the user said them; leave it out if they said none. E.g. 'cuatro mil quinientos'." },
           }
         }
       }
@@ -241,40 +247,46 @@ function parseSpokenAmount(text: string, language: Language): AmountResult | und
   return spoken === undefined ? undefined : parseAmount(String(spoken));
 }
 
-// Sent with every addNewExpense error: the model gets one more turn, and this says what to do with it.
+// Words that don't show whether a name was said.
+const FILLER_WORDS = new Set(['a', 'al', 'con', 'de', 'del', 'el', 'en', 'la', 'las', 'los', 'para', 'por', 'un', 'una', 'y', 'an', 'at', 'for', 'of', 'on', 'the', 'to']);
+
+function contentWords(text: string): string[] {
+  const plain = text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  return (plain.match(/[a-z0-9]+/g) ?? []).filter((word) => !FILLER_WORDS.has(word));
+}
+
+// Forms of one word share their start: "cena" and "cené", "almuerzo" and "almorcé".
+function isSameWord(a: string, b: string): boolean {
+  return a === b || (a.length >= 3 && b.length >= 3 && a.slice(0, 3) === b.slice(0, 3));
+}
+
+// Only a name with none of its words in the message is taken as made up: a model names "arreglo de techo" from "arreglar el techo".
+function wasSaid(name: string, message: string): boolean {
+  const said = contentWords(message);
+  const words = contentWords(name);
+  return words.length === 0 || words.some((word) => said.some((other) => isSameWord(word, other)));
+}
+
+// Sent with a name error: the model gets one more turn, and this says what to do with it.
 export const FIX_AND_RETRY_STEP = 'Fix it and do it again.';
 
-type Read<T> = { value: T } | { error: string };
-
-// A name the model left out is empty, for the user to fill in; one it sent that is too short is an error.
-function readName(raw: unknown): Read<string> {
-  if (raw == null) return { value: '' };
+// A name the model left out is empty, for the user to fill in, and so is one the user did not say (a small
+// model copies the examples). One that is too short is an error.
+function readName(raw: unknown, message: string): string {
+  if (raw == null) return '';
   const name = typeof raw === 'string' ? raw.trim() : raw;
-  if (name === '') return { value: '' };
-  if (MovementFieldsSchema.shape.name.safeParse(name).success) return { value: name as string };
-  return { error: `must be 2+ characters, got ${JSON.stringify(raw)}` };
+  if (name === '') return '';
+  if (!MovementFieldsSchema.shape.name.safeParse(name).success) {
+    throw new ToolError(JSON.stringify({ status: 'error', errors: { name: `must be 2+ characters, got ${JSON.stringify(raw)}` }, next: FIX_AND_RETRY_STEP }));
+  }
+  return wasSaid(name as string, message) ? (name as string) : '';
 }
 
-// The error names the numbers the user said and not the one sent, which the model would copy again.
-function amountError(said: SaidNumber[]): string {
-  if (said.length === 0) return 'No price was said. Leave amount out.';
-  const options = [...new Set(said.map(({ text }) => `"${text}"`))].join(' or ');
-  return `Incorrect number. Did you mean ${options}? If it is not a price, leave amount out.`;
-}
-
-// An amount the model left out, or sent as 0, is empty (0), for the user to fill in. Any other one must be
-// a number the user said: a small model drops or invents words ("quinientos" for "mil quinientos").
-function readAmount(raw: unknown, language: Language, said: SaidNumber[]): Read<number> {
+// The amount is kept only when it is a number the user said, else it is empty (0): a small model drops or
+// invents words, and seldom retries after an error.
+function readAmount(raw: unknown, language: Language, said: number[]): number {
   const amount = normalizeModelAmount(raw, language);
-  if (!amount.ok && amount.error !== 'invalid') return { value: 0 };
-  if (amount.ok && said.some(({ value }) => value === amount.value)) return { value: amount.value };
-  return { error: amountError(said) };
-}
-
-// One short error per invalid field, with what to do about it.
-function invalidDraft(name: Read<string>, amount: Read<number>): ToolError {
-  const errors = { ...('error' in name && { name: name.error }), ...('error' in amount && { amount: amount.error }) };
-  return new ToolError(JSON.stringify({ status: 'error', errors, next: FIX_AND_RETRY_STEP }));
+  return amount.ok && said.includes(amount.value) ? amount.value : 0;
 }
 
 export interface MovementsToolDeps {
@@ -282,27 +294,20 @@ export interface MovementsToolDeps {
   stageDraft: (values: DraftValues) => void;
   getToday: () => string;
   language: Language;
-  // What the user said or typed: the amount is checked against its numbers.
+  // What the user said or typed: the name and the amount are checked against it.
   message: string;
 }
 
 export function createMovementsToolFunctions({ stageDraft, getToday, language, message }: MovementsToolDeps) {
   const said = numbersIn(message, language);
-  // The model gets one try to fix an amount; after that the draft is staged with it empty.
-  let amountRejected = false;
   return {
     // Stages a draft for the user to review; nothing is written until confirmDraft().
     // The date is today and the category is left for the user; both are set in the card.
     "addNewExpense": async (params: any) => {
-      const name = readName(params?.name);
-      const read = readAmount(params?.amount, language, said);
-      const amount = 'error' in read && amountRejected ? { value: 0 } : read;
-      if ('error' in name || 'error' in amount) {
-        amountRejected ||= 'error' in amount;
-        throw invalidDraft(name, amount);
-      }
+      const name = readName(params?.name, message);
+      const amount = readAmount(params?.amount, language, said);
 
-      stageDraft({ name: name.value, amount: amount.value, type: 'expense', category: '', date: getToday() });
+      stageDraft({ name, amount, type: 'expense', category: '', date: getToday() });
       return STAGED_REPLY[language];
     },
   };

@@ -142,21 +142,21 @@ describe('tool functions', () => {
     expect(deps.stageDraft).toHaveBeenCalledWith({ name, amount: expected, type: 'expense', category: '', date: TODAY });
   });
 
-  const amountRejection = (error: string) => JSON.stringify({ status: 'error', errors: { amount: error }, next: FIX_AND_RETRY_STEP });
-  const send = (message: string, amount: string) => createMovementsToolFunctions(makeDeps('es', message)).addNewExpense({ name, amount });
+  const draftFrom = async (message: string, params: { name?: string; amount?: string }) => {
+    const deps = makeDeps('es', message);
+    await createMovementsToolFunctions(deps).addNewExpense(params);
+    return deps.stageDraft.mock.calls[0][0];
+  };
 
   it.each([
-    ['Compré marraquetas, mil quinientos', 'quinientos', '"mil quinientos"'],
-    ['Me salió ocho mil la once', 'ocho mil quinientos', '"ocho mil" or "once"'],
-    ['Pagué 23.500 en el auto', '2350', '"23500"'],
-    ['Gasté 9,000 en pan', '9,000', '"9000"'],
-    ['Pagué un millón en la universidad', 'un millón de dólares', '"un millón"'],
-  ])('rejects an amount the user did not say (%j sent as %j), naming the ones said', async (message, amount, options) => {
-    await expect(send(message, amount)).rejects.toThrow(amountRejection(`Incorrect number. Did you mean ${options}? If it is not a price, leave amount out.`));
-  });
-
-  it.each(['pan', 'cuatro mil quinientos'])('says no price was said when the message has no number (%j sent)', async (amount) => {
-    await expect(send('Compré un pan en la panadería', amount)).rejects.toThrow(amountRejection('No price was said. Leave amount out.'));
+    ['Compré marraquetas, mil quinientos', 'quinientos'],
+    ['Me salió ocho mil la once', 'ocho mil quinientos'],
+    ['Pagué 23.500 en el auto', '2350'],
+    ['Compré un pan en la panadería', 'cuatro mil quinientos'],
+    ['Compré un pan en la panadería', 'pan'],
+    ['Gasté 9,000 en pan', '9,000'],
+  ])('leaves empty an amount the user did not say (%j sent as %j)', async (message, amount) => {
+    expect(await draftFrom(message, { amount })).toMatchObject({ amount: 0 });
   });
 
   it.each([
@@ -166,19 +166,27 @@ describe('tool functions', () => {
     ['Pagué un millón y medio', 'un millón y medio', 1500000],
     ['Gasté 9,000 en pan', '9000', 9000],
   ])('accepts the value the user said, however written (%j sent as %j)', async (message, amount, expected) => {
-    const deps = makeDeps('es', message);
-    await createMovementsToolFunctions(deps).addNewExpense({ name, amount });
-
-    expect(deps.stageDraft).toHaveBeenCalledWith({ name, amount: expected, type: 'expense', category: '', date: TODAY });
+    expect(await draftFrom(message, { amount })).toMatchObject({ amount: expected });
   });
 
-  it('leaves the amount empty when it is still wrong on the second try', async () => {
-    const deps = makeDeps('es', 'Compré marraquetas, mil quinientos');
-    const fns = createMovementsToolFunctions(deps);
-    await expect(fns.addNewExpense({ name, amount: 'quinientos' })).rejects.toBeInstanceOf(ToolError);
-    await fns.addNewExpense({ name, amount: 'quinientos' });
+  it.each([
+    ['Me cobraron por arreglar el techo', 'arreglo de techo'],
+    ['Cargué el celular', 'cargar celular'],
+    ['Compré pan', 'Panes'],
+    ['Pagué la panadería', 'panaderia'],
+    ['Cené, cinco mil', 'Cena'],
+    ['Almorcé, cinco mil', 'Almuerzo'],
+  ])('keeps a name with a word the user said (%j named %j)', async (message, said) => {
+    expect(await draftFrom(message, { name: said })).toMatchObject({ name: said });
+  });
 
-    expect(deps.stageDraft).toHaveBeenCalledWith({ name, amount: 0, type: 'expense', category: '', date: TODAY });
+  it.each([
+    ['Me salió ocho mil la once', 'compra de leche'],
+    ['Pagué un millón en la universidad', 'tuition fee'],
+    ['Cargué la bip', 'Bencina'],
+    ['Gasté siete mil', 'Pan'],
+  ])('leaves empty a name the user did not say (%j named %j)', async (message, madeUp) => {
+    expect(await draftFrom(message, { name: madeUp })).toMatchObject({ name: '' });
   });
 
   it('ignores a category or date sent by the model', async () => {
@@ -205,35 +213,13 @@ describe('tool functions', () => {
     expect(result).toBe(STAGED_REPLY.es);
   });
 
-  it.each([
-    ['amount that is not a number', { name, amount: 'mucho' }],
-    ['short name', { name: 'P', amount: '4500' }],
-  ])('addNewExpense rejects a %s with a ToolError, without staging', async (_label, params) => {
+  it('tells the model to fix a name that is too short, without staging', async () => {
     const deps = makeDeps();
-    const call = createMovementsToolFunctions(deps).addNewExpense(params);
+    const call = createMovementsToolFunctions(deps).addNewExpense({ name: 'P', amount: '4500' });
 
     await expect(call).rejects.toBeInstanceOf(ToolError);
+    await expect(call).rejects.toThrow(JSON.stringify({ status: 'error', errors: { name: 'must be 2+ characters, got "P"' }, next: FIX_AND_RETRY_STEP }));
     expect(deps.stageDraft).not.toHaveBeenCalled();
-  });
-
-  it('addNewExpense tells the model to fix the value it sent that is invalid', async () => {
-    const call = createMovementsToolFunctions(makeDeps('es', 'Almuerzo')).addNewExpense({ name, amount: 'mucho' });
-
-    await expect(call).rejects.toThrow(
-      JSON.stringify({ status: 'error', errors: { amount: 'No price was said. Leave amount out.' }, next: FIX_AND_RETRY_STEP }),
-    );
-  });
-
-  it('addNewExpense reports every invalid field at once', async () => {
-    const call = createMovementsToolFunctions(makeDeps('es', 'Almuerzo')).addNewExpense({ name: 'P', amount: 'mucho' });
-
-    await expect(call).rejects.toThrow(
-      JSON.stringify({
-        status: 'error',
-        errors: { name: 'must be 2+ characters, got "P"', amount: 'No price was said. Leave amount out.' },
-        next: FIX_AND_RETRY_STEP,
-      }),
-    );
   });
 });
 

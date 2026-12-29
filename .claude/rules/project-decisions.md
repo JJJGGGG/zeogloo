@@ -32,7 +32,7 @@ description: Decisions that apply to the whole app (on-device processing, React 
   - **Implications:**
     - A message that doesn't clearly report an expense gets no call: an activity with no spending, zero pesos, or only the wish to record one. The model is right not to draft them. (user)
     - A draft with an empty name or amount can't be saved: the card refuses it until the name has 2+ characters and the amount is positive.
-    - A value the model sends that can't be used (an amount that isn't a number, a name under 2 characters) comes back to the model as an error saying to fix it and call again, except a second wrong amount, which is left empty.
+    - A name under 2 characters comes back to the model as an error saying to fix it and call again; an amount that can't be used is left empty.
     - Multi-turn support is an optional, last-priority step in `docs/plans/agent-improvement-plan.md` (A6).
 - **Decision (2026-12-19):** The agent doesn't support slang for amounts such as "lucas" or "palos"; it reads numbers written out in words. (user)
   - **Why:** The small model added a digit to them (for example "tres lucas" came out as 3500), and Whisper only returns words, so supporting it would take prompt space and cases for little.
@@ -42,11 +42,12 @@ description: Decisions that apply to the whole app (on-device processing, React 
 - **Decision (2026-12-20):** The model passes the amount as the user said it, and the `addNewExpense` tool reads number words with the Microsoft Recognizers library, in the app's language (Spanish or English). (user)
   - **Why:** The small model drops or swaps digits when it converts long number words to digits, and the library does it exactly with no word table of our own to keep. (Claude's reading of the runs)
   - **Implications:**
-    - The tool reads digits first and number words only if that fails; one number must cover the whole text, so "tres lucas", amounts with decimals and split hundreds ("tres cientos") are errors the model fixes.
+    - The tool reads digits first and number words only if that fails; one number must cover the whole text, so "tres lucas", amounts with decimals and split hundreds ("tres cientos") are left empty.
     - Digits may group thousands with dots, not commas, and a trailing "pesos", "de pesos" or "en pesos" is removed before reading. (user, 2026-12-26)
-    - Digits with any other dot or comma are an error and are not read as number words.
-    - The amount sent must be one of the whole numbers in the message, compared by value; otherwise the error names the numbers the user said, and a second wrong amount is left empty on the draft. (user, 2026-12-29)
-    - A message with no number gets "No price was said"; with slang such as "tres lucas" the error names "tres", so the model may stage 3.
+    - Digits with any other dot or comma are not read, as digits or as number words.
+    - An amount that is not one of the whole numbers in the message, compared by value, is left empty on the draft, with no error. (user, 2026-12-29)
+    - A name with none of its words in the message is left empty too; word forms count, as "arreglo" for "arreglar". (user, 2026-12-29)
+    - With slang such as "tres lucas" the reader finds "tres", so a model that sends "tres" stages 3.
     - "millón y medio" is spelled out before reading, because the Spanish reader takes it as half a million. (user, 2026-12-29)
     - The package's `browser` build exports nothing under Metro, so `amount-words.ts` imports its main build by path, typed by `recognizers-umd.d.ts`.
     - Whisper sometimes writes digits ("396.098"), which reach the model as written; handling them is ZEO-88.
