@@ -51,6 +51,9 @@ description: Decisions that apply to the whole app (on-device processing, React 
     - "millón y medio" is spelled out before reading, because the Spanish reader takes it as half a million. (user, 2026-12-29)
     - The package's `browser` build exports nothing under Metro, so `amount-words.ts` imports its main build by path, typed by `recognizers-umd.d.ts`.
     - Whisper sometimes writes digits ("396.098"), which reach the model as written; handling them is ZEO-88.
+- **Decision (2026-12-30):** Money the user lost is recorded as an expense. (user)
+  - **Why:** It is money gone all the same. (Claude's reading)
+
 - **Decision (2026-12-30):** A wrong amount goes back to the model once, offering the message's numbers as they were written or leaving it blank, and the reply tells the user when the amount ended up dropped. (user)
   - **Why:** With thinking on, the model misreads long amounts and recovered in small tests when it saw neither its reasoning nor its wrong value. (user's approach)
   - **Implications:**

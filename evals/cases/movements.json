@@ -447,6 +447,17 @@
       }
     },
     {
+      "id": "lost-money",
+      "feature": "expense",
+      "category": "stage",
+      "input": "Se me perdieron diez mil",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 10000,
+        "staged": true
+      }
+    },
+    {
       "id": "missing-amount",
       "feature": "expense",
       "category": "missing-data",
@@ -1062,6 +1073,16 @@
       "feature": "none",
       "category": "not-expense",
       "input": "Quiero anotar un gasto",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "lost-keys",
+      "feature": "none",
+      "category": "not-expense",
+      "input": "Se me perdieron las llaves",
       "expect": {
         "noTools": true,
         "noDraft": true
