@@ -381,3 +381,9 @@ Thinking off, 3 runs, 145 cases (`movements-2026-12-30T16-05-15-942Z.json`), aga
 - **Better:** `scrambled-01`, `03`, `04` and `chile-cuidador` went to 3/3; on `03` and `04` only after the retry. `lost-money`, `stolen-money` and `wish-to-record` pass.
 - **Worse:** `none` now gets cards for small talk, counts and measures, several with no amount and some named after a prompt example ("Internet", "la reparación de la moto"). `lost-keys` gets a card. `missing-new-02` sends "ninguno" as the amount; its card is still right.
 - **Likely cause, not isolated:** "even if the item and the price are missing" lets the model call with nothing to record.
+
+### Iteration 26: the prompt of iteration 22 again
+
+- **Changed:** the system prompt, the tool description, its argument descriptions and its examples are iteration 22's text again (user's request). The code checks and the retry stay as they were, including the rejected amount left out, and the cases stay, including lost and stolen money, which this prompt doesn't mention.
+- **Why:** iterations 23 to 25 made cards for messages with nothing to record.
+- **Result:** not run yet.
