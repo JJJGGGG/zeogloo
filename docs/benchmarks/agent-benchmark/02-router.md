@@ -21,3 +21,10 @@ Qwen3.5 2B is forced to call `route` with `expense` or `other` (`evals/router.ev
 - **Result** (`router-2026-12-30T21-00-37-130Z.json`): expense 100% to 97.7%, none 58.7% to 94.0% (95.3% without the close cases), future 25% to 25%. Median choice 2.1 s to 1.4 s. Two changes at once, both at the user's request.
 - **New misses on expenses:** `chile-bip-amount` and `scrambled-09`.
 - **Estimate of router then agent** (saved runs combined, not run together; agent of iteration 22): expense 97.7%, none 99.0%, against 100% and 93.9% for the agent alone.
+
+## Iteration 2: examples for the kinds that failed
+
+- **Changed (`evals/router.ts`, user approved the wording):** two `expense` examples (a top-up, an order with no price) and eight `other` examples (price question, phone number, seen but not bought, lost object, received as a gift, question about data, delete, savings).
+- **Reading the score:** these cases share their frame with a new example, so a gain on them partly shows it learned the pattern: `not-expense-03`, `scrambled-none-05` and `09`, `scrambled-09`, `question`, `delete-last` and `savings` (3 of the 4 `future` cases).
+- **Command and before:** `npx tsx evals/router.eval.ts --runs 3`; before is iteration 1 (`router-2026-12-30T21-00-37-130Z.json`).
+- **Result:** not run yet.
