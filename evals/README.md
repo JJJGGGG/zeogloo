@@ -100,8 +100,8 @@ The cases are in `cases/movements.json`. Each one is a single user message (`inp
 
 Each case also has a `feature` and a `category`, which place it in the goal table below. The runner stops if either is missing or not in `FEATURES` in `movements-agent.eval.ts`, so a new feature or category is added there first. Today:
 
-- `expense` is a message that records an expense. Its categories are `stage` (a complete expense), `missing-data` (the item or the amount is missing), `stress` (inputs that could make a model repeat itself) and `chile` (daily life in Chile, with or without an amount).
-- `none` is a message that is not an expense, where the agent must do nothing. Its categories are `not-expense`, `small-talk` (greetings, thanks, goodbyes, remarks to the assistant), `off-topic` (questions or requests that are not about the user's own movements, such as the weather, a recipe or a general question about money), `numbers` (a number that isn't spending: times, measures, ages, counts) and `stress`.
+- `expense` is a message that records an expense. Its categories are `stage` (a complete expense), `missing-data` (the item or the amount is missing), `stress` (inputs that could make a model repeat itself), `chile` (daily life in Chile, with or without an amount) and `number-scrambled` (more than one number, or a number that isn't the price).
+- `none` is a message that is not an expense, where the agent must do nothing. Its categories are `not-expense`, `small-talk` (greetings, thanks, goodbyes, remarks to the assistant), `off-topic` (questions or requests that are not about the user's own movements, such as the weather, a recipe or a general question about money), `numbers` (a number that isn't spending: times, measures, ages, counts), `stress` and `number-scrambled` (numbers, often money, with nothing spent).
 - `future` is a message for a feature the agent doesn't handle yet (income, savings, delete, questions about the data), where it must do nothing for now. Its only category is `other-feature`. It shows in the table with its mark and counts in `TOTAL`, but it is outside the goal: it only checks that the model doesn't err on those messages, and its cases move to their own feature when the feature is built.
 
 The names `expense` and `none` are the agent's, not the user's.
@@ -109,7 +109,7 @@ The names `expense` and `none` are the agent's, not the user's.
 Each `expect` can set:
 
 - `tool`: a tool the model must call.
-- `amount`: checked against the staged draft. Amounts are positive; the draft's type says it's an expense. A rejected call that the model then fixes is fine, but any call after the one that staged a draft fails the run (`stops after the draft`), a second draft included.
+- `amount`: checked against the staged draft. Amounts are positive; the draft's type says it's an expense. `0` means the draft must have its amount empty. A rejected call that the model then fixes is fine, but any call after the one that staged a draft fails the run (`stops after the draft`), a second draft included.
 - `staged`: a draft must be staged, whatever it holds. A missing name or amount stays empty on the draft, so the missing-data cases use it.
 - `nameOneOf`: names that don't raise a warning. The whole staged name must equal one of these (case, accents, spaces and punctuation ignored). A name outside the list prints a `⚠` line and is saved in the report as a warning, but it never fails a run, because names vary too much to judge by code; read them when interpreting a run.
 - `amountSent`: the amount the model's last call must send, whatever the tool then does with it (so it also works when the tool rejects the call). Used where a field is missing: the model must pass on what the user said.

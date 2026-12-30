@@ -25,8 +25,8 @@ const LANGUAGE = 'es' as const;
 
 // The agent's features, each with its categories. A new feature adds its entry here.
 const FEATURES = {
-  expense: ['stage', 'missing-data', 'stress', 'chile'],
-  none: ['not-expense', 'small-talk', 'off-topic', 'numbers', 'stress'],
+  expense: ['stage', 'missing-data', 'stress', 'chile', 'number-scrambled'],
+  none: ['not-expense', 'small-talk', 'off-topic', 'numbers', 'stress', 'number-scrambled'],
   future: ['other-feature'],
 } as const;
 type Feature = keyof typeof FEATURES;

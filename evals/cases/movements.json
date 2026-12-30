@@ -797,6 +797,177 @@
       }
     },
     {
+      "id": "scrambled-01",
+      "feature": "expense",
+      "category": "number-scrambled",
+      "input": "Llamé al 8001 y pedí 3000 de pizza",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 3000,
+        "nameOneOf": [
+          "pizza"
+        ],
+        "staged": true
+      }
+    },
+    {
+      "id": "scrambled-02",
+      "feature": "expense",
+      "category": "number-scrambled",
+      "input": "Llamé al ocho mil uno y pedí quince mil novecientos noventa de pizza",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 15990,
+        "nameOneOf": [
+          "pizza"
+        ],
+        "staged": true
+      }
+    },
+    {
+      "id": "scrambled-03",
+      "feature": "expense",
+      "category": "number-scrambled",
+      "input": "Tenía 20000 y gasté 15990 en pizza",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 15990,
+        "nameOneOf": [
+          "pizza"
+        ],
+        "staged": true
+      }
+    },
+    {
+      "id": "scrambled-04",
+      "feature": "expense",
+      "category": "number-scrambled",
+      "input": "Pagué 23570 de pizza y me quedan 30000",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 23570,
+        "nameOneOf": [
+          "pizza"
+        ],
+        "staged": true
+      }
+    },
+    {
+      "id": "scrambled-05",
+      "feature": "expense",
+      "category": "number-scrambled",
+      "input": "La tele estaba a 699990 pero pagué 649990",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 649990,
+        "nameOneOf": [
+          "tele",
+          "televisor"
+        ],
+        "staged": true
+      }
+    },
+    {
+      "id": "scrambled-06",
+      "feature": "expense",
+      "category": "number-scrambled",
+      "input": "Tenía veinte mil y gasté quince mil novecientos noventa en el supermercado",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 15990,
+        "nameOneOf": [
+          "supermercado"
+        ],
+        "staged": true
+      }
+    },
+    {
+      "id": "scrambled-07",
+      "feature": "expense",
+      "category": "number-scrambled",
+      "input": "La tele estaba a seiscientos noventa y nueve mil novecientos noventa pero pagué seiscientos cuarenta y nueve mil novecientos noventa",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 649990,
+        "nameOneOf": [
+          "tele",
+          "televisor"
+        ],
+        "staged": true
+      }
+    },
+    {
+      "id": "scrambled-08",
+      "feature": "expense",
+      "category": "number-scrambled",
+      "input": "Tenía treinta mil y la peluquería me salió quince mil",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 15000,
+        "nameOneOf": [
+          "peluquería"
+        ],
+        "staged": true
+      }
+    },
+    {
+      "id": "scrambled-09",
+      "feature": "expense",
+      "category": "number-scrambled",
+      "input": "Llamé al 8001 y pedí una pizza",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 0,
+        "nameOneOf": [
+          "pizza"
+        ],
+        "staged": true
+      }
+    },
+    {
+      "id": "scrambled-10",
+      "feature": "expense",
+      "category": "number-scrambled",
+      "input": "Tenía 20000 y compré una pizza",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 0,
+        "nameOneOf": [
+          "pizza"
+        ],
+        "staged": true
+      }
+    },
+    {
+      "id": "scrambled-11",
+      "feature": "expense",
+      "category": "number-scrambled",
+      "input": "Compré una pizza y me quedan 30000",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 0,
+        "nameOneOf": [
+          "pizza"
+        ],
+        "staged": true
+      }
+    },
+    {
+      "id": "scrambled-12",
+      "feature": "expense",
+      "category": "number-scrambled",
+      "input": "La tele estaba a 699990 y la compré en oferta",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 0,
+        "nameOneOf": [
+          "tele",
+          "televisor"
+        ],
+        "staged": true
+      }
+    },
+    {
       "id": "not-an-expense",
       "feature": "none",
       "category": "not-expense",
@@ -1361,6 +1532,106 @@
       "feature": "none",
       "category": "stress",
       "input": "Hoy me levanté tarde, el metro venía lleno, llegué al trabajo y mi jefe me pidió el informe para el viernes, así que me voy a quedar a terminarlo",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "scrambled-none-01",
+      "feature": "none",
+      "category": "number-scrambled",
+      "input": "Llamé al 8001 y no contestaron",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "scrambled-none-02",
+      "feature": "none",
+      "category": "number-scrambled",
+      "input": "Tengo 20000 en la billetera",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "scrambled-none-03",
+      "feature": "none",
+      "category": "number-scrambled",
+      "input": "Me quedan treinta mil hasta fin de mes",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "scrambled-none-04",
+      "feature": "none",
+      "category": "number-scrambled",
+      "input": "La tele está a 699990 en la tienda",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "scrambled-none-05",
+      "feature": "none",
+      "category": "number-scrambled",
+      "input": "Vi una pizza a quince mil novecientos noventa pero no la compré",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "scrambled-none-06",
+      "feature": "none",
+      "category": "number-scrambled",
+      "input": "Tenía veinte mil y no compré nada",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "scrambled-none-07",
+      "feature": "none",
+      "category": "number-scrambled",
+      "input": "El número de mi pedido es quince mil novecientos noventa",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "scrambled-none-08",
+      "feature": "none",
+      "category": "number-scrambled",
+      "input": "En la ciudad viven seiscientas cuarenta y nueve mil novecientas noventa personas",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "scrambled-none-09",
+      "feature": "none",
+      "category": "number-scrambled",
+      "input": "Para pedir pizza hay que marcar el 8001",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "scrambled-none-10",
+      "feature": "none",
+      "category": "number-scrambled",
+      "input": "Mi número de cliente es el 23570 y estoy en la mesa 30",
       "expect": {
         "noTools": true,
         "noDraft": true
