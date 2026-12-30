@@ -313,3 +313,10 @@ Iteration 13 was reverted at the user's request (commit `65741cf`). The code is 
 - **Against iteration 9:** 96% to 93%.
 - **The checks:** 8 amounts and 3 names emptied. None of the five new example names was sent for another message.
 - **Failing most:** the price goes into `name` and no amount is sent ("Gasté cinco mil pesos", "quinientos pesos al que cuida autos").
+
+### Iteration 20: iteration 9's examples again, with the checks
+
+- **Changed (commit `d0a1613`):** the five examples and the `name` example are those of commit `6b5979e` again, so the whole prompt is iteration 9's. The name and amount checks of iterations 18 and 19 stay.
+- **Why:** iteration 19 lost expenses that iteration 9 passed, and this prompt had not been run with the checks.
+- **Known:** a copied example name such as "Pan" or "Curso" can pass the name check, because short words sit close to many others.
+- **Result:** not run yet.
