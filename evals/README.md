@@ -174,6 +174,7 @@ Only the choosing step of a possible router: the model is forced to call `route`
 
 ```sh
 npx tsx evals/router.eval.ts
+npx tsx evals/router.eval.ts --live   # also stream each choice to results/router-live.log
 ```
 
 It prints a line per case (with the message and the choices when one is wrong), the score table and the median time, and writes `results/router-*.json`. The prompt and tool are in `router.ts`; the app doesn't use them.

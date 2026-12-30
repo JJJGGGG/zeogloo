@@ -26,6 +26,11 @@ export function createLiveLog(file: string) {
 
   return {
     delta,
+    // A line of its own, for a run that stages no card.
+    line(text: string) {
+      kind = undefined;
+      write(`\n${text}`);
+    },
     start(title: string, input: string) {
       write(`\n\n===== ${title}\nUSER: ${input}`);
     },

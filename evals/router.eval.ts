@@ -2,12 +2,13 @@
  * Real-model test of routing alone: Qwen is forced to call `route` on each case's message,
  * and only the category it picks is scored. No expense step runs.
  *
- *   npx tsx evals/router.eval.ts [--runs 3] [--only id1,id2] [--url http://127.0.0.1:8080]
+ *   npx tsx evals/router.eval.ts [--runs 3] [--only id1,id2] [--live] [--url http://127.0.0.1:8080]
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { formatScoreTable, median, scoreRows } from './agent-report';
+import { createLiveLog, type LiveLog } from './live-log';
 import { llamaServerAskLLM, loadedModel, SAMPLING } from './llama-server-ask-llm';
 import { chosenCategory, expectedCategory, ROUTER_PROMPT, ROUTER_TOOLS } from './router';
 
@@ -17,6 +18,7 @@ const { values: args } = parseArgs({
   options: {
     runs: { type: 'string', default: '3' },
     only: { type: 'string' },
+    live: { type: 'boolean', default: false },
     url: { type: 'string', default: process.env.LLAMA_SERVER_URL ?? 'http://127.0.0.1:8080' },
   },
 });
@@ -27,8 +29,8 @@ const only = args.only?.split(',');
 const cases = suite.cases.filter((c) => !only || only.includes(c.id));
 
 // The reply is kept whole, so a choice with no category can be diagnosed. A failed request is one failed run.
-async function route(input: string, seed: number) {
-  const ask = llamaServerAskLLM(args.url!, { seed, toolChoice: 'required' });
+async function route(input: string, seed: number, live?: LiveLog) {
+  const ask = llamaServerAskLLM(args.url!, { seed, toolChoice: 'required', onDelta: live?.delta });
   const messages = [
     { role: 'system', content: ROUTER_PROMPT },
     { role: 'user', content: input },
@@ -51,11 +53,21 @@ async function main() {
     process.exit(1);
   }
   console.log(`Routing ${cases.length} cases, ${runs} times each, with ${model}\n`);
+  const dir = join(__dirname, 'results');
+  mkdirSync(dir, { recursive: true });
+  const live = args.live ? createLiveLog(join(dir, 'router-live.log')) : undefined;
+  if (live) console.log(`Watch in another terminal: tail -F ${join(dir, 'router-live.log')}\n`);
   const report = [];
   for (const c of cases) {
     const expected = expectedCategory(c.feature);
     const results = [];
-    for (let r = 0; r < runs; r++) results.push(await route(c.input, 1000 + r));
+    for (let r = 0; r < runs; r++) {
+      live?.start(`${c.feature}/${c.category}  ${c.id}, seed ${1000 + r}`, c.input);
+      const result = await route(c.input, 1000 + r, live);
+      const failure = `FAIL: ${'error' in result ? result.error : `expected ${expected}`}`;
+      live?.line(`${result.chosen === expected ? 'PASS' : failure} (${(result.ms / 1000).toFixed(1)} s)`);
+      results.push(result);
+    }
     const ok = results.filter((r) => r.chosen === expected).length;
     const chosen = results.map((r) => r.chosen ?? 'no category').join(', ');
     const outcome = ok === runs ? `✓ ${expected}` : `✗ "${c.input}" → ${chosen} (expected ${expected})`;
@@ -64,8 +76,6 @@ async function main() {
   }
 
   const times = report.flatMap((c) => c.results.map((r) => r.ms));
-  const dir = join(__dirname, 'results');
-  mkdirSync(dir, { recursive: true });
   const file = join(dir, `router-${new Date().toISOString().replace(/[:.]/g, '-')}.json`);
   writeFileSync(file, JSON.stringify({ model, sampling: SAMPLING, prompt: ROUTER_PROMPT, tools: ROUTER_TOOLS, runs, cases: report }, null, 2));
 

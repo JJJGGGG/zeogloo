@@ -24,6 +24,16 @@ describe('createLiveLog', () => {
     expect(readFileSync(file(), 'utf8')).toBe('\nTHINKING: uno dos\nCALL: addNewExpense \nCALL: {}');
   });
 
+  it('writes a line of its own, and labels the next piece again', () => {
+    const log = createLiveLog(file());
+
+    log.delta('call', 'route ');
+    log.line('PASS (1.0 s)');
+    log.delta('call', 'route');
+
+    expect(readFileSync(file(), 'utf8')).toBe('\nCALL: route \nPASS (1.0 s)\nCALL: route');
+  });
+
   it('shows what goes back after the message, with call arguments as written', () => {
     const log = createLiveLog(file());
 
