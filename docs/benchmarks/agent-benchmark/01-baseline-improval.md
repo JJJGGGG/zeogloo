@@ -323,3 +323,16 @@ Iteration 13 was reverted at the user's request (commit `65741cf`). The code is 
 - **Against iteration 9, same 120 cases:** equal in every category, no case improved or regressed.
 - **Against iteration 19:** 93% to 96%; 7 improved, 1 regressed (`savings`).
 - **The checks:** 5 amounts emptied, none of them a right value (2 in `stage-new-10`, 3 in `numbers-10`), and 4 names: "Reparación de la moto" once (copied from an example) and "Comida" for "Gasté cinco mil pesos" three times.
+
+### Iteration 21: thinking on
+
+- **Changed:** nothing in the app; the eval ran with `--thinking`.
+- **Result (`movements-2026-12-30T13-50-41-739Z.json`, 120 cases):** 345 of 360 runs, `expense` 92% ~, `none` 99% ✓, `future` 100%. Median 7.5 s per run on the desktop, against 2.2 s with thinking off.
+- **Against iteration 20:** 6 improved (`stage-new-10`, `missing-item-large`, `chile-cuidador`, `numbers-10`, `income`, `savings`) and 11 regressed, most with a long amount misread or not sent.
+- **Runaways:** 3 runs repeated the call 70 to 222 times in one answer and took 3 to 4 minutes.
+
+### Iteration 22: one retry for a wrong amount
+
+- **Changed (commit `834d80a`):** a wrong amount goes back once with the message's numbers, without the model's thinking and with the amount as `REDACTED`; a dropped amount is told to the user.
+- **Why (small tests on one message, thinking on):** the retry fixed 4 of 4 wrong amounts with the thinking removed and the amount left out or redacted, 2 of 4 with only the thinking removed, and 0 of 4 with the thinking kept.
+- **Result:** not run yet.
