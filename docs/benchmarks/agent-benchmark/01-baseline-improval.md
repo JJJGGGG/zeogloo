@@ -360,6 +360,7 @@ Added after iteration 22's change (commit `1d35afb`), so they have their own bas
 ### Iteration 25: losses, digits, and numbers that weren't paid
 
 - **Changed (commit `34d2e0e`), four wordings at once at the user's request, so a run can't tell them apart:** the system prompt says expenses are money paid or lost; `name` is what the money went on; `amount` is copied as written, in digits or words; and the tool is not for a number or price when no money was paid or lost. Case `stolen-money` added, without a baseline.
+- **A fifth wording, in a later commit:** the call still happens "even if the item and the price are missing" (before: "even if the price is missing").
 - **Why (reasoning of the failed cases with thinking on):** amounts in digits were rewritten as words and mangled, and shop prices and order numbers were read as purchases.
 - **Result:** not run yet; iterations 23 and 24 have not been run either.
 
