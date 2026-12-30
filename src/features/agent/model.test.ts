@@ -188,7 +188,7 @@ describe('tool functions', () => {
     const error = await rejectionOf(createMovementsToolFunctions(deps).addNewExpense({ name: 'Cuenta', amount: 'quinientos' }));
 
     expect(JSON.parse(error.message)).toEqual({ status: 'error', next: `Call addNewExpense again, replacing amount with ${offered}, or leave amount blank.` });
-    expect(error.retry?.redact).toBe('amount');
+    expect(error.retry?.argument).toBe('amount');
     expect(deps.stageDraft).not.toHaveBeenCalled();
   });
 
@@ -405,10 +405,10 @@ describe('retriedTurn', () => {
     expect(retriedTurn(two, [result]).tool_calls!.map((c) => c.id)).toEqual(['a']);
   });
 
-  it('hides the rejected argument', () => {
-    const [kept] = retriedTurn(turn, [{ ...result, retry: { redact: 'amount', giveUp: () => '' } }]).tool_calls!;
+  it('leaves the rejected argument out', () => {
+    const [kept] = retriedTurn(turn, [{ ...result, retry: { argument: 'amount', giveUp: () => '' } }]).tool_calls!;
 
-    expect(kept!.function.arguments).toBe('{"name":"Pan","amount":"REDACTED"}');
+    expect(kept!.function.arguments).toBe('{"name":"Pan"}');
   });
 });
 

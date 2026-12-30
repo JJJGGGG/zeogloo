@@ -55,7 +55,7 @@ description: Decisions that apply to the whole app (on-device processing, React 
   - **Why:** With thinking on, the model misreads long amounts and recovered in small tests when it saw neither its reasoning nor its wrong value. (user's approach)
   - **Implications:**
     - This replaces the 2026-12-29 choice to leave such an amount empty with no error.
-    - Any turn with a failed call is kept without its text, name errors included, and a rejected amount is shown as `REDACTED`. (user)
+    - Any turn with a failed call is kept without its text, name errors included, and a rejected amount is left out of the kept call. (user)
     - A message with no number gets no retry and the usual reply.
     - The numbers are offered as the message wrote them, except comma-grouped digits, which lose the commas because they can't be read back.
     - A wrong or slang amount now gets the message's number offered, so "tres lucas" offers "tres". (Claude's note, not decided)

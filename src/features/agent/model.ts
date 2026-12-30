@@ -93,9 +93,9 @@ export interface AgentDefinition<T extends readonly ToolDefinition[]> {
 
 export const DEFAULT_MAX_TURNS = 5;
 
-/** A retry asked for one wrong argument, which is hidden from the model on it. */
+/** A retry asked for one wrong argument, which the model doesn't see again. */
 export type Retry = {
-  redact: string;
+  argument: string;
   // Ends the run without the argument, when the model never calls the tool again; returns the reply.
   giveUp: () => string;
 };
@@ -169,11 +169,8 @@ export function toolFailureContent(toolName: string, reason: string): string {
   return `Error al ejecutar la herramienta "${toolName}": ${reason}. Revisa los argumentos e inténtalo de nuevo.`;
 }
 
-// What stands in the history for a rejected argument.
-const REDACTED = 'REDACTED';
-
-function redactedCall(call: ToolCall, argument: string): ToolCall {
-  const args = { ...parseToolArgs(call.function.arguments), [argument]: REDACTED };
+function callWithout(call: ToolCall, argument: string): ToolCall {
+  const { [argument]: _, ...args } = parseToolArgs(call.function.arguments);
   return { ...call, function: { ...call.function, arguments: JSON.stringify(args) } };
 }
 
@@ -187,7 +184,7 @@ export function retriedTurn(turn: Message, results: ToolResult[]): Message {
   const calls = turn.tool_calls?.flatMap((call) => {
     const result = results.find((r) => r.callId === call.id);
     if (!result) return [];
-    return [result.retry ? redactedCall(call, result.retry.redact) : call];
+    return [result.retry ? callWithout(call, result.retry.argument) : call];
   });
   return { ...turn, content: '', tool_calls: calls };
 }
@@ -242,7 +239,7 @@ export function buildMovementsAgentTools(language: Language) {
       end_in_tool_use: true,
       function: {
         name: 'addNewExpense',
-        description: `Shows the user an expense draft to confirm; does not save. Call it when the user wants to record an expense, says they paid, bought or spent something, or says what it cost them, with what they said, even if the price is missing. Not for income or questions. On success the user sees the draft, with any missing name or amount left empty for the user to fill in; otherwise it returns status error with the invalid fields. Examples: ${ADD_EXPENSE_EXAMPLES[language]}`,
+        description: `Shows the user an expense draft to confirm; does not save. Call it when the user wants to record an expense, says they paid, bought or spent something, or says what it cost them, with what they said, even if the price is missing. Not for income or questions. On success the user sees the draft, with any missing name or amount left empty for the user to fill in; otherwise it returns status error saying what to fix. Examples: ${ADD_EXPENSE_EXAMPLES[language]}`,
         parameters: {
           type: 'object',
           properties: {
@@ -386,7 +383,7 @@ export function createMovementsToolFunctions({ stageDraft, getToday, language, m
       // A message with no number has nothing to offer, so its amount is just left empty.
       if (!rejected && amount === 0 && sentAnAmount(params?.amount) && said.length > 0) {
         rejected = true;
-        throw new ToolError(amountError(said), { redact: 'amount', giveUp: () => stage(name, 0) });
+        throw new ToolError(amountError(said), { argument: 'amount', giveUp: () => stage(name, 0) });
       }
       return stage(name, amount);
     },
