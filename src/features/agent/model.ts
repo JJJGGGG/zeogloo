@@ -191,8 +191,8 @@ export function buildMovementsSystemPrompt(language: Language): string {
 // Localized example phrasings; the instructions and reasoning stay in English.
 // Never copy eval case sentences here, so the eval keeps measuring generalization.
 const ADD_EXPENSE_EXAMPLES: Record<Language, string> = {
-  es: `'me compré un humidificador por seis mil novecientos noventa' → {name:'Humidificador',amount:'seis mil novecientos noventa'} (bought something with a price, so call); 'los amortiguadores me salieron cuatrocientos setenta y cinco mil' → {name:'Amortiguadores',amount:'cuatrocientos setenta y cinco mil'} (what something cost, so call); 'pagué la ortodoncia, ciento cuarenta y nueve mil novecientos noventa' → {name:'Ortodoncia',amount:'ciento cuarenta y nueve mil novecientos noventa'} (a payment, so call); 'fueron mil doscientas personas al teatro' → no call, one short reply (a count of people, not a price, so don't call); 'pagué la enciclopedia' → {name:'Enciclopedia'} (a payment with no price: still call, leave amount out)`,
-  en: `'got a humidifier for six thousand nine hundred ninety' → {name:'Humidifier',amount:'six thousand nine hundred ninety'} (bought something with a price, so call); 'the shock absorbers cost me four hundred seventy-five thousand' → {name:'Shock absorbers',amount:'four hundred seventy-five thousand'} (what something cost, so call); 'paid for the orthodontics, one hundred forty-nine thousand nine hundred ninety' → {name:'Orthodontics',amount:'one hundred forty-nine thousand nine hundred ninety'} (a payment, so call); 'twelve hundred people went to the theater' → no call, one short reply (a count of people, not a price, so don't call); 'paid for the encyclopedia' → {name:'Encyclopedia'} (a payment with no price: still call, leave amount out)`,
+  es: `'me compré un jarabe para la tos por seis mil novecientos noventa' → {name:'Jarabe para la tos',amount:'seis mil novecientos noventa'} (bought something with a price, so call); 'la reparación de la moto me salió cuatrocientos setenta y cinco mil' → {name:'Reparación moto',amount:'cuatrocientos setenta y cinco mil'} (paid for a repair, so call); 'pagué el curso, ciento cuarenta y nueve mil novecientos noventa' → {name:'Curso',amount:'ciento cuarenta y nueve mil novecientos noventa'} (a payment, so call); 'fueron mil doscientas personas al teatro' → no call, one short reply (a count of people, not a price, so don't call); 'pagué el internet' → {name:'Internet'} (a payment with no price: still call, leave amount out)`,
+  en: `'got cough syrup for six thousand nine hundred ninety' → {name:'Cough syrup',amount:'six thousand nine hundred ninety'} (bought something with a price, so call); 'the motorcycle repair cost me four hundred seventy-five thousand' → {name:'Motorcycle repair',amount:'four hundred seventy-five thousand'} (paid for a repair, so call); 'paid for the course, one hundred forty-nine thousand nine hundred ninety' → {name:'Course',amount:'one hundred forty-nine thousand nine hundred ninety'} (a payment, so call); 'twelve hundred people went to the theater' → no call, one short reply (a count of people, not a price, so don't call); 'paid the internet bill' → {name:'Internet'} (a payment with no price: still call, leave amount out)`,
 };
 
 export function buildMovementsAgentTools(language: Language) {
@@ -206,7 +206,7 @@ export function buildMovementsAgentTools(language: Language) {
         parameters: {
           type: 'object',
           properties: {
-            name: { type: "string", description: "What was bought or where, as the user said it. E.g. 'Impermeable'." },
+            name: { type: "string", description: "What was bought or where, as the user said it. E.g. 'Pan'." },
             amount: { type: "string", description: "Positive pesos in words, exactly as the user said them; leave it out if they said none. E.g. 'cuatro mil quinientos'." },
           }
         }

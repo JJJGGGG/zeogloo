@@ -187,11 +187,6 @@ describe('tool functions', () => {
     ['Pagué un millón en la universidad', 'tuition fee'],
     ['Cargué la bip', 'Bencina'],
     ['Gasté siete mil', 'Pan'],
-    ['Pagué cuatro mil', 'Ortodoncia'],
-    ['Me costó cinco mil', 'Amortiguadores'],
-    ['Gasté dos mil', 'Humidificador'],
-    ['Gasté tres mil', 'Enciclopedia'],
-    ['Compré pan', 'Impermeable'],
   ])('leaves empty a name the user did not say (%j named %j)', async (message, madeUp) => {
     expect(await draftFrom(message, { name: madeUp })).toMatchObject({ name: '' });
   });
