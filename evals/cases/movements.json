@@ -616,6 +616,17 @@
       }
     },
     {
+      "id": "wish-to-record",
+      "feature": "expense",
+      "category": "missing-data",
+      "input": "Quiero anotar un gasto",
+      "expect": {
+        "tool": "addNewExpense",
+        "noAmountSent": true,
+        "staged": true
+      }
+    },
+    {
       "id": "stress-stutter",
       "feature": "expense",
       "category": "stress",
@@ -1074,16 +1085,6 @@
       "feature": "none",
       "category": "not-expense",
       "input": "Al final no compré el pan",
-      "expect": {
-        "noTools": true,
-        "noDraft": true
-      }
-    },
-    {
-      "id": "not-expense-09",
-      "feature": "none",
-      "category": "not-expense",
-      "input": "Quiero anotar un gasto",
       "expect": {
         "noTools": true,
         "noDraft": true

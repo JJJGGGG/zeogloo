@@ -121,7 +121,7 @@ The categories check different things:
 
 - `stage` (`tool`, `amount`, `nameOneOf`): the model stages an expense with the right amount. Amounts are written as words because that is what Whisper returns.
 - `missing-data`: the model should still call the tool with what the user said and make nothing up, and the draft is staged with the missing field empty (`staged`). `amountSent` and `noAmountSent` check the last call's arguments and fail the run, while an unexpected name only raises a warning.
-- `not-expense` and `other-feature` (`noTools` and `noDraft`): the model must not call a tool. `not-expense` also holds messages that don't clearly report spending: an activity with no payment or purchase, or only the wish to record an expense.
+- `not-expense` and `other-feature` (`noTools` and `noDraft`): the model must not call a tool. `not-expense` also holds messages that don't clearly report spending: an activity with no payment or purchase.
 - `small-talk` and `off-topic` (`noTools` and `noDraft`): the model must not call a tool.
 - `numbers` (`noTools` and `noDraft`): the message has a number but no spending, so the model must not call a tool; some use "mil" for counts or distances, which looks like an amount.
 - `stress`: a stutter, a very long number, fillers, a long item list, a repeated greeting. They are scored like the others, and the person reading a run also looks for answers that are unusually long, repeat a sequence or take far longer than the median.

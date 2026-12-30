@@ -362,3 +362,7 @@ Added after iteration 22's change (commit `1d35afb`), so they have their own bas
 - **Changed (commit `34d2e0e`), four wordings at once at the user's request, so a run can't tell them apart:** the system prompt says expenses are money paid or lost; `name` is what the money went on; `amount` is copied as written, in digits or words; and the tool is not for a number or price when no money was paid or lost. Case `stolen-money` added, without a baseline.
 - **Why (reasoning of the failed cases with thinking on):** amounts in digits were rewritten as words and mangled, and shop prices and order numbers were read as purchases.
 - **Result:** not run yet; iterations 23 and 24 have not been run either.
+
+### Case change: a wish to record is now a call
+
+"Quiero anotar un gasto" moved from `none` (`not-expense-09`, no call) to `expense/missing-data` (`wish-to-record`, a card with no amount), because excluding it only adds friction to the model (user). It has no baseline, and `none` has one case fewer.

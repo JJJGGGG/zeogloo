@@ -30,7 +30,8 @@ description: Decisions that apply to the whole app (on-device processing, React 
 - **Decision (2026-11-27, changed 2026-12-19):** The agent handles one message at a time, with nothing carried between messages, and always calls `addNewExpense` with what the user said, leaving a missing item or amount empty on the draft for the user to fill in on the card. (user)
   - **Why:** Multi-turn clarification was more than the small model could handle reliably, and asking the user to say the whole expense again was frustrating for the user. (user)
   - **Implications:**
-    - A message that doesn't clearly report an expense gets no call: an activity with no spending, zero pesos, or only the wish to record one. The model is right not to draft them. (user)
+    - A message that doesn't clearly report an expense gets no call: an activity with no spending, or zero pesos. The model is right not to draft them. A bare wish to record one is the exception (below). (user)
+    - A wish to record an expense that says nothing else, such as "Quiero anotar un gasto", gets a call and a card with no amount: excluding it only adds friction to the model. (user, 2026-12-30)
     - A draft with an empty name or amount can't be saved: the card refuses it until the name has 2+ characters and the amount is positive.
     - A name under 2 characters comes back to the model as an error saying to fix it and call again; an amount that can't be used gets one retry (see the retry decision below) and is then left empty.
     - Multi-turn support is an optional, last-priority step in `docs/plans/agent-improvement-plan.md` (A6).
