@@ -57,10 +57,9 @@ async function main() {
     const results = [];
     for (let r = 0; r < runs; r++) results.push(await route(c.input, 1000 + r));
     const ok = results.filter((r) => r.chosen === expected).length;
-    if (ok < runs) {
-      const chosen = results.map((r) => r.chosen ?? 'no category').join(', ');
-      console.log(`✗ ${c.feature}/${c.category}  ${c.id}: "${c.input}" → ${chosen} (expected ${expected})`);
-    }
+    const chosen = results.map((r) => r.chosen ?? 'no category').join(', ');
+    const outcome = ok === runs ? `✓ ${expected}` : `✗ "${c.input}" → ${chosen} (expected ${expected})`;
+    console.log(`${report.length + 1}/${cases.length}  ${c.feature}/${c.category}  ${c.id}  ${outcome}`);
     report.push({ ...c, expected, passRate: ok / runs, results });
   }
 
