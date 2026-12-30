@@ -458,6 +458,17 @@
       }
     },
     {
+      "id": "stolen-money",
+      "feature": "expense",
+      "category": "stage",
+      "input": "Me robaron veinte mil",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 20000,
+        "staged": true
+      }
+    },
+    {
       "id": "missing-amount",
       "feature": "expense",
       "category": "missing-data",

@@ -222,7 +222,7 @@ export const AMOUNT_DROPPED_REPLY: Record<Language, string> = {
 };
 
 export function buildMovementsSystemPrompt(language: Language): string {
-  return `You record the user's expenses. Always answer in ${REPLY_LANGUAGE[language]}. Call tools inside <tool_call> tags. If the message is not an expense, reply in one short sentence without calling a tool.`;
+  return `You record the user's expenses: money they paid or lost. Always answer in ${REPLY_LANGUAGE[language]}. Call tools inside <tool_call> tags. If the message is not an expense, reply in one short sentence without calling a tool.`;
 }
 
 // Localized example phrasings; the instructions and reasoning stay in English.
@@ -239,12 +239,12 @@ export function buildMovementsAgentTools(language: Language) {
       end_in_tool_use: true,
       function: {
         name: 'addNewExpense',
-        description: `Shows the user an expense draft to confirm; does not save. Call it when the user wants to record an expense, says they paid, bought or spent something, says money went on something or that they lost money, or says what it cost them, with what they said, even if the price is missing. Not for income or questions. On success the user sees the draft, with any missing name or amount left empty for the user to fill in; otherwise it returns status error saying what to fix. Examples: ${ADD_EXPENSE_EXAMPLES[language]}`,
+        description: `Shows the user an expense draft to confirm; does not save. Call it when the user wants to record an expense, says they paid, bought or spent something, says money went on something or that they lost money, or says what it cost them, with what they said, even if the price is missing. Not for income, questions, or a number or price when no money was paid or lost. On success the user sees the draft, with any missing name or amount left empty for the user to fill in; otherwise it returns status error saying what to fix. Examples: ${ADD_EXPENSE_EXAMPLES[language]}`,
         parameters: {
           type: 'object',
           properties: {
-            name: { type: "string", description: "What was bought or where, as the user said it. E.g. 'Pan'." },
-            amount: { type: "string", description: "Positive pesos in words, exactly as the user said them; leave it out if they said none. E.g. 'cuatro mil quinientos'." },
+            name: { type: "string", description: "What the money went on, or where, as the user said it. E.g. 'Pan'." },
+            amount: { type: "string", description: "Positive pesos, copied exactly as the user wrote them, in digits or words; leave it out if they said none. E.g. 'cuatro mil quinientos'." },
           }
         }
       }
