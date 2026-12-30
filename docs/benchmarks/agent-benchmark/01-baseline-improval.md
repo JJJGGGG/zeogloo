@@ -367,3 +367,17 @@ Added after iteration 22's change (commit `1d35afb`), so they have their own bas
 ### Case change: a wish to record is now a call
 
 "Quiero anotar un gasto" moved from `none` (`not-expense-09`, no call) to `expense/missing-data` (`wish-to-record`, a card with no amount), because excluding it only adds friction to the model (user). It has no baseline, and `none` has one case fewer.
+
+### Iterations 23 to 25, measured together
+
+Thinking off, 3 runs, 145 cases (`movements-2026-12-30T16-05-15-942Z.json`), against iteration 22 on the 141 shared cases.
+
+| Feature | Iteration 22 | Now |
+|---|---|---|
+| expense (71) | 93% | 95% |
+| none (66) | 94% | 82% |
+| future (4) | 50% | 67% |
+
+- **Better:** `scrambled-01`, `03`, `04` and `chile-cuidador` went to 3/3; on `03` and `04` only after the retry. `lost-money`, `stolen-money` and `wish-to-record` pass.
+- **Worse:** `none` now gets cards for small talk, counts and measures, several with no amount and some named after a prompt example ("Internet", "la reparación de la moto"). `lost-keys` gets a card. `missing-new-02` sends "ninguno" as the amount; its card is still right.
+- **Likely cause, not isolated:** "even if the item and the price are missing" lets the model call with nothing to record.
