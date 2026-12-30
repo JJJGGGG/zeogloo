@@ -319,4 +319,7 @@ Iteration 13 was reverted at the user's request (commit `65741cf`). The code is 
 - **Changed (commit `d0a1613`):** the five examples and the `name` example are those of commit `6b5979e` again, so the whole prompt is iteration 9's. The name and amount checks of iterations 18 and 19 stay.
 - **Why:** iteration 19 lost expenses that iteration 9 passed, and this prompt had not been run with the checks.
 - **Known:** a copied example name such as "Pan" or "Curso" can pass the name check, because short words sit close to many others.
-- **Result:** not run yet.
+- **Result (`movements-2026-12-30T02-02-05-597Z.json`, 120 cases):** 344 of 360 runs, `expense` 96% ~, `none` 98% ✓, `future` 50%.
+- **Against iteration 9, same 120 cases:** equal in every category, no case improved or regressed.
+- **Against iteration 19:** 93% to 96%; 7 improved, 1 regressed (`savings`).
+- **The checks:** 5 amounts emptied, none of them a right value (2 in `stage-new-10`, 3 in `numbers-10`), and 4 names: "Reparación de la moto" once (copied from an example) and "Comida" for "Gasté cinco mil pesos" three times.
