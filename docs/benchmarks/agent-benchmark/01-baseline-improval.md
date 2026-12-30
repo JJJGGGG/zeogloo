@@ -400,3 +400,8 @@ Thinking off, 3 runs, 145 cases (`movements-2026-12-30T16-05-15-942Z.json`), aga
 - **Changed:** only the tool description says the error says "what to fix", not "the invalid fields".
 - **Why (Claude's guess):** after iteration 27, 13 of 26 expense retries sent no amount, and "invalid fields" may read as "remove that field".
 - **Result:** not run yet.
+
+### Iteration 29: thinking on the retry
+
+- **Changed:** the call that follows a rejected one runs with thinking on (user), in the app and so in the eval.
+- **Result:** not run yet. Iteration 28 was not run either, so a run measures both at once.

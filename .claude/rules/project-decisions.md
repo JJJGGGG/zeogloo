@@ -64,7 +64,7 @@ description: Decisions that apply to the whole app (on-device processing, React 
     - The numbers are offered as the message wrote them, except comma-grouped digits, which lose the commas because they can't be read back.
     - A wrong or slang amount now gets the message's number offered, so "tres lucas" offers "tres". (Claude's note, not decided)
     - A retry that fails, or gets no call back, still stages the card with the amount empty.
-    - It has not been measured on the full eval or on the phone, where thinking is off.
+    - It has not been measured on the full eval or on the phone.
 
 - **Decision (2026-12-12):** The agent runs Qwen3.5 2B with thinking off. (user)
   - **Why:** It passes 85% of the agent eval against 48% for Qwen2.5 1.5B, and Qwen2.5 3B scores about the same with a larger file.
@@ -111,3 +111,9 @@ description: Decisions that apply to the whole app (on-device processing, React 
     - Pressing a day selects it and it is saved only on confirming, because closing on the first press makes slips easy. (user)
 - **Decision (2026-12-16):** Settings is in the drawer, grouped into General (language, moved from the drawer footer) and Balance (payday). (user)
   - **Why:** Each setting sits with what it affects, and the payday needs a place to be changed.
+- **Decision (2026-12-30):** The model thinks only on the call that follows a rejected one, to fix it. (user)
+  - **Why:** First calls did better and faster without thinking, and a call that has to be fixed may get it right with it. (Claude's reading)
+  - **Implications:**
+    - This narrows the 2026-12-12 "thinking off" decision; the phone's budget of 1024 thinking tokens applies.
+    - A rejected name counts too, not only an amount.
+    - A retry takes much longer, and it has not been measured on the eval or on the phone.

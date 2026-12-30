@@ -121,9 +121,11 @@ export async function runAgent<T extends readonly ToolDefinition[]>(
   const messages = startMessages(def.systemPrompt, userPrompt);
   const tools = toolSchemasForModel(def.tools);
   let pending: Retry | undefined;
+  // The model thinks only when it has a rejected call to fix: it is slow, and first calls do better without it.
+  let thinking = false;
 
   for (let turn = 0; turn < (def.maxTurns ?? DEFAULT_MAX_TURNS); turn++) {
-    const response = await askOrSkipRetry(() => askLLM(messages, tools, onToken), pending);
+    const response = await askOrSkipRetry(() => askLLM(messages, tools, onToken, { thinking }), pending);
     const text = response.text || '';
     const toolCalls = withCallIds(response.tool_calls, turn);
     const modelTurn = { role: 'assistant', content: text, tool_calls: toolCalls } satisfies Message;
@@ -136,6 +138,7 @@ export async function runAgent<T extends readonly ToolDefinition[]>(
     const results = await answerToolCalls(def.toolFunctions, toolCalls);
     messages.push(retriedTurn(modelTurn, results), ...results.map(toolMessage));
     pending = askedRetry(results) ?? pending;
+    thinking = results.some((r) => r.failed);
 
     const reply = endingReply(def.tools, results);
     if (reply !== null) return { text: reply, messages };

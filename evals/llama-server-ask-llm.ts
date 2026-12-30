@@ -63,16 +63,16 @@ function stagedLastStep(messages: Message[]): boolean {
   return last?.role === 'tool' && typeof last.content === 'string' && last.content.includes('pending_user_confirmation');
 }
 
-// `thinking` goes to the chat template as `enable_thinking`, and is sent as false too, so a
-// thinking model never thinks unless asked. The phone's thinking budget can't be sent per
+// `thinking`, or the agent asking for it on one call, goes to the chat template as `enable_thinking`,
+// which is sent as false too, so a thinking model never thinks unless asked. The phone's thinking budget can't be sent per
 // request: llama-server takes it as a server flag (`--reasoning-budget`, see evals/README.md).
 export function llamaServerAskLLM(baseUrl: string, { seed, thinking = false, penalties = {}, stripThink = false, thinkAfterStage = true, onDelta, onSend }: AskOptions = {}): AskLLM {
-  return async (messages: Message[], tools: readonly ToolDefinition[]) => {
+  return async (messages: Message[], tools: readonly ToolDefinition[], _onToken, options) => {
     const sent = stripThink
       ? messages.map((m) => (m.role === 'assistant' && typeof m.content === 'string' ? { ...m, content: m.content.replace(THINK_BLOCK, '') } : m))
       : messages;
     onSend?.(sent);
-    const enableThinking = thinking && (thinkAfterStage || !stagedLastStep(messages));
+    const enableThinking = options?.thinking || (thinking && (thinkAfterStage || !stagedLastStep(messages)));
     const res = await fetch(`${baseUrl}/v1/chat/completions`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

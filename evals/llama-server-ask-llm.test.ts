@@ -1,4 +1,4 @@
-import { describePenalties, parsePenaltyFlags } from './llama-server-ask-llm';
+import { describePenalties, llamaServerAskLLM, parsePenaltyFlags } from './llama-server-ask-llm';
 
 describe('parsePenaltyFlags', () => {
   it('changes only the penalties that were given', () => {
@@ -29,5 +29,19 @@ describe('describePenalties', () => {
 
   it('is empty when nothing changed', () => {
     expect(describePenalties({})).toBe('');
+  });
+});
+
+describe('llamaServerAskLLM', () => {
+  it('turns thinking on for a call that asks for it', async () => {
+    const fetchSpy = jest.spyOn(globalThis, 'fetch').mockImplementation(async () => ({ ok: true, json: async () => ({ choices: [] }) }) as any);
+    const ask = llamaServerAskLLM('http://server');
+
+    await ask([], [], undefined, { thinking: true });
+    await ask([], []);
+
+    const sent = fetchSpy.mock.calls.map(([, init]) => JSON.parse(init!.body as string).chat_template_kwargs.enable_thinking);
+    expect(sent).toEqual([true, false]);
+    fetchSpy.mockRestore();
   });
 });

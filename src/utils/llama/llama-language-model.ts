@@ -9,9 +9,6 @@ type ChatContext = Pick<LlamaContext, 'completion' | 'getFormattedChat'>;
 // Keep in sync with SAMPLING in evals/llama-server-ask-llm.ts, so the evals measure the phone's settings.
 const COMPLETION_SETTINGS = {
   tool_choice: 'auto',
-  // Off: Qwen3.5 2B scored higher and answered faster without it (docs/benchmarks/agent-benchmark.md).
-  // The budget settings below apply only if it is turned on again.
-  enable_thinking: false,
   reasoning_format: 'auto',
   thinking_budget_tokens: THINKING_BUDGET,
   thinking_budget_message: "thinking budget exceeded, let's answer now.",
@@ -33,14 +30,22 @@ export function createLlamaLanguageModel(context: ChatContext) {
       messages: readonly object[],
       tools: readonly object[],
       onToken?: (token: TokenData) => void,
+      options?: { thinking: boolean },
     ): Promise<NativeCompletionResult> => {
       if (busy) throw new Error('Agent is being used.');
       busy = true;
       try {
-        await logAgentRequest(context, messages, tools);
-        return await context.completion({ messages: messages as any, tools: tools as any, ...COMPLETION_SETTINGS }, (data) =>
-          onToken?.(data),
+                // Off unless asked: Qwen3.5 2B scored higher and answered faster without it (docs/benchmarks/agent-benchmark.md).
+        // The thinking budget in the settings applies when it is on.
+        const enable_thinking = options?.thinking ?? false;
+        await logAgentRequest(context, messages, tools, enable_thinking);
+        const result = await context.completion(
+          { messages: messages as any, tools: tools as any, ...COMPLETION_SETTINGS, enable_thinking },
+          (data) => onToken?.(data),
         );
+        // With thinking on, `text` is the raw output, reasoning included and maybe without its opening tag, so only
+        // the parsed answer goes on. llama.rn leaves `content` out when there is none.
+        return enable_thinking ? { ...result, text: result.content ?? '' } : result;
       } finally {
         busy = false;
       }

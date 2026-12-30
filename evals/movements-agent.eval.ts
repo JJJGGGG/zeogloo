@@ -203,7 +203,7 @@ async function main() {
     console.error(`llama-server is not reachable at ${args.url}. See evals/README.md.`);
     process.exit(1);
   }
-  const thinking = args.thinking ? 'on' : 'off';
+  const thinking = args.thinking ? 'on' : 'on retries only';
   const settings = `${model}, thinking ${thinking}${describePenalties(penalties)}${args['strip-think'] ? ', strip think' : ''}${args['no-think-after-stage'] ? ', no think after stage' : ''}`;
 
   console.log(`Running ${cases.length} cases, ${runs} times each, against ${args.url}`);
@@ -258,7 +258,7 @@ async function main() {
   line('Prompt:', `~${Math.max(0, ...report.map((r) => r.maxPromptTokens))} tokens (system prompt + tools)`);
 
   const file = join(dir, `movements-${new Date().toISOString().replace(/[:.]/g, '-')}.json`);
-  writeFileSync(file, JSON.stringify({ model, thinking: args.thinking, sampling: { ...SAMPLING, ...penalties }, stripThink: args['strip-think'], thinkAfterStage: !args['no-think-after-stage'], today: suite.today, runs, tally, medianMs: median(times), cases: report }, null, 2));
+  writeFileSync(file, JSON.stringify({ model, thinking: args.thinking, thinkOnRetry: true, sampling: { ...SAMPLING, ...penalties }, stripThink: args['strip-think'], thinkAfterStage: !args['no-think-after-stage'], today: suite.today, runs, tally, medianMs: median(times), cases: report }, null, 2));
   line('Full report (every reply and tool call):', file);
 
   console.log(`\n${formatScoreTable(scoreRows(report))}`);

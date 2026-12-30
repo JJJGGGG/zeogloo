@@ -270,6 +270,20 @@ describe('retry for a wrong amount', () => {
     expect(result.text).toBe(STAGED_REPLY.es);
   });
 
+  it('turns thinking on only for the call that fixes a rejected one', async () => {
+    const { askLLM } = await run([wrong, addNewExpenseTurn({ name: 'Cuenta', amount: 'quince mil' })]);
+
+    expect(askLLM.mock.calls.map((call) => call[3])).toEqual([{ thinking: false }, { thinking: true }]);
+  });
+
+  it('thinks after a rejected name, and stops once a call is accepted', async () => {
+    const unnamed = { toolCalls: [{ id: 'n', name: 'addNewExpense', arguments: '{"name":"C","amount":"quince mil"}' }] };
+
+    const { askLLM } = await run([unnamed, { toolCalls: [{ id: 'x', name: 'nope', arguments: '{}' }] }, { text: 'No sé.' }]);
+
+    expect(askLLM.mock.calls.map((call) => call[3])).toEqual([{ thinking: false }, { thinking: true }, { thinking: true }]);
+  });
+
   it('asks only once: a second wrong amount stages the card without it', async () => {
     const { requests, stageDraft, result } = await run([wrong, wrong]);
 

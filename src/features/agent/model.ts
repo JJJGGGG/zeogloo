@@ -77,11 +77,15 @@ export type ToolCall = NonNullable<Message['tool_calls']>[number];
 /** What a model turn returns: its text and the tools it asked to call. */
 export type ModelReply = { text: string; tool_calls?: ToolCall[] };
 
+/** `thinking`: let the model reason before this answer; off when left out. */
+export type AskLLMOptions = { thinking: boolean };
+
 /** One chat completion: the history and tool schemas in, the model's turn out. */
 export type AskLLM = (
   messages: Message[],
   tools: readonly ToolDefinition[],
   onToken?: (token: StreamedToken) => void,
+  options?: AskLLMOptions,
 ) => Promise<ModelReply>;
 
 export interface AgentDefinition<T extends readonly ToolDefinition[]> {

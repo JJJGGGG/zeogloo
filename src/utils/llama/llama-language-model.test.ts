@@ -32,12 +32,38 @@ describe('createLlamaLanguageModel', () => {
     );
   });
 
+  it('turns thinking on only for a call that asks for it', async () => {
+    const context = fakeContext();
+    const model = createLlamaLanguageModel(context);
+
+    await model.ask(messages, tools, undefined, { thinking: true });
+    await model.ask(messages, tools);
+
+    expect(context.completion.mock.calls.map(([params]: any[]) => params.enable_thinking)).toEqual([true, false]);
+  });
+
+  it('keeps the reasoning out of the text of a thinking answer', async () => {
+    const context = fakeContext(jest.fn(async () => ({ text: 'pagó quince mil</think>Listo', content: 'Listo' })));
+
+    await expect(createLlamaLanguageModel(context).ask(messages, tools, undefined, { thinking: true })).resolves.toMatchObject({
+      text: 'Listo',
+    });
+  });
+
+  it('answers with no text when thinking left no parsed answer', async () => {
+    const context = fakeContext(jest.fn(async () => ({ text: 'pagó quince mil' })));
+
+    await expect(createLlamaLanguageModel(context).ask(messages, tools, undefined, { thinking: true })).resolves.toMatchObject({
+      text: '',
+    });
+  });
+
   it('passes each request to the request log before the completion', async () => {
     const context = fakeContext();
 
     await createLlamaLanguageModel(context).ask(messages, tools);
 
-    expect(logAgentRequest).toHaveBeenCalledWith(context, messages, tools);
+    expect(logAgentRequest).toHaveBeenCalledWith(context, messages, tools, false);
     expect(jest.mocked(logAgentRequest).mock.invocationCallOrder[0]).toBeLessThan(context.completion.mock.invocationCallOrder[0]);
   });
 

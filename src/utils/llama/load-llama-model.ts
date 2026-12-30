@@ -3,7 +3,7 @@ import { assertFileSize, downloadFileIfNotExists, stripFilePrefix } from '@/util
 import { initLlama, type LlamaContext } from 'llama.rn';
 
 // Coupled limits: prompt (~600-1000 tokens) + answer must fit in N_CTX, plus THINKING_BUDGET
-// (llama-language-model.ts) if thinking is turned on. The KV cache is allocated up front, so RAM grows linearly with N_CTX (and
+// (llama-language-model.ts) on a call that thinks. The KV cache is allocated up front, so RAM grows linearly with N_CTX (and
 // depends on the model's KV heads). Revisit both when the model file changes.
 const N_CTX = 4096;
 

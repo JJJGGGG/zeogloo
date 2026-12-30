@@ -53,7 +53,8 @@ You don't install llama.rn on the desktop: it's the React Native library the app
 In one terminal, start the server and leave it running:
 
 ```sh
-llama-server -m evals/models/Qwen3.5-2B-Q4_K_M.gguf --jinja -c 4096 --port 8080
+llama-server -m evals/models/Qwen3.5-2B-Q4_K_M.gguf --jinja -c 4096 --port 8080 \
+  --reasoning-budget 1024 --reasoning-budget-message "thinking budget exceeded, let's answer now."
 ```
 
 In another terminal, run the eval:
@@ -71,9 +72,9 @@ npm run eval:agent -- --thinking --no-think-after-stage  # experiment: no thinki
 
 ### Thinking
 
-`--thinking` sends `chat_template_kwargs: { enable_thinking: true }`; without it the eval sends `enable_thinking: false`, so a thinking model never thinks unless asked. Models without thinking (Qwen2.5) ignore it. The app runs with thinking off, so a plain run matches the phone.
+`--thinking` sends `chat_template_kwargs: { enable_thinking: true }`; without it the eval sends `enable_thinking: false`, so a thinking model never thinks unless asked. Models without thinking (Qwen2.5) ignore it. The app thinks only on the call that follows a rejected one, and a plain run does the same, so it matches the phone.
 
-If thinking is turned on, the phone caps it at `THINKING_BUDGET` tokens (`src/utils/llama/llama-language-model.ts`). llama-server can't take the budget per request, only as server flags, so for a thinking run start the server with the same budget and message:
+Thinking is capped on the phone at `THINKING_BUDGET` tokens (`src/utils/llama/llama-language-model.ts`). llama-server can't take the budget per request, only as server flags, so for every run start the server with the same budget and message:
 
 ```sh
 llama-server -m evals/models/<model>.gguf --jinja -c 4096 --port 8080 \

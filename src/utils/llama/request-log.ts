@@ -8,4 +8,5 @@ export async function logAgentRequest(
   _context: RequestLogContext,
   _messages: readonly object[],
   _tools: readonly object[],
+  _thinking: boolean,
 ): Promise<void> {}
