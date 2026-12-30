@@ -12,7 +12,7 @@ exports[`system prompt matches the snapshot (en; review prompt changes deliberat
         "parameters": {
           "properties": {
             "amount": {
-              "description": "Positive pesos in words, exactly as the user said them; leave it out if they said none. E.g. 'cuatro mil quinientos'.",
+              "description": "Positive pesos, copied exactly as the user wrote them, in digits or words; leave it out if they said none. E.g. 'cuatro mil quinientos'.",
               "type": "string",
             },
             "name": {
@@ -41,7 +41,7 @@ exports[`system prompt matches the snapshot (es; review prompt changes deliberat
         "parameters": {
           "properties": {
             "amount": {
-              "description": "Positive pesos in words, exactly as the user said them; leave it out if they said none. E.g. 'cuatro mil quinientos'.",
+              "description": "Positive pesos, copied exactly as the user wrote them, in digits or words; leave it out if they said none. E.g. 'cuatro mil quinientos'.",
               "type": "string",
             },
             "name": {

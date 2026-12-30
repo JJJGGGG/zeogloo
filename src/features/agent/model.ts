@@ -244,7 +244,7 @@ export function buildMovementsAgentTools(language: Language) {
           type: 'object',
           properties: {
             name: { type: "string", description: "What was bought or where, as the user said it. E.g. 'Pan'." },
-            amount: { type: "string", description: "Positive pesos in words, exactly as the user said them; leave it out if they said none. E.g. 'cuatro mil quinientos'." },
+            amount: { type: "string", description: "Positive pesos, copied exactly as the user wrote them, in digits or words; leave it out if they said none. E.g. 'cuatro mil quinientos'." },
           }
         }
       }

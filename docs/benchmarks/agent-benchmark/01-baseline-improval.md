@@ -387,3 +387,9 @@ Thinking off, 3 runs, 145 cases (`movements-2026-12-30T16-05-15-942Z.json`), aga
 - **Changed:** the system prompt, the tool description, its argument descriptions and its examples are iteration 22's text again (user's request). The code checks and the retry stay as they were, including the rejected amount left out, and the cases stay, including lost and stolen money, which this prompt doesn't mention.
 - **Why:** iterations 23 to 25 made cards for messages with nothing to record.
 - **Result:** not run yet.
+
+### Iteration 27: the amount in digits or words
+
+- **Changed:** on iteration 22's prompt, only the amount description: "Positive pesos, copied exactly as the user wrote them, in digits or words; leave it out if they said none." (before: "Positive pesos in words, exactly as the user said them; ...").
+- **Why (Claude's reading of iterations 23 to 25, where five wordings changed at once):** `scrambled-03` and `04` (amounts in digits) went from 0/3 to 3/3, with the model copying the digits on the retry. In the same run `scrambled-02` and `07` (amounts in words) went from 3/3 to 1/3.
+- **Result:** not run yet. Iteration 26 was not run, so compare with iteration 22, and read `scrambled-02` and `07` case by case. On retried cases a difference can also come from the rejected amount now being left out (iteration 23).
