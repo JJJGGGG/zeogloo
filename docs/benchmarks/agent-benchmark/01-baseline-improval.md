@@ -345,3 +345,8 @@ Added after iteration 22's change (commit `1d35afb`), so they have their own bas
 
 - **`expense` (12 cases):** 72%. Amounts in digits were written as words and mangled (`scrambled-01`, `-03`, `-04`).
 - **`none` (10 cases):** 70%. Failing: `scrambled-none-01`, `-04`, `-07`.
+
+### Iteration 23: the rejected amount left out, and the description of the error
+
+- **Changed (commit `91567bc`), two things at once at the user's request:** on a retry the rejected amount is left out of the kept call instead of written as `REDACTED`, and the tool description says the error says "what to fix", not "the invalid fields". The first only touches retries; the second is in every prompt.
+- **Result:** not run yet.
