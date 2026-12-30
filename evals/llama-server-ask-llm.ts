@@ -1,4 +1,5 @@
 import type { AskLLM, Message, ToolDefinition } from '@/features/agent/model';
+import { type OnDelta, readStreamedMessage } from './llama-stream';
 
 // askLLM backed by llama.cpp's `llama-server --jinja`. llama.rn wraps the same llama.cpp
 // chat-template + tool-call parser, so the model sees the same prompt as on the phone.
@@ -49,6 +50,10 @@ export type AskOptions = {
   stripThink?: boolean;
   // `thinkAfterStage: false`: no thinking on the step right after addNewExpense staged a draft.
   thinkAfterStage?: boolean;
+  // Watching a run live: the answer is streamed and each piece handed on. The result is the same.
+  onDelta?: OnDelta;
+  // The history as this request sends it, after any stripping.
+  onSend?: (messages: Message[]) => void;
 };
 
 const THINK_BLOCK = /<think>[\s\S]*?<\/think>\s*/g;
@@ -61,11 +66,12 @@ function stagedLastStep(messages: Message[]): boolean {
 // `thinking` goes to the chat template as `enable_thinking`, and is sent as false too, so a
 // thinking model never thinks unless asked. The phone's thinking budget can't be sent per
 // request: llama-server takes it as a server flag (`--reasoning-budget`, see evals/README.md).
-export function llamaServerAskLLM(baseUrl: string, { seed, thinking = false, penalties = {}, stripThink = false, thinkAfterStage = true }: AskOptions = {}): AskLLM {
+export function llamaServerAskLLM(baseUrl: string, { seed, thinking = false, penalties = {}, stripThink = false, thinkAfterStage = true, onDelta, onSend }: AskOptions = {}): AskLLM {
   return async (messages: Message[], tools: readonly ToolDefinition[]) => {
     const sent = stripThink
       ? messages.map((m) => (m.role === 'assistant' && typeof m.content === 'string' ? { ...m, content: m.content.replace(THINK_BLOCK, '') } : m))
       : messages;
+    onSend?.(sent);
     const enableThinking = thinking && (thinkAfterStage || !stagedLastStep(messages));
     const res = await fetch(`${baseUrl}/v1/chat/completions`, {
       method: 'POST',
@@ -78,12 +84,12 @@ export function llamaServerAskLLM(baseUrl: string, { seed, thinking = false, pen
         chat_template_kwargs: { enable_thinking: enableThinking },
         ...SAMPLING,
         ...penalties,
+        stream: onDelta !== undefined,
       }),
     });
     if (!res.ok) throw new Error(`llama-server ${res.status}: ${await res.text()}`);
 
-    const body = await res.json();
-    const msg = body.choices?.[0]?.message ?? {};
+    const msg = onDelta ? await readStreamedMessage(res.body!, onDelta) : ((await res.json()).choices?.[0]?.message ?? {});
     const reasoning = msg.reasoning_content ? `<think>${msg.reasoning_content}</think>` : '';
     return {
       text: `${reasoning}${msg.content ?? ''}`,

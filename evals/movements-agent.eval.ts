@@ -2,7 +2,7 @@
  * Real-model eval for the movements agent. Runs each case through the app's own
  * runAgent + prompt + tool functions against llama-server, and scores what the model did.
  *
- *   npm run eval:agent -- [--runs 3] [--only id1,id2] [--thinking] [--strip-think] [--no-think-after-stage] [--repeat-penalty 1.05] [--frequency-penalty 0.25] [--presence-penalty 0.2] [--url http://127.0.0.1:8080]
+ *   npm run eval:agent -- [--runs 3] [--only id1,id2] [--thinking] [--strip-think] [--no-think-after-stage] [--live] [--repeat-penalty 1.05] [--frequency-penalty 0.25] [--presence-penalty 0.2] [--url http://127.0.0.1:8080]
  */
 import { runAgent } from '@/features/agent/service';
 import {
@@ -17,6 +17,7 @@ import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { checkRun, type Expect, runWarnings, type ToolCall } from './agent-checks';
 import { formatScoreTable, inputExpectHash, placementHash, scoreRows } from './agent-report';
+import { createLiveLog, type LiveLog } from './live-log';
 import { describePenalties, llamaServerAskLLM, parsePenaltyFlags, SAMPLING } from './llama-server-ask-llm';
 
 // The language the cases are written and graded in.
@@ -42,6 +43,7 @@ const { values: args } = parseArgs({
     'presence-penalty': { type: 'string' },
     'strip-think': { type: 'boolean', default: false },
     'no-think-after-stage': { type: 'boolean', default: false },
+    live: { type: 'boolean', default: false },
     url: { type: 'string', default: process.env.LLAMA_SERVER_URL ?? 'http://127.0.0.1:8080' },
   },
 });
@@ -126,7 +128,7 @@ function countingAsk<F extends (...a: any[]) => Promise<any>>(ask: F, onAsk: () 
 }
 
 // One model run for the case's single user message.
-async function runCase(c: Case, seed: number) {
+async function runCase(c: Case, seed: number, live?: LiveLog) {
   const systemPrompt = buildMovementsSystemPrompt(LANGUAGE);
   const tools = buildMovementsAgentTools(LANGUAGE);
   const promptTokens = estimateTokens(systemPrompt.length + JSON.stringify(tools).length);
@@ -145,6 +147,7 @@ async function runCase(c: Case, seed: number) {
     }),
     toolCalls,
   );
+  live?.start(`${c.feature}/${c.category}  ${c.id}, seed ${seed}`, c.input);
 
   const started = Date.now();
   let turns = 0; // times the model was asked in this run
@@ -162,6 +165,8 @@ async function runCase(c: Case, seed: number) {
             penalties,
             stripThink: args['strip-think'],
             thinkAfterStage: !args['no-think-after-stage'],
+            onDelta: live?.delta,
+            onSend: live?.turn,
           }),
           () => turns++,
         ),
@@ -178,6 +183,7 @@ async function runCase(c: Case, seed: number) {
   const reply = visibleContent(text);
   const checks = checkRun(c.expect, { error, toolsCalled, toolCalls, staged, reply, language: LANGUAGE });
   const warnings = runWarnings(c.expect, { toolCalls, staged });
+  live?.end(checks, { reply, staged, error, seconds: (Date.now() - started) / 1000 });
   return { pass: checks.every((ch) => ch.pass), checks, warnings, toolsCalled, toolCalls, staged, reply, rawAnswer: text, promptTokens, turns, ms: Date.now() - started };
 }
 
@@ -203,13 +209,17 @@ async function main() {
   console.log(`Running ${cases.length} cases, ${runs} times each, against ${args.url}`);
   console.log(`Model: ${settings}`);
   console.log('A case passes a run only if every check passes. Failed runs list what the model did and what went wrong.\n');
+  const dir = join(__dirname, 'results');
+  mkdirSync(dir, { recursive: true });
+  const live = args.live ? createLiveLog(join(dir, 'live.log')) : undefined;
+  if (live) console.log(`Watch in another terminal: tail -F ${join(dir, 'live.log')}\n`);
   const report = [];
   const tally = { passed: 0, total: 0 };
   const times: number[] = [];
 
   for (const c of cases) {
     const results = [];
-    for (let r = 0; r < runs; r++) results.push(await runCase(c, 1000 + r));
+    for (let r = 0; r < runs; r++) results.push(await runCase(c, 1000 + r, live));
     const ok = results.filter((r) => r.pass).length;
     tally.passed += ok;
     tally.total += runs;
@@ -247,8 +257,6 @@ async function main() {
   line('Time per run (median, desktop):', `${(median(times) / 1000).toFixed(1)} s`);
   line('Prompt:', `~${Math.max(0, ...report.map((r) => r.maxPromptTokens))} tokens (system prompt + tools)`);
 
-  const dir = join(__dirname, 'results');
-  mkdirSync(dir, { recursive: true });
   const file = join(dir, `movements-${new Date().toISOString().replace(/[:.]/g, '-')}.json`);
   writeFileSync(file, JSON.stringify({ model, thinking: args.thinking, sampling: { ...SAMPLING, ...penalties }, stripThink: args['strip-think'], thinkAfterStage: !args['no-think-after-stage'], today: suite.today, runs, tally, medianMs: median(times), cases: report }, null, 2));
   line('Full report (every reply and tool call):', file);
