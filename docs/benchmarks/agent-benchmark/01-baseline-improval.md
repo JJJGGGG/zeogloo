@@ -356,3 +356,9 @@ Added after iteration 22's change (commit `1d35afb`), so they have their own bas
 - **Changed (commit `09d483d`), two wordings at once:** the tool is also called when money went on something or was lost, and the example with no price says "they didn't say how much it cost". Lost money counts as an expense (user). Cases `lost-money` and `lost-keys` added, without a baseline.
 - **Why (reasoning of the failed cases with thinking on):** money that "went" on something was read as a loss and not as spending, and the no-price example was applied to messages that did say an amount.
 - **Result:** not run yet; iteration 23 has not been run either.
+
+### Iteration 25: losses, digits, and numbers that weren't paid
+
+- **Changed (commit `34d2e0e`), four wordings at once at the user's request, so a run can't tell them apart:** the system prompt says expenses are money paid or lost; `name` is what the money went on; `amount` is copied as written, in digits or words; and the tool is not for a number or price when no money was paid or lost. Case `stolen-money` added, without a baseline.
+- **Why (reasoning of the failed cases with thinking on):** amounts in digits were rewritten as words and mangled, and shop prices and order numbers were read as purchases.
+- **Result:** not run yet; iterations 23 and 24 have not been run either.
