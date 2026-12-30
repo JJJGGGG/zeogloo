@@ -335,4 +335,13 @@ Iteration 13 was reverted at the user's request (commit `65741cf`). The code is 
 
 - **Changed (commit `834d80a`):** a wrong amount goes back once with the message's numbers, without the model's thinking and with the amount as `REDACTED`; a dropped amount is told to the user.
 - **Why (small tests on one message, thinking on):** the retry fixed 4 of 4 wrong amounts with the thinking removed and the amount left out or redacted, 2 of 4 with only the thinking removed, and 0 of 4 with the thinking kept.
-- **Result:** not run yet.
+- **Result (`movements-2026-12-30T15-12-35-224Z.json`, thinking off, 142 cases):** 394 of 426 runs, median 2.2 s on the desktop.
+- **Against iteration 20, same 120 cases:** `expense` 96% to 98% ~, `none` 98% ✓ (equal), `future` 50%. 3 improved (`stage-new-10`, `missing-item-large`, `chile-cuidador`), 1 regressed (`missing-new-04`); the intervals overlap.
+- **Retries:** 34 runs. It filled a right amount in 6 that would have been empty, and in 1 (`scrambled-11`) it offered the only number in the message and the model took it: a wrong amount where the card would have been empty.
+
+### Baseline of the `number-scrambled` cases
+
+Added after iteration 22's change (commit `1d35afb`), so they have their own baseline, from the same run.
+
+- **`expense` (12 cases):** 72%. Amounts in digits were written as words and mangled (`scrambled-01`, `-03`, `-04`).
+- **`none` (10 cases):** 70%. Failing: `scrambled-none-01`, `-04`, `-07`.
