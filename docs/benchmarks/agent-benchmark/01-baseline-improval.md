@@ -405,3 +405,11 @@ Thinking off, 3 runs, 145 cases (`movements-2026-12-30T16-05-15-942Z.json`), aga
 
 - **Changed:** the call that follows a rejected one runs with thinking on (user), in the app and so in the eval.
 - **Result:** not run yet. Iteration 28 was not run either, so a run measures both at once.
+
+### Iterations 28 and 29, measured together
+
+145 cases (`movements-2026-12-30T19-28-28-329Z.json`), against iteration 27: expense 93% to 92%, none 92% to 92%, total 91% to 91%, all inside the interval.
+
+- **Retried expense runs (26):** the card's amount was correct in 12 (19 before), blank although one was said in 6 (7 before), and a wrong number in 8 (0 before). `number-scrambled` expense went from 86% to 67%.
+- **Better:** `missing-item-large`, `chile-cuidador`, `scrambled-03` and `savings` pass.
+- **Time (desktop):** the median retried run went from 5.9 s to 10.4 s, and the slowest was 58 s.
