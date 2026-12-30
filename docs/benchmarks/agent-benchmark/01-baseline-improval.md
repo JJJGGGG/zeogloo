@@ -350,3 +350,9 @@ Added after iteration 22's change (commit `1d35afb`), so they have their own bas
 
 - **Changed (commit `91567bc`), two things at once at the user's request:** on a retry the rejected amount is left out of the kept call instead of written as `REDACTED`, and the tool description says the error says "what to fix", not "the invalid fields". The first only touches retries; the second is in every prompt.
 - **Result:** not run yet.
+
+### Iteration 24: lost money, and the no-price example
+
+- **Changed (commit `09d483d`), two wordings at once:** the tool is also called when money went on something or was lost, and the example with no price says "they didn't say how much it cost". Lost money counts as an expense (user). Cases `lost-money` and `lost-keys` added, without a baseline.
+- **Why (reasoning of the failed cases with thinking on):** money that "went" on something was read as a loss and not as spending, and the no-price example was applied to messages that did say an amount.
+- **Result:** not run yet; iteration 23 has not been run either.
