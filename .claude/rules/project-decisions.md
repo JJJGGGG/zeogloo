@@ -32,7 +32,7 @@ description: Decisions that apply to the whole app (on-device processing, React 
   - **Implications:**
     - A message that doesn't clearly report an expense gets no call: an activity with no spending, zero pesos, or only the wish to record one. The model is right not to draft them. (user)
     - A draft with an empty name or amount can't be saved: the card refuses it until the name has 2+ characters and the amount is positive.
-    - A name under 2 characters comes back to the model as an error saying to fix it and call again; an amount that can't be used is left empty.
+    - A name under 2 characters comes back to the model as an error saying to fix it and call again; an amount that can't be used gets one retry (see the retry decision below) and is then left empty.
     - Multi-turn support is an optional, last-priority step in `docs/plans/agent-improvement-plan.md` (A6).
 - **Decision (2026-12-19):** The agent doesn't support slang for amounts such as "lucas" or "palos"; it reads numbers written out in words. (user)
   - **Why:** The small model added a digit to them (for example "tres lucas" came out as 3500), and Whisper only returns words, so supporting it would take prompt space and cases for little.
@@ -45,12 +45,23 @@ description: Decisions that apply to the whole app (on-device processing, React 
     - The tool reads digits first and number words only if that fails; one number must cover the whole text, so "tres lucas", amounts with decimals and split hundreds ("tres cientos") are left empty.
     - Digits may group thousands with dots, not commas, and a trailing "pesos", "de pesos" or "en pesos" is removed before reading. (user, 2026-12-26)
     - Digits with any other dot or comma are not read, as digits or as number words.
-    - An amount that is not one of the whole numbers in the message, compared by value, is left empty on the draft, with no error. (user, 2026-12-29)
+    - An amount that is not one of the whole numbers in the message, compared by value, never reaches the draft. (user, 2026-12-29)
     - A name with none of its words in the message is left empty too; two words count as the same when their Levenshtein distance is at most half the longer one, as "arreglo" and "arreglar" (the threshold is Claude's). (user, 2026-12-29)
     - With slang such as "tres lucas" the reader finds "tres", so a model that sends "tres" stages 3.
     - "millón y medio" is spelled out before reading, because the Spanish reader takes it as half a million. (user, 2026-12-29)
     - The package's `browser` build exports nothing under Metro, so `amount-words.ts` imports its main build by path, typed by `recognizers-umd.d.ts`.
     - Whisper sometimes writes digits ("396.098"), which reach the model as written; handling them is ZEO-88.
+- **Decision (2026-12-30):** A wrong amount goes back to the model once, offering the message's numbers as they were written or leaving it blank, and the reply tells the user when the amount ended up dropped. (user)
+  - **Why:** With thinking on, the model misreads long amounts and recovered in small tests when it saw neither its reasoning nor its wrong value. (user's approach)
+  - **Implications:**
+    - This replaces the 2026-12-29 choice to leave such an amount empty with no error.
+    - Any turn with a failed call is kept without its text, name errors included, and a rejected amount is shown as `REDACTED`. (user)
+    - A message with no number gets no retry and the usual reply.
+    - The numbers are offered as the message wrote them, except comma-grouped digits, which lose the commas because they can't be read back.
+    - A wrong or slang amount now gets the message's number offered, so "tres lucas" offers "tres". (Claude's note, not decided)
+    - A retry that fails, or gets no call back, still stages the card with the amount empty.
+    - It has not been measured on the full eval or on the phone, where thinking is off.
+
 - **Decision (2026-12-12):** The agent runs Qwen3.5 2B with thinking off. (user)
   - **Why:** It passes 85% of the agent eval against 48% for Qwen2.5 1.5B, and Qwen2.5 3B scores about the same with a larger file.
   - **Implications:**

@@ -2,7 +2,7 @@ import type { Language } from '@/domain/language';
 import { type AmountResult, parseAmount } from '@/domain/money';
 import { type CardState, MovementFieldsSchema, newCardState, type NewMovement } from '@/features/movements/model';
 
-import { amountFromWords, numbersIn } from './amount-words';
+import { amountFromWords, numbersIn, type SaidNumber } from './amount-words';
 
 // The voice agent's pure parts: types, the movements prompt and tool, and the decisions
 // runAgent (service.ts) makes after each model turn. No React, I/O or native imports,
@@ -93,12 +93,23 @@ export interface AgentDefinition<T extends readonly ToolDefinition[]> {
 
 export const DEFAULT_MAX_TURNS = 5;
 
+/** A retry asked for one wrong argument, which is hidden from the model on it. */
+export type Retry = {
+  redact: string;
+  // Ends the run without the argument, when the model never calls the tool again; returns the reply.
+  giveUp: () => string;
+};
+
 // Thrown by a tool function to report a failure the model should see as is
 // (e.g. a JSON list of invalid fields), without the generic wrapper.
-export class ToolError extends Error {}
+export class ToolError extends Error {
+  constructor(message: string, readonly retry?: Retry) {
+    super(message);
+  }
+}
 
 /** One answered tool call. `failed` results go back to the model so it can retry. */
-export type ToolResult = { callId: string; name: string; content: string; failed: boolean };
+export type ToolResult = { callId: string; name: string; content: string; failed: boolean; retry?: Retry };
 
 /** Removes model reasoning and raw tool-call markup from what the user sees. */
 export function visibleContent(content: string): string {
@@ -158,6 +169,29 @@ export function toolFailureContent(toolName: string, reason: string): string {
   return `Error al ejecutar la herramienta "${toolName}": ${reason}. Revisa los argumentos e inténtalo de nuevo.`;
 }
 
+// What stands in the history for a rejected argument.
+const REDACTED = 'REDACTED';
+
+function redactedCall(call: ToolCall, argument: string): ToolCall {
+  const args = { ...parseToolArgs(call.function.arguments), [argument]: REDACTED };
+  return { ...call, function: { ...call.function, arguments: JSON.stringify(args) } };
+}
+
+/**
+ * A model turn as it is kept after one of its calls failed: without its text, so neither its
+ * reasoning nor a rejected argument is read back. A small model that sees them repeats the mistake.
+ */
+export function retriedTurn(turn: Message, results: ToolResult[]): Message {
+  if (!results.some((r) => r.failed)) return turn;
+  // A call without a result was skipped for the retry, and is left out.
+  const calls = turn.tool_calls?.flatMap((call) => {
+    const result = results.find((r) => r.callId === call.id);
+    if (!result) return [];
+    return [result.retry ? redactedCall(call, result.retry.redact) : call];
+  });
+  return { ...turn, content: '', tool_calls: calls };
+}
+
 export function toolMessage({ callId, content }: ToolResult): Message {
   return { role: 'tool', tool_call_id: callId, content };
 }
@@ -182,6 +216,12 @@ const REPLY_LANGUAGE: Record<Language, string> = { es: 'Spanish', en: 'English' 
 export const STAGED_REPLY: Record<Language, string> = {
   es: 'Revisa el gasto y confírmalo.',
   en: 'Review the expense and confirm it.',
+};
+
+// The reply instead when the card has no amount because the one the model sent was rejected.
+export const AMOUNT_DROPPED_REPLY: Record<Language, string> = {
+  es: `${STAGED_REPLY.es} No pude leer el monto, escríbelo en la tarjeta.`,
+  en: `${STAGED_REPLY.en} I couldn't read the amount, enter it on the card.`,
 };
 
 export function buildMovementsSystemPrompt(language: Language): string {
@@ -299,10 +339,22 @@ function readName(raw: unknown, message: string): string {
 }
 
 // The amount is kept only when it is a number the user said, else it is empty (0): a small model drops or
-// invents words, and seldom retries after an error.
-function readAmount(raw: unknown, language: Language, said: number[]): number {
+// invents words.
+function readAmount(raw: unknown, language: Language, said: SaidNumber[]): number {
   const amount = normalizeModelAmount(raw, language);
-  return amount.ok && said.includes(amount.value) ? amount.value : 0;
+  return amount.ok && said.some((number) => number.value === amount.value) ? amount.value : 0;
+}
+
+// Whether the model sent an amount at all: leaving it out, empty or 0 all say there is none.
+function sentAnAmount(raw: unknown): boolean {
+  return raw != null && !['', '0'].includes(String(raw).trim());
+}
+
+// The retry offers the user's numbers in the words the user used: the model is confused by a change
+// between digits and words.
+function amountError(said: SaidNumber[]): string {
+  const offered = said.map((number) => `"${number.text}"`).join(' or ');
+  return JSON.stringify({ status: 'error', next: `Call addNewExpense again, replacing amount with ${offered}, or leave amount blank.` });
 }
 
 export interface MovementsToolDeps {
@@ -316,6 +368,14 @@ export interface MovementsToolDeps {
 
 export function createMovementsToolFunctions({ stageDraft, getToday, language, message }: MovementsToolDeps) {
   const said = numbersIn(message, language);
+  // One retry for a wrong amount in each run.
+  let rejected = false;
+
+  const stage = (name: string, amount: number): string => {
+    stageDraft({ name, amount, type: 'expense', category: '', date: getToday() });
+    return rejected && amount === 0 ? AMOUNT_DROPPED_REPLY[language] : STAGED_REPLY[language];
+  };
+
   return {
     // Stages a draft for the user to review; nothing is written until confirmDraft().
     // The date is today and the category is left for the user; both are set in the card.
@@ -323,8 +383,12 @@ export function createMovementsToolFunctions({ stageDraft, getToday, language, m
       const name = readName(params?.name, message);
       const amount = readAmount(params?.amount, language, said);
 
-      stageDraft({ name, amount, type: 'expense', category: '', date: getToday() });
-      return STAGED_REPLY[language];
+      // A message with no number has nothing to offer, so its amount is just left empty.
+      if (!rejected && amount === 0 && sentAnAmount(params?.amount) && said.length > 0) {
+        rejected = true;
+        throw new ToolError(amountError(said), { redact: 'amount', giveUp: () => stage(name, 0) });
+      }
+      return stage(name, amount);
     },
   };
 }

@@ -3,6 +3,7 @@ import { addNewExpenseTurn, requestAt, scriptedLLM, type ScriptedTurn } from '@/
 import { createLlamaLanguageModel } from '@/utils/llama/llama-language-model';
 import { createWhisperSpeechToText, type Transcription } from '@/utils/whisper/whisper-speech-to-text';
 import {
+  AMOUNT_DROPPED_REPLY,
   type AgentDefinition,
   buildMovementsAgentTools,
   buildMovementsSystemPrompt,
@@ -240,6 +241,86 @@ describe('agent writes need confirmation', () => {
     expect(JSON.parse(requestAt(requests, 1).messages.at(-1)!.content).status).toBe('error');
     expect(deps.stageDraft).toHaveBeenCalledTimes(1);
     expect(result.text).toBe(STAGED_REPLY.es);
+  });
+});
+
+describe('retry for a wrong amount', () => {
+  const message = 'Pagué la cuenta, quince mil';
+  const wrong = { toolCalls: [{ id: 'w', name: 'addNewExpense', arguments: '{"name":"Cuenta","amount":"quinientos"}' }] };
+  const thought = { text: '<think>pagó quinientos</think>', ...wrong };
+
+  async function run(turns: ScriptedTurn[], maxTurns?: number) {
+    const stageDraft = jest.fn();
+    const llm = scriptedLLM(turns);
+    const toolFunctions = createMovementsToolFunctions({ stageDraft, getToday: () => '2026-11-25', language: 'es', message });
+    const def = { systemPrompt: 'S', tools: buildMovementsAgentTools('es'), toolFunctions, maxTurns };
+    const result = await runAgent(def, message, { askLLM: llm.askLLM });
+    return { stageDraft, result, ...llm };
+  }
+
+  const draft = (amount: number) => expect.objectContaining({ name: 'Cuenta', amount });
+
+  it('sends the retry without the reasoning or the wrong amount', async () => {
+    const { requests, stageDraft, result } = await run([thought, addNewExpenseTurn({ name: 'Cuenta', amount: 'quince mil' })]);
+
+    const sent = requestAt(requests, 1).messages;
+    expect(JSON.stringify(sent)).not.toMatch(/quinientos/);
+    expect(sent.at(-2)).toMatchObject({ role: 'assistant', content: '' });
+    expect(stageDraft).toHaveBeenCalledWith(draft(15000));
+    expect(result.text).toBe(STAGED_REPLY.es);
+  });
+
+  it('asks only once: a second wrong amount stages the card without it', async () => {
+    const { requests, stageDraft, result } = await run([wrong, wrong]);
+
+    expect(requests).toHaveLength(2);
+    expect(stageDraft).toHaveBeenCalledWith(draft(0));
+    expect(result.text).toBe(AMOUNT_DROPPED_REPLY.es);
+  });
+
+  it('still stages the card when the model answers the retry without a call', async () => {
+    const { stageDraft, result } = await run([wrong, { text: 'No sé.' }]);
+
+    expect(stageDraft).toHaveBeenCalledWith(draft(0));
+    expect(result.text).toBe(AMOUNT_DROPPED_REPLY.es);
+  });
+
+  it('still stages the card when the steps run out before the retry', async () => {
+    const { stageDraft, result } = await run([wrong], 1);
+
+    expect(stageDraft).toHaveBeenCalledWith(draft(0));
+    expect(result.text).toBe(AMOUNT_DROPPED_REPLY.es);
+  });
+
+  it('still stages the card when a skipped call of that turn has broken arguments', async () => {
+    const broken = { toolCalls: [...wrong.toolCalls, { id: 'r', name: 'addNewExpense', arguments: '{"name":"Cuenta","amo' }] };
+
+    const { stageDraft, result } = await run([broken, { text: 'No sé.' }]);
+
+    expect(stageDraft).toHaveBeenCalledWith(draft(0));
+    expect(result.text).toBe(AMOUNT_DROPPED_REPLY.es);
+  });
+
+  it('leaves the other calls of that turn for the retry', async () => {
+    const two = { toolCalls: [...wrong.toolCalls, { id: 'r', name: 'addNewExpense', arguments: '{"name":"Cuenta","amount":"quince mil"}' }] };
+
+    const { requests, stageDraft } = await run([two, addNewExpenseTurn({ name: 'Cuenta', amount: 'quince mil' })]);
+
+    expect(requests).toHaveLength(2);
+    expect(stageDraft).toHaveBeenCalledTimes(1);
+    expect(requestAt(requests, 1).messages.filter((m) => m.role === 'tool')).toHaveLength(1);
+  });
+
+  it('still stages the card when the model fails on the retry', async () => {
+    const stageDraft = jest.fn();
+    const toolFunctions = createMovementsToolFunctions({ stageDraft, getToday: () => '2026-11-25', language: 'es', message });
+    const { askLLM } = scriptedLLM([wrong]);
+    const failsOnRetry = jest.fn(askLLM).mockImplementationOnce(askLLM).mockRejectedValue(new Error('context full'));
+
+    const result = await runAgent({ systemPrompt: 'S', tools: buildMovementsAgentTools('es'), toolFunctions }, message, { askLLM: failsOnRetry });
+
+    expect(stageDraft).toHaveBeenCalledWith(draft(0));
+    expect(result.text).toBe(AMOUNT_DROPPED_REPLY.es);
   });
 });
 

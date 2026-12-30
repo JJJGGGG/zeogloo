@@ -38,12 +38,27 @@ const GROUPED_THOUSANDS = /^\d{1,3}([.,])\d{3}(?:\1\d{3})*$/;
 const ARTICLE = /^una?$/i;
 const THEN_PESO = /^\s+pesos?(?![a-záéíóúñ])/i;
 
-/** The value of every whole number in a message, in digits or words; thousands separators are ignored. */
-export function numbersIn(message: string, language: Language): number[] {
+// What spellOutHalves wrote, to give the user's words back.
+const SPELLED_HALF = /(millones|millón) quinientos mil$/i;
+
+// The reader sees digits without their dots and halves spelled out; this is what the message said. Commas
+// stay removed, because an amount with commas isn't read back.
+function asWritten(text: string, message: string): string {
+  if (message.includes(text)) return text;
+  const dotted = message.match(DIGIT_RUN)?.find((run) => run.replace(/\./g, '') === text);
+  return dotted ?? text.replace(SPELLED_HALF, '$1 y medio');
+}
+
+/** A whole number in a message: its value, and the words or digits that say it. */
+export type SaidNumber = { value: number; text: string };
+
+/** Every whole number in a message, in digits or words; thousands separators are ignored. */
+export function numbersIn(message: string, language: Language): SaidNumber[] {
   const ungrouped = message.replace(DIGIT_RUN, (run) => (GROUPED_THOUSANDS.test(run) ? run.replace(/[.,]/g, '') : run));
   const spoken = spellOutHalves(ungrouped);
   return recognizeNumber(spoken, CULTURES[language]).flatMap(({ start, end, resolution }) => {
-    const isArticle = ARTICLE.test(spoken.slice(start, end + 1)) && !THEN_PESO.test(spoken.slice(end + 1));
-    return WHOLE_NUMBER.test(resolution.value) && !isArticle ? [Number(resolution.value)] : [];
+    const text = spoken.slice(start, end + 1);
+    const isArticle = ARTICLE.test(text) && !THEN_PESO.test(spoken.slice(end + 1));
+    return WHOLE_NUMBER.test(resolution.value) && !isArticle ? [{ value: Number(resolution.value), text: asWritten(text, message) }] : [];
   });
 }

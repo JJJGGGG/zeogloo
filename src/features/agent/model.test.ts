@@ -1,4 +1,5 @@
 import {
+  AMOUNT_DROPPED_REPLY,
   buildMovementsAgentTools,
   buildMovementsSystemPrompt,
   createMovementsToolFunctions,
@@ -9,6 +10,7 @@ import {
   normalizeModelAmount,
   parseToolArgs,
   reopenedDraft,
+  retriedTurn,
   savedDraft,
   savingDraft,
   type Draft,
@@ -142,9 +144,14 @@ describe('tool functions', () => {
     expect(deps.stageDraft).toHaveBeenCalledWith({ name, amount: expected, type: 'expense', category: '', date: TODAY });
   });
 
+  // The draft the card gets; after a rejected amount, the one staged when the model gives up.
   const draftFrom = async (message: string, params: { name?: string; amount?: string }) => {
     const deps = makeDeps('es', message);
-    await createMovementsToolFunctions(deps).addNewExpense(params);
+    try {
+      await createMovementsToolFunctions(deps).addNewExpense(params);
+    } catch (err) {
+      (err as ToolError).retry!.giveUp();
+    }
     return deps.stageDraft.mock.calls[0][0];
   };
 
@@ -157,6 +164,70 @@ describe('tool functions', () => {
     ['Gasté 9,000 en pan', '9,000'],
   ])('leaves empty an amount the user did not say (%j sent as %j)', async (message, amount) => {
     expect(await draftFrom(message, { amount })).toMatchObject({ amount: 0 });
+  });
+
+  const rejectionOf = async (run: Promise<string>) => {
+    const error = await run.then(
+      () => undefined,
+      (err: ToolError) => err,
+    );
+    expect(error).toBeInstanceOf(ToolError);
+    return error!;
+  };
+
+  it.each([
+    ['Pagué la cuenta, quince mil novecientos noventa', '"quince mil novecientos noventa"'],
+    ['Tenía 20000 y gasté 15990 en pizza', '"20000" or "15990"'],
+    ['Pagué 23.500 en el auto', '"23.500"'],
+    ['Gasté 9,000 en pan', '"9000"'],
+    ['Pagué un millón y medio', '"un millón y medio"'],
+    ['Me costó dos millones y medio', '"dos millones y medio"'],
+  ])('asks once for a wrong amount again, offering the numbers as said (%j)', async (message, offered) => {
+    const deps = makeDeps('es', message);
+
+    const error = await rejectionOf(createMovementsToolFunctions(deps).addNewExpense({ name: 'Cuenta', amount: 'quinientos' }));
+
+    expect(JSON.parse(error.message)).toEqual({ status: 'error', next: `Call addNewExpense again, replacing amount with ${offered}, or leave amount blank.` });
+    expect(error.retry?.redact).toBe('amount');
+    expect(deps.stageDraft).not.toHaveBeenCalled();
+  });
+
+  it.each(LANGUAGES)('says the amount was dropped when the retry is wrong too (%s)', async (language) => {
+    const deps = makeDeps(language);
+    const fns = createMovementsToolFunctions(deps);
+    await rejectionOf(fns.addNewExpense({ name, amount: '99' }));
+
+    await expect(fns.addNewExpense({ name, amount: '99' })).resolves.toBe(AMOUNT_DROPPED_REPLY[language]);
+    expect(deps.stageDraft).toHaveBeenCalledWith(expect.objectContaining({ name, amount: 0 }));
+  });
+
+  it('says the amount was dropped when the retry leaves it out, or the model gives up', async () => {
+    const fns = createMovementsToolFunctions(makeDeps());
+    const error = await rejectionOf(fns.addNewExpense({ name, amount: '99' }));
+
+    await expect(fns.addNewExpense({ name })).resolves.toBe(AMOUNT_DROPPED_REPLY.es);
+    expect(error.retry?.giveUp()).toBe(AMOUNT_DROPPED_REPLY.es);
+  });
+
+  it('keeps the usual reply when the retry gets the amount right', async () => {
+    const fns = createMovementsToolFunctions(makeDeps());
+    await rejectionOf(fns.addNewExpense({ name, amount: '99' }));
+
+    await expect(fns.addNewExpense({ name, amount: '4500' })).resolves.toBe(STAGED_REPLY.es);
+  });
+
+  it.each([['0'], [0], [''], [undefined]])('asks for no retry when the model sends no amount (%p)', async (amount) => {
+    const result = await createMovementsToolFunctions(makeDeps()).addNewExpense({ name, amount } as any);
+
+    expect(result).toBe(STAGED_REPLY.es);
+  });
+
+  it('asks for no retry when the message has no number', async () => {
+    const deps = makeDeps('es', 'Compré un pan');
+
+    const result = await createMovementsToolFunctions(deps).addNewExpense({ name: 'Pan', amount: 'cuatro mil quinientos' });
+
+    expect(result).toBe(STAGED_REPLY.es);
   });
 
   it.each([
@@ -312,6 +383,32 @@ describe('agent loop decisions', () => {
   it('endingReply keeps the run going when the ending tool failed or none was called', () => {
     expect(endingReply([echo, ending], [result('stage', true)])).toBeNull();
     expect(endingReply([echo, ending], [result('echo')])).toBeNull();
+  });
+});
+
+describe('retriedTurn', () => {
+  const call = (id: string, args: string) => ({ id, type: 'function' as const, function: { name: 'addNewExpense', arguments: args } });
+  const turn = { role: 'assistant' as const, content: '<think>pagó quinientos</think>', tool_calls: [call('a', '{"name":"Pan","amount":"quinientos"}')] };
+  const result = { callId: 'a', name: 'addNewExpense', content: 'error', failed: true };
+
+  it('keeps a turn whose calls all succeeded', () => {
+    expect(retriedTurn(turn, [{ ...result, failed: false }])).toBe(turn);
+  });
+
+  it('drops the text of a turn with a failed call, keeping the call', () => {
+    expect(retriedTurn(turn, [result])).toEqual({ ...turn, content: '' });
+  });
+
+  it('leaves out a call that was skipped', () => {
+    const two = { ...turn, tool_calls: [...turn.tool_calls, call('b', '{"broken')] };
+
+    expect(retriedTurn(two, [result]).tool_calls!.map((c) => c.id)).toEqual(['a']);
+  });
+
+  it('hides the rejected argument', () => {
+    const [kept] = retriedTurn(turn, [{ ...result, retry: { redact: 'amount', giveUp: () => '' } }]).tool_calls!;
+
+    expect(kept!.function.arguments).toBe('{"name":"Pan","amount":"REDACTED"}');
   });
 });
 
