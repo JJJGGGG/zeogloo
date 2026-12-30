@@ -4,7 +4,7 @@ import {
   inputExpectHash,
   placementHash,
   scoreRows,
-  wilsonInterval,
+  wilsonInterval, median
 } from './agent-report';
 
 describe('wilsonInterval', () => {
@@ -112,5 +112,15 @@ describe('case hashes', () => {
 
   it('tells apart cases placed in another feature or category', () => {
     expect(placementHash({ feature: 'expense', category: 'stage' })).not.toBe(placementHash({ feature: 'expense', category: 'stress' }));
+  });
+});
+
+describe('median', () => {
+  it.each([
+    [[], 0],
+    [[3, 1, 2], 2],
+    [[4, 1, 3, 2], 2.5],
+  ])('of %j is %d', (values, expected) => {
+    expect(median(values)).toBe(expected);
   });
 });

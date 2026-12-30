@@ -168,6 +168,16 @@ New, removed, moved and changed-`expect` cases are not printed. They are saved w
 
 Every run records the estimated prompt tokens (`chars / 4`, like the budget test) of the system prompt + tool schemas. It's a report only, with no pass/fail.
 
+## Routing test
+
+Only the choosing step of a possible router: the model is forced to call `route` with `expense` or `other` on each case's message, and no expense step runs. It reads the same cases; only the `expense` ones expect `expense`. With the server running:
+
+```sh
+npx tsx evals/router.eval.ts
+```
+
+It prints each wrong choice, the score table and the median time, and writes `results/router-*.json`. The prompt and tool are in `router.ts`; the app doesn't use them.
+
 ## Keep in sync
 
 - Sampling settings in `llama-server-ask-llm.ts` (`SAMPLING`) must match `COMPLETION_SETTINGS` in `src/utils/llama/llama-language-model.ts`.

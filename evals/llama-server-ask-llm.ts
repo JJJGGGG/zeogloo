@@ -43,6 +43,8 @@ export function describePenalties(penalties: Partial<Penalties>): string {
 export type AskOptions = {
   seed?: number;
   thinking?: boolean;
+  // `required` makes the model call a tool. The app leaves it to the model (`auto`).
+  toolChoice?: 'auto' | 'required';
   // Eval-only experiment: values that replace the phone's penalties for this run.
   penalties?: Partial<Penalties>;
   // Eval-only experiments (Phase 7, thinking on Qwen3); the phone does neither.
@@ -66,7 +68,7 @@ function stagedLastStep(messages: Message[]): boolean {
 // `thinking`, or the agent asking for it on one call, goes to the chat template as `enable_thinking`,
 // which is sent as false too, so a thinking model never thinks unless asked. The phone's thinking budget can't be sent per
 // request: llama-server takes it as a server flag (`--reasoning-budget`, see evals/README.md).
-export function llamaServerAskLLM(baseUrl: string, { seed, thinking = false, penalties = {}, stripThink = false, thinkAfterStage = true, onDelta, onSend }: AskOptions = {}): AskLLM {
+export function llamaServerAskLLM(baseUrl: string, { seed, thinking = false, penalties = {}, stripThink = false, thinkAfterStage = true, toolChoice = 'auto', onDelta, onSend }: AskOptions = {}): AskLLM {
   return async (messages: Message[], tools: readonly ToolDefinition[], _onToken, options) => {
     const sent = stripThink
       ? messages.map((m) => (m.role === 'assistant' && typeof m.content === 'string' ? { ...m, content: m.content.replace(THINK_BLOCK, '') } : m))
@@ -79,7 +81,7 @@ export function llamaServerAskLLM(baseUrl: string, { seed, thinking = false, pen
       body: JSON.stringify({
         messages: sent.map(toOpenAIMessage),
         tools,
-        tool_choice: 'auto',
+        tool_choice: toolChoice,
         seed,
         chat_template_kwargs: { enable_thinking: enableThinking },
         ...SAMPLING,
@@ -115,4 +117,11 @@ function toOpenAIMessage(m: Message) {
       },
     })),
   };
+}
+
+/** The GGUF file llama-server loaded, so reports from different models can't be mixed up. */
+export async function loadedModel(baseUrl: string): Promise<string> {
+  const props = await (await fetch(`${baseUrl}/props`)).json();
+  const path: string = props.model_path ?? props.model_alias ?? 'unknown';
+  return path.split('/').at(-1)!;
 }

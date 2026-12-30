@@ -16,9 +16,9 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { checkRun, type Expect, runWarnings, type ToolCall } from './agent-checks';
-import { formatScoreTable, inputExpectHash, placementHash, scoreRows } from './agent-report';
+import { formatScoreTable, inputExpectHash, median, placementHash, scoreRows } from './agent-report';
 import { createLiveLog, type LiveLog } from './live-log';
-import { describePenalties, llamaServerAskLLM, parsePenaltyFlags, SAMPLING } from './llama-server-ask-llm';
+import { describePenalties, llamaServerAskLLM, loadedModel, parsePenaltyFlags, SAMPLING } from './llama-server-ask-llm';
 
 // The language the cases are written and graded in.
 const LANGUAGE = 'es' as const;
@@ -68,14 +68,6 @@ for (const c of suite.cases) {
 
 // Same estimate as the budget test in src/features/agent/model.test.ts.
 const estimateTokens = (chars: number) => Math.round(chars / 4);
-
-const median = (xs: number[]) => {
-  const s = [...xs].sort((a, b) => a - b);
-  const upper = s[Math.floor(s.length / 2)];
-  if (upper === undefined) return 0; // empty list
-  const lower = s[Math.ceil(s.length / 2) - 1] ?? upper; // same element for odd lengths
-  return (lower + upper) / 2;
-};
 
 const short = (text: string, max = 90) => {
   const oneLine = text.replace(/\s+/g, ' ').trim();
@@ -187,18 +179,11 @@ async function runCase(c: Case, seed: number, live?: LiveLog) {
   return { pass: checks.every((ch) => ch.pass), checks, warnings, toolsCalled, toolCalls, staged, reply, rawAnswer: text, promptTokens, turns, ms: Date.now() - started };
 }
 
-// The GGUF file llama-server loaded, so reports from different models can't be mixed up.
-async function loadedModel(): Promise<string> {
-  const props = await (await fetch(`${args.url}/props`)).json();
-  const path: string = props.model_path ?? props.model_alias ?? 'unknown';
-  return path.split('/').at(-1)!;
-}
-
 async function main() {
   let model: string;
   try {
     await fetch(`${args.url}/health`);
-    model = await loadedModel();
+    model = await loadedModel(args.url!);
   } catch {
     console.error(`llama-server is not reachable at ${args.url}. See evals/README.md.`);
     process.exit(1);
