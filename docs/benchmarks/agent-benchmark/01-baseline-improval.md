@@ -392,4 +392,5 @@ Thinking off, 3 runs, 145 cases (`movements-2026-12-30T16-05-15-942Z.json`), aga
 
 - **Changed:** on iteration 22's prompt, only the amount description: "Positive pesos, copied exactly as the user wrote them, in digits or words; leave it out if they said none." (before: "Positive pesos in words, exactly as the user said them; ...").
 - **Why (Claude's reading of iterations 23 to 25, where five wordings changed at once):** `scrambled-03` and `04` (amounts in digits) went from 0/3 to 3/3, with the model copying the digits on the retry. In the same run `scrambled-02` and `07` (amounts in words) went from 3/3 to 1/3.
-- **Result:** not run yet. Iteration 26 was not run, so compare with iteration 22, and read `scrambled-02` and `07` case by case. On retried cases a difference can also come from the rejected amount now being left out (iteration 23).
+- **Result:** 145 cases, thinking off (`movements-2026-12-30T16-41-07-288Z.json`). On the 141 cases shared with iteration 22: expense 93% to 94%, none 94% to 93%, total 92% to 92%, all inside the interval. `number-scrambled` expense went from 72% to 86%. `lost-money` and `stolen-money` pass without any wording about losses; `wish-to-record` gets no call.
+- **Seen in the retries (cause not isolated):** 13 of 26 expense retries sent no amount, against 3 of 19 in iteration 22 and 3 of 28 in iterations 23 to 25.
