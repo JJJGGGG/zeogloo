@@ -143,3 +143,16 @@ Run by Claude at the user's request, with iteration 5's prompt: the 11 cases tha
 - **Why (user):** a paragraph hard for a person to read is likely hard for the model too.
 - **Command (run by Claude on its own, not asked for):** `npx tsx evals/router.eval.ts --runs 3 --only stage-new-17,lost-money,chile-bip-amount,not-expense-06,lost-keys,numbers-13,scrambled-none-09`; before is iteration 13 (`router-2026-12-31T22-36-17-923Z.json`).
 - **Result** (`router-2026-12-31T22-44-47-539Z.json`): `chile-bip-amount` 1/3 to 3/3, `scrambled-none-09` 3/3 to 0/3, `not-expense-06` 3/3 to 2/3, `numbers-13` 1/3 to 0/3; `stage-new-17` and `lost-money` 3/3, `lost-keys` 0/3. The full set has not been run.
+
+## Iteration 15: fewer examples, on the hard cases, each with its reason
+
+- **Changed (`evals/router.ts`, user approved):**
+  - Examples went from 5 `expense` and 15 `other` to 6 and 6, spread over different hard cases, with one trivial expense.
+  - Each example now reads `'phrase' → category (reason)`.
+  - The "other" description became one bullet per kind; "requests" was dropped, "questions" became "questions about their money", and "anything else" was added.
+- **Why (user):** the 3 to 5 examples rule was far exceeded, and examples that are all bought, spent or lost miss the difficult cases.
+- **Reading the score:** the three changes run together, so their effects can't be told apart.
+- **Command and before:** `npx tsx evals/router.eval.ts --runs 3`; before is iteration 6 (`router-2026-12-31T20-32-50-519Z.json`), the last full run, so it also measures iterations 8 to 14. `scrambled-09` was relabelled since, so compare on shared cases.
+- **Close to test cases, so a pass on these says little:** `scrambled-03`, `06` and `08` ("Tenía X y gasté Y"), `savings`, `delete-last`, `scrambled-none-04` and `chile-bip-amount`.
+- **Still over the rule:** 6 examples per category, 12 on the tool, against 3 to 5.
+- **Result:** not run yet.
