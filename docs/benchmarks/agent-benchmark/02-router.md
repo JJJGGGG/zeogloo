@@ -63,3 +63,11 @@ Run by Claude at the user's request, with iteration 5's prompt: the 11 cases tha
 - **Result:** 32 of 33 choices right. The miss: `stress-none-03` (1 of 3 runs), where it reasons that there is nothing to sort and the forced call picks `expense`.
 - **Time (desktop):** 11.4 s per choice at the median, against about 1.4 s without thinking.
 - No expense cases were run with thinking.
+
+## Iteration 6: the call is required, and "other" is every other message
+
+- **Changed (`evals/router.ts`, user approved; the instruction is their wording):** "You sort what the user said. Call route with the category. Do not answer the user." became "On each message, you must call the route tool and sort into which of the available categories the message must go. The categories are: expense / other." The two descriptions were reworded to match; "other" is "every other message, including greetings, noise, ...". Examples and the bip line are unchanged.
+- **Why:** with thinking, the model once reasoned there was nothing to sort, and the forced call gave `expense`; "not an expense" in "other" could be read as "expense" (user), so it says "every other message".
+- **Reading the score:** the edits run together, so their effects can't be told apart.
+- **Command and before:** `npx tsx evals/router.eval.ts --runs 3`; before is iteration 5 (`router-2026-12-31T17-34-12-161Z.json`: expense 100%, none 93.0%, future 66.7%).
+- **Result:** not run yet.
