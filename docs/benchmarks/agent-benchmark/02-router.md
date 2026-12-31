@@ -78,3 +78,11 @@ Run by Claude at the user's request, with iteration 5's prompt: the 11 cases tha
 - **Why:** with thinking on (run by Claude at the user's request, 5 seeds each), `numbers-13` chose `expense` once by imagining the cost of the photos, and `lost-keys` 4 times by reading the keys as stolen (3) or as a loss of transport money (1) (`router-2026-12-31T20-42-10-978Z.json`, `router-2026-12-31T20-44-16-888Z.json`).
 - **Command and before:** `npx tsx evals/router.eval.ts --runs 3`; before is iteration 6 (`router-2026-12-31T20-32-50-519Z.json`: expense 98.2%, none 95.0%, future 100%).
 - **Result:** not run yet.
+
+## Iteration 8: "stolen" and "charged" tied to money
+
+- **Changed (`evals/router.ts`, user approved):** "spent, paid or lost money, had it stolen or charged" became "spent, paid or lost money, or had money stolen or charged".
+- **Why:** with thinking on, `lost-keys` took the keys themselves as "stolen" in 3 of 5 runs (`router-2026-12-31T20-44-16-888Z.json`).
+- **Reading the score:** iteration 7 was not run before this, so the two changes' effects can't be told apart.
+- **Command and before:** `npx tsx evals/router.eval.ts --runs 3`; before is iteration 6 (`router-2026-12-31T20-32-50-519Z.json`).
+- **Result:** not run yet.
