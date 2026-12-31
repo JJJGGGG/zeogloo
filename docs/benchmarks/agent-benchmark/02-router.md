@@ -135,3 +135,11 @@ Run by Claude at the user's request, with iteration 5's prompt: the 11 cases tha
 - **Why (user):** linking the rule to the name in two places may be too much, and a rule per local word doesn't scale.
 - **Command (run by Claude):** `npx tsx evals/router.eval.ts --runs 3 --only stage-new-17,lost-money,chile-bip-amount,not-expense-06,lost-keys,numbers-13,scrambled-none-09`; before is iteration 12's six-case run (`router-2026-12-31T21-56-58-559Z.json`).
 - **Result** (`router-2026-12-31T22-36-17-923Z.json`): `chile-bip-amount` 1/3, `stage-new-17` 3/3, `lost-money` 3/3, `lost-keys` 0/3, `numbers-13` 1/3, `not-expense-06` and `scrambled-none-09` 3/3. The full set has not been run; the last full run is iteration 6's.
+- **Thinking on, three cases, same prompt** (`router-2026-12-31T22-39-18-958Z.json`, run by Claude to show the user the reasonings): `chile-bip-amount` 3/3, `numbers-13` 2/3, `lost-keys` 1/3.
+
+## Iteration 14: the same prompt laid out with lines and bullets
+
+- **Changed (`evals/router.ts`, user):** the prompt got blank lines, one bullet per rule and one line per example. Same rules and order; "or asks to record" became "The user asks to record", and "Examples:" became "Examples of expense:" and "Examples of other:".
+- **Why (user):** a paragraph hard for a person to read is likely hard for the model too.
+- **Command (run by Claude on its own, not asked for):** `npx tsx evals/router.eval.ts --runs 3 --only stage-new-17,lost-money,chile-bip-amount,not-expense-06,lost-keys,numbers-13,scrambled-none-09`; before is iteration 13 (`router-2026-12-31T22-36-17-923Z.json`).
+- **Result** (`router-2026-12-31T22-44-47-539Z.json`): `chile-bip-amount` 1/3 to 3/3, `scrambled-none-09` 3/3 to 0/3, `not-expense-06` 3/3 to 2/3, `numbers-13` 1/3 to 0/3; `stage-new-17` and `lost-money` 3/3, `lost-keys` 0/3. The full set has not been run.
