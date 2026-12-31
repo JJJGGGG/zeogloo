@@ -158,3 +158,11 @@ Run by Claude at the user's request, with iteration 5's prompt: the 11 cases tha
 - **Result** (`router-2026-12-31T23-14-58-216Z.json`, run by the user), on the cases shared with iteration 6: expense 98.2% to 100%, none 95.0% to 75.6%, future 100% to 50.0%. Median choice 1.5 s. Every miss is a message that is not an expense: chatter and noise, numbers or prices with no payment, things not bought, delete and income.
 - **Reading of the misses (Claude's):** most of those kinds lost their example in this iteration; `delete-last` fails although it kept one.
 
+
+## Iteration 16: a short reason, then the category, by grammar
+
+- **Changed:** `--answer reason` (`evals/router.ts`): a GBNF grammar in place of the `route` call, the first line of the prompt and the shape of the examples (user approved). The rules and examples are iteration 15's.
+- **Command and before:** `npx tsx evals/router.eval.ts --answer reason --runs 3`, run by the user; before is iteration 15 (`router-2026-12-31T23-14-58-216Z.json`).
+- **Result** (`router-2026-12-31T23-27-16-589Z.json`): expense 100% to 97.7%, none 75.6% to 95.1% (68 cases, `scrambled-11` included), future 50.0% to 83.3%. Median choice 1.5 s to 1.1 s.
+- **Observed:** 36 of 435 reasons reach the 80-character cap, and 69 name a category inside the reason. In several misses the reason argues for `other` and the category says `expense`.
+- **`--answer word`:** not run yet.
