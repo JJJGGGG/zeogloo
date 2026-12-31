@@ -70,4 +70,4 @@ Run by Claude at the user's request, with iteration 5's prompt: the 11 cases tha
 - **Why:** with thinking, the model once reasoned there was nothing to sort, and the forced call gave `expense`; "not an expense" in "other" could be read as "expense" (user), so it says "every other message".
 - **Reading the score:** the edits run together, so their effects can't be told apart.
 - **Command and before:** `npx tsx evals/router.eval.ts --runs 3`; before is iteration 5 (`router-2026-12-31T17-34-12-161Z.json`: expense 100%, none 93.0%, future 66.7%).
-- **Result:** not run yet.
+- **Result** (`router-2026-12-31T20-32-50-519Z.json`): against iteration 5, expense 100% to 98.2% (`stage-new-17` and `chile-bip-amount` 1/3), none 93.0% to 95.0%, future 66.7% to 100%. Still failing in none: `lost-keys`, `numbers-13` and `scrambled-none-09` (0/3), `not-expense-06` (2/3).
