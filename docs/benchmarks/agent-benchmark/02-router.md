@@ -71,3 +71,10 @@ Run by Claude at the user's request, with iteration 5's prompt: the 11 cases tha
 - **Reading the score:** the edits run together, so their effects can't be told apart.
 - **Command and before:** `npx tsx evals/router.eval.ts --runs 3`; before is iteration 5 (`router-2026-12-31T17-34-12-161Z.json`: expense 100%, none 93.0%, future 66.7%).
 - **Result** (`router-2026-12-31T20-32-50-519Z.json`): against iteration 5, expense 100% to 98.2% (`stage-new-17` and `chile-bip-amount` 1/3), none 93.0% to 95.0%, future 66.7% to 100%. Still failing in none: `lost-keys`, `numbers-13` and `scrambled-none-09` (0/3), `not-expense-06` (2/3).
+
+## Iteration 7: no indirect spending
+
+- **Changed (`evals/router.ts`, user approved):** "No indirect spending: don't assume a cost the user didn't mention." was added to the "expense" description.
+- **Why:** with thinking on (run by Claude at the user's request, 5 seeds each), `numbers-13` chose `expense` once by imagining the cost of the photos, and `lost-keys` 4 times by reading the keys as stolen (3) or as a loss of transport money (1) (`router-2026-12-31T20-42-10-978Z.json`, `router-2026-12-31T20-44-16-888Z.json`).
+- **Command and before:** `npx tsx evals/router.eval.ts --runs 3`; before is iteration 6 (`router-2026-12-31T20-32-50-519Z.json`: expense 98.2%, none 95.0%, future 100%).
+- **Result:** not run yet.
