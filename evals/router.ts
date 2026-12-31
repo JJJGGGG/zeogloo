@@ -5,26 +5,26 @@ export type Category = 'expense' | 'other';
 // A country's own name, apart so a country setting can fill it later. The examples aren't covered.
 const TRANSPORT_CARD = 'bip';
 
-export const ROUTER_PROMPT = `On each message, you must call the route tool and sort into which of the available categories the message must go.
+// How the model gives its answer: a call to `route`, the bare category, or a short reason and then the category.
+export const ANSWER_FORMATS = ['tool', 'word', 'reason'] as const;
+export type AnswerFormat = (typeof ANSWER_FORMATS)[number];
 
-The categories are: expense / other.
+const OPENINGS: Record<AnswerFormat, string> = {
+  tool: 'On each message, you must call the route tool and sort into which of the available categories the message must go.',
+  word: 'Sort each message into one of the categories. Answer with the category only.',
+  reason: 'Sort each message into one of the categories. Answer with a reason of a few words, then the category.',
+};
+
+const RULES = `The categories are: expense / other.
 
 expense:
 - The user spent, paid or lost money, or had money stolen or charged.
 - The user asks to record an expense, even with no item or price.
 - What something cost the user, told in the past tense, is money already spent, even if they don't say they paid.
 - No indirect spending: if something happened that might make the user pay later, but they haven't mentioned spending or losing any money, choose other.
-- Money put where it can't be taken back out, such as a transport card (the ${TRANSPORT_CARD}), phone credit or a gift card, is also an expense.
+- Money put where it can't be taken back out, such as a transport card (the ${TRANSPORT_CARD}), phone credit or a gift card, is also an expense.`;
 
-Examples of expense:
-- 'me compré un jarabe por seis mil' → expense (bought something)
-- 'el estacionamiento costó cuatro mil' → expense (it already cost them, so it was paid)
-- 'de los diez mil que traía, dejé tres mil en el almacén' → expense (part of their money stayed at a shop)
-- 'puse cinco mil para el regalo de la oficina' → expense (gave money for something)
-- 'le metí ocho mil de saldo a la tarjeta del metro' → expense (the money can't be taken back out)
-- 'anótame un gasto' → expense (asks to record one, details can come later)
-
-other: every other message, including:
+const OTHER_RULES = `other: every other message, including:
 - income
 - saving money
 - planned purchases
@@ -32,15 +32,49 @@ other: every other message, including:
 - changing or deleting a record
 - questions about their money
 - prices or numbers when nothing was paid
-- greetings, noise and anything else
+- greetings, noise and anything else`;
 
-Examples of other:
-- 'se me rompió la pantalla del celular' → other (may cost money later, none mentioned yet)
-- 'mi tía me mandó un pastel' → other (received it, paid nothing)
-- 'la mesa pesa cuarenta kilos' → other (the number is a weight, not money)
-- 'el libro cuesta doce mil en la librería' → other (a listed price, nothing paid)
-- 'quiero juntar plata para un computador' → other (money to keep, not spent)
-- 'borra lo último que anoté' → other (about a record, not new spending)`;
+// Each message with why it falls in its category.
+const EXAMPLES: Record<Category, [message: string, reason: string][]> = {
+  expense: [
+    ['me compré un jarabe por seis mil', 'bought something'],
+    ['el estacionamiento costó cuatro mil', 'it already cost them, so it was paid'],
+    ['de los diez mil que traía, dejé tres mil en el almacén', 'part of their money stayed at a shop'],
+    ['puse cinco mil para el regalo de la oficina', 'gave money for something'],
+    ['le metí ocho mil de saldo a la tarjeta del metro', "the money can't be taken back out"],
+    ['anótame un gasto', 'asks to record one, details can come later'],
+  ],
+  other: [
+    ['se me rompió la pantalla del celular', 'may cost money later, none mentioned yet'],
+    ['mi tía me mandó un pastel', 'received it, paid nothing'],
+    ['la mesa pesa cuarenta kilos', 'the number is a weight, not money'],
+    ['el libro cuesta doce mil en la librería', 'a listed price, nothing paid'],
+    ['quiero juntar plata para un computador', 'money to keep, not spent'],
+    ['borra lo último que anoté', 'about a record, not new spending'],
+  ],
+};
+
+// An example reads as the answer the model has to give.
+const EXAMPLE_LINES: Record<AnswerFormat, (message: string, category: Category, reason: string) => string> = {
+  tool: (message, category, reason) => `- '${message}' → ${category} (${reason})`,
+  word: (message, category) => `- '${message}' → ${category}`,
+  reason: (message, category, reason) => `- '${message}'\nReason: ${reason}\nCategory: ${category}`,
+};
+
+export function routerPrompt(format: AnswerFormat): string {
+  const examples = (category: Category) =>
+    [`Examples of ${category}:`, ...EXAMPLES[category].map(([message, reason]) => EXAMPLE_LINES[format](message, category, reason))].join('\n');
+  return [OPENINGS[format], RULES, examples('expense'), OTHER_RULES, examples('other')].join('\n\n');
+}
+
+const CATEGORY_RULE = '("expense" | "other")';
+
+/** The GBNF grammar the answer must match; the tool call brings its own. It blocks thinking. */
+export const ROUTER_GRAMMARS: Record<AnswerFormat, string | undefined> = {
+  tool: undefined,
+  word: `root ::= ${CATEGORY_RULE}`,
+  reason: `root ::= "Reason: " [^\\n]{1,80} "\\nCategory: " ${CATEGORY_RULE}`,
+};
 
 // Cast: the app's tool type has no `required`, which the model must see here.
 export const ROUTER_TOOLS = [
@@ -68,4 +102,10 @@ export function chosenCategory(calls: ToolCall[] | undefined): Category | null {
   } catch {
     return null;
   }
+}
+
+/** The category a grammar-bound answer ends with, or null when it holds none. */
+export function categoryInText(text: string): Category | null {
+  const match = /(?:^|\nCategory: )(expense|other)$/.exec(text.trim());
+  return (match?.[1] as Category | undefined) ?? null;
 }

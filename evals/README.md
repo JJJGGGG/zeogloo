@@ -170,11 +170,12 @@ Every run records the estimated prompt tokens (`chars / 4`, like the budget test
 
 ## Routing test
 
-Only the choosing step of a possible router: the model is forced to call `route` with `expense` or `other` on each case's message, and no expense step runs. It reads the same cases; only the `expense` ones expect `expense`. With the server running:
+Only the choosing step of a possible router: by default the model is forced to call `route` with `expense` or `other` on each case's message, and no expense step runs. It reads the same cases; only the `expense` ones expect `expense`. With the server running:
 
 ```sh
 npx tsx evals/router.eval.ts
 npx tsx evals/router.eval.ts --live   # also stream each choice to results/router-live.log
+npx tsx evals/router.eval.ts --answer reason   # or word: a grammar in place of the tool call, no thinking
 npx tsx evals/router.eval.ts --thinking   # let the model reason before choosing; start the server with the budget flags ("Thinking")
 ```
 

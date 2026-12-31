@@ -57,3 +57,17 @@ describe('tool choice', () => {
     fetchSpy.mockRestore();
   });
 });
+
+describe('grammar', () => {
+  it('is sent in place of the tools', async () => {
+    const fetchSpy = jest.spyOn(globalThis, 'fetch').mockImplementation(async () => ({ ok: true, json: async () => ({ choices: [] }) }) as any);
+
+    await llamaServerAskLLM('http://server', { grammar: 'root ::= "a"' })([], []);
+
+    const body = JSON.parse(fetchSpy.mock.calls[0]![1]!.body as string);
+    expect(body.grammar).toBe('root ::= "a"');
+    expect(body).not.toHaveProperty('tools');
+    expect(body).not.toHaveProperty('tool_choice');
+    fetchSpy.mockRestore();
+  });
+});
