@@ -27,4 +27,10 @@ Qwen3.5 2B is forced to call `route` with `expense` or `other` (`evals/router.ev
 - **Changed (`evals/router.ts`, user approved the wording):** two `expense` examples (a top-up, an order with no price) and eight `other` examples (price question, phone number, seen but not bought, lost object, received as a gift, question about data, delete, savings).
 - **Reading the score:** these cases share their frame with a new example, so a gain on them partly shows it learned the pattern: `not-expense-03`, `scrambled-none-05` and `09`, `scrambled-09`, `question`, `delete-last` and `savings` (3 of the 4 `future` cases).
 - **Command and before:** `npx tsx evals/router.eval.ts --runs 3`; before is iteration 1 (`router-2026-12-30T21-00-37-130Z.json`).
+- **Result** (`router-2026-12-30T21-21-41-134Z.json`): against iteration 1, expense 97.7% to 99.1%, none 94.0% to 97.5%, future 25% to 58.3%. Without the close cases: expense 99.5%, none 98.4%. Still missed on some runs: `chile-bip-amount`, `scrambled-09`, `not-expense-08`, `scrambled-none-06` and `09`, `delete-last`, `savings`.
+
+## Iteration 3: a fuller definition of spending
+
+- **Changed (`evals/router.ts`, user approved):** "expense: the user says money of theirs was paid or lost" became "expense: the user says they spent, paid or lost money, or had it stolen or charged", and "other" gained "If the user didn't spend or lose any money, it is other."
+- **Command and before:** `npx tsx evals/router.eval.ts --runs 3`; before is iteration 2 (`router-2026-12-30T21-21-41-134Z.json`: expense 99.1%, none 97.5%, future 58.3%).
 - **Result:** not run yet.
