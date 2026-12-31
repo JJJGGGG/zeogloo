@@ -172,4 +172,4 @@ Run by Claude at the user's request, with iteration 5's prompt: the 11 cases tha
 - **Changed (`evals/router.ts` and `router.eval.ts`, user):** the router runs with `repeat_penalty` 1 and `frequency_penalty` and `presence_penalty` 0 (before 1.05, 0.25 and 0.2), in every answer format. The agent and the app keep theirs.
 - **Why (Claude's reading, not confirmed):** the penalties count the prompt's last 64 tokens, where `Category: other` appears, so `other` was marked down as the category was picked. Iteration 16 had reasons that argued for `other` and ended in `expense`.
 - **Command and before:** `npx tsx evals/router.eval.ts --answer reason --runs 3`; before is iteration 16 (`router-2026-12-31T23-27-16-589Z.json`: expense 97.7%, none 95.1%, future 83.3%, 1.1 s).
-- **Result:** not run yet.
+- **Seven cases only** (`router-2026-12-31T23-36-15-244Z.json`, run by Claude at the user's request): the seven of iteration 16 whose reason argued for `other` but ended in `expense` went from 13 of 21 runs right to 20 of 21. The miss, `numbers-13`, has a reason cut at the 80-character cap. The full set has not been run, and no expense case.
