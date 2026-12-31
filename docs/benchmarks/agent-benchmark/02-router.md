@@ -93,4 +93,11 @@ Run by Claude at the user's request, with iteration 5's prompt: the 11 cases tha
 - **Why (user):** losing something like keys means buying some later, which is not an expense yet.
 - **Reading the score:** iterations 7 and 8 were not run, and this sentence replaces 7's, so the run measures two changes against iteration 6 together: this one and iteration 8's.
 - **Command and before:** `npx tsx evals/router.eval.ts --runs 3`; before is iteration 6 (`router-2026-12-31T20-32-50-519Z.json`: expense 98.2%, none 95.0%, future 100%).
-- **Result:** not run yet.
+- **Result:** the full set was not run; the six failing cases are in iteration 10.
+
+## Iteration 10: "mentioned" spending, on the six failing cases
+
+- **Changed (`evals/router.ts`, user's wording):** "but they haven't spent or lost any money yet" became "but they haven't mentioned spending or losing any money".
+- **Command (run by Claude at the user's request):** `npx tsx evals/router.eval.ts --runs 3 --only stage-new-17,chile-bip-amount,not-expense-06,lost-keys,numbers-13,scrambled-none-09` (the six that failed in iteration 6), once with iteration 9's sentence (`router-2026-12-31T20-50-26-646Z.json`) and once with this one (`router-2026-12-31T20-54-05-764Z.json`).
+- **Result:** both gave the same choice on every run. The two expense cases passed 3/3 (1/3 each in iteration 6). In none, `lost-keys`, `numbers-13` and `scrambled-none-09` stayed at 0/3, and `not-expense-06` went from 2/3 to 1/3.
+- The full set has not been run since iteration 6.
