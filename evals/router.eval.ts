@@ -2,7 +2,7 @@
  * Real-model test of routing alone: Qwen is forced to call `route` on each case's message,
  * and only the category it picks is scored. No expense step runs.
  *
- *   npx tsx evals/router.eval.ts [--runs 3] [--only id1,id2] [--live] [--url http://127.0.0.1:8080]
+ *   npx tsx evals/router.eval.ts [--runs 3] [--only id1,id2] [--thinking] [--live] [--url http://127.0.0.1:8080]
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -19,6 +19,7 @@ const { values: args } = parseArgs({
     runs: { type: 'string', default: '3' },
     only: { type: 'string' },
     live: { type: 'boolean', default: false },
+    thinking: { type: 'boolean', default: false },
     url: { type: 'string', default: process.env.LLAMA_SERVER_URL ?? 'http://127.0.0.1:8080' },
   },
 });
@@ -30,7 +31,7 @@ const cases = suite.cases.filter((c) => !only || only.includes(c.id));
 
 // The reply is kept whole, so a choice with no category can be diagnosed. A failed request is one failed run.
 async function route(input: string, seed: number, live?: LiveLog) {
-  const ask = llamaServerAskLLM(args.url!, { seed, toolChoice: 'required', onDelta: live?.delta });
+  const ask = llamaServerAskLLM(args.url!, { seed, toolChoice: 'required', thinking: args.thinking, onDelta: live?.delta });
   const messages = [
     { role: 'system', content: ROUTER_PROMPT },
     { role: 'user', content: input },
@@ -52,7 +53,7 @@ async function main() {
     console.error(`llama-server is not reachable at ${args.url}. See evals/README.md.`);
     process.exit(1);
   }
-  console.log(`Routing ${cases.length} cases, ${runs} times each, with ${model}\n`);
+  console.log(`Routing ${cases.length} cases, ${runs} times each, with ${model}, thinking ${args.thinking ? 'on' : 'off'}\n`);
   const dir = join(__dirname, 'results');
   mkdirSync(dir, { recursive: true });
   const live = args.live ? createLiveLog(join(dir, 'router-live.log')) : undefined;
@@ -77,7 +78,7 @@ async function main() {
 
   const times = report.flatMap((c) => c.results.map((r) => r.ms));
   const file = join(dir, `router-${new Date().toISOString().replace(/[:.]/g, '-')}.json`);
-  writeFileSync(file, JSON.stringify({ model, sampling: SAMPLING, prompt: ROUTER_PROMPT, tools: ROUTER_TOOLS, runs, cases: report }, null, 2));
+  writeFileSync(file, JSON.stringify({ model, thinking: args.thinking, sampling: SAMPLING, prompt: ROUTER_PROMPT, tools: ROUTER_TOOLS, runs, cases: report }, null, 2));
 
   console.log(`\n${formatScoreTable(scoreRows(report))}`);
   console.log(`\nMedian time per choice (desktop): ${median(times)} ms`);

@@ -54,4 +54,12 @@ Four changes in one run, at the user's request, so their effects can't be told a
 - **Changed (`evals/router.ts`, user approved):** "other: anything else, including..." became "other: everything that is not an expense, including...", and "If the user didn't spend or lose any money, it is other." was removed.
 - **Reading the score:** the two edits run together, so their effects can't be told apart.
 - **Command and before:** `npx tsx evals/router.eval.ts --runs 3`; before is iteration 4 (`router-2026-12-31T16-28-53-437Z.json`: expense 100%, none 93.0%, future 83.3%).
-- **Result:** not run yet.
+- **Result** (`router-2026-12-31T17-34-12-161Z.json`): against iteration 4, expense 100% to 100%, none 93.0% to 93.0%, future 83.3% to 66.7%.
+
+## Thinking on, hard cases only (`router-2026-12-31T19-52-22-779Z.json`)
+
+Run by Claude at the user's request, with iteration 5's prompt: the 11 cases that changed between iterations 4 and 5 or still failed in 5, `npx tsx evals/router.eval.ts --thinking --only ...`, with the 1024-token budget.
+
+- **Result:** 32 of 33 choices right. The miss: `stress-none-03` (1 of 3 runs), where it reasons that there is nothing to sort and the forced call picks `expense`.
+- **Time (desktop):** 11.4 s per choice at the median, against about 1.4 s without thinking.
+- No expense cases were run with thinking.
