@@ -115,3 +115,8 @@ Run by Claude at the user's request, with iteration 5's prompt: the 11 cases tha
 - **Why:** ordering mentions no spending, and the indirect spending sentence is the rule (user).
 - **Effect:** reports before this don't share this case, so comparisons leave it out; the full agent eval uses the same file.
 - **Against iteration 6:** its expense and none percentages include this case as an expense, so compare on the shared cases.
+
+## The six and four failing cases after iteration 11 (run by Claude at the user's request)
+
+- **Thinking off, six cases** (`router-2026-12-31T21-07-01-270Z.json`): without the sushi example, `not-expense-06` and the 8001 question passed 3/3, `stage-new-17` and `chile-bip-amount` fell to 1/3, `lost-keys` and `numbers-13` stayed at 0/3.
+- **Thinking on, the four still failing** (`router-2026-12-31T21-43-51-982Z.json`): `numbers-13` 3/3, the others 2/3 or 1/3. In the misses, the model likened the repair cost to the example of a book's price, took the top-up as saving, and counted lost keys as lost value.
