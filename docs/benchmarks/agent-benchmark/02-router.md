@@ -47,4 +47,4 @@ Four changes in one run, at the user's request, so their effects can't be told a
 - **Why:** asked what the bip is, the model invented a kind of money. That this is why "Cargué mil pesos en la bip" failed is Claude's reading.
 - **Close to the new wording, so a gain on them says little:** `chile-bip-amount`, `missing-amount-04`, `chile-celular`, `savings` and `delete-last`.
 - **Command and before:** `npx tsx evals/router.eval.ts --runs 3`; before is iteration 3 (`router-2026-12-31T15-42-54-095Z.json`: expense 98.6%, none 99.0%, future 58.3%).
-- **Result:** not run yet.
+- **Result** (`router-2026-12-31T16-28-53-437Z.json`): expense 98.6% to 100% (`chile-bip-amount` 3/3), none 99.0% to 93.0%, future 58.3% to 83.3% (`delete-last` 3/3). New misses in none: `small-talk-09` and `scrambled-none-09` (0/3), `not-expense-08`, `numbers-13`, `stress-none-03`, `scrambled-none-05` (1/3).
