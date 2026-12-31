@@ -174,3 +174,10 @@ Run by Claude at the user's request, with iteration 5's prompt: the 11 cases tha
 - **Command and before:** `npx tsx evals/router.eval.ts --answer reason --runs 3`; before is iteration 16 (`router-2026-12-31T23-27-16-589Z.json`: expense 97.7%, none 95.1%, future 83.3%, 1.1 s).
 - **Seven cases only** (`router-2026-12-31T23-36-15-244Z.json`, run by Claude at the user's request): the seven of iteration 16 whose reason argued for `other` but ended in `expense` went from 13 of 21 runs right to 20 of 21. The miss, `numbers-13`, has a reason cut at the 80-character cap. The full set has not been run, and no expense case.
 - **Full run** (`router-2026-12-31T23-49-06-536Z.json`, run by the user): against iteration 16, expense 97.7% to 97.7%, none 95.1% to 97.1%, future 83.3% to 91.7%, median choice 1.1 s to 0.8 s. Still missed on some runs: `large-number-08`, `stage-new-10` and `scrambled-11` (expense), `not-expense-06`, `lost-keys`, `numbers-13` and `question`.
+
+## Iteration 18: a reason of up to 120 characters
+
+- **Changed (`evals/router.ts`, user):** the grammar's reason cap went from 80 to 120 characters.
+- **Why:** reasons cut at the cap ended mid-sentence before the category, as in `numbers-13`.
+- **Command and before:** `npx tsx evals/router.eval.ts --answer reason --runs 3`; before is iteration 17 (`router-2026-12-31T23-49-06-536Z.json`: expense 97.7%, none 97.1%, future 91.7%, 0.8 s).
+- **Result:** not run yet.

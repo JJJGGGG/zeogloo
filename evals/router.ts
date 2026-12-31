@@ -77,7 +77,7 @@ const CATEGORY_RULE = '("expense" | "other")';
 export const ROUTER_GRAMMARS: Record<AnswerFormat, string | undefined> = {
   tool: undefined,
   word: `root ::= ${CATEGORY_RULE}`,
-  reason: `root ::= "Reason: " [^\\n]{1,80} "\\nCategory: " ${CATEGORY_RULE}`,
+  reason: `root ::= "Reason: " [^\\n]{1,120} "\\nCategory: " ${CATEGORY_RULE}`,
 };
 
 // Cast: the app's tool type has no `required`, which the model must see here.
