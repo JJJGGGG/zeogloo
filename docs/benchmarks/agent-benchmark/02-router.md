@@ -33,4 +33,4 @@ Qwen3.5 2B is forced to call `route` with `expense` or `other` (`evals/router.ev
 
 - **Changed (`evals/router.ts`, user approved):** "expense: the user says money of theirs was paid or lost" became "expense: the user says they spent, paid or lost money, or had it stolen or charged", and "other" gained "If the user didn't spend or lose any money, it is other."
 - **Command and before:** `npx tsx evals/router.eval.ts --runs 3`; before is iteration 2 (`router-2026-12-30T21-21-41-134Z.json`: expense 99.1%, none 97.5%, future 58.3%).
-- **Result:** not run yet.
+- **Result** (`router-2026-12-31T15-42-54-095Z.json`): expense 98.6% (only `chile-bip-amount`, 0/3), none 99.0% (`lost-keys`, 1/3), future 58.3% (`question` 1/3, `delete-last` 0/3). The mixed-up-number cases all pass. Prompt examples share their frame with some cases, as noted in iteration 2.
