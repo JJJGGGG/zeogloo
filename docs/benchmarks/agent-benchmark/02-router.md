@@ -155,4 +155,6 @@ Run by Claude at the user's request, with iteration 5's prompt: the 11 cases tha
 - **Command and before:** `npx tsx evals/router.eval.ts --runs 3`; before is iteration 6 (`router-2026-12-31T20-32-50-519Z.json`), the last full run, so it also measures iterations 8 to 14. `scrambled-09` was relabelled since, so compare on shared cases.
 - **Close to test cases, so a pass on these says little:** `scrambled-03`, `06` and `08` ("Tenía X y gasté Y"), `savings`, `delete-last`, `scrambled-none-04` and `chile-bip-amount`.
 - **Still over the rule:** 6 examples per category, 12 on the tool, against 3 to 5.
-- **Result:** not run yet.
+- **Result** (`router-2026-12-31T23-14-58-216Z.json`, run by the user), on the cases shared with iteration 6: expense 98.2% to 100%, none 95.0% to 75.6%, future 100% to 50.0%. Median choice 1.5 s. Every miss is a message that is not an expense: chatter and noise, numbers or prices with no payment, things not bought, delete and income.
+- **Reading of the misses (Claude's):** most of those kinds lost their example in this iteration; `delete-last` fails although it kept one.
+
