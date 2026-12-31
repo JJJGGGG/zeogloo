@@ -101,3 +101,10 @@ Run by Claude at the user's request, with iteration 5's prompt: the 11 cases tha
 - **Command (run by Claude at the user's request):** `npx tsx evals/router.eval.ts --runs 3 --only stage-new-17,chile-bip-amount,not-expense-06,lost-keys,numbers-13,scrambled-none-09` (the six that failed in iteration 6), once with iteration 9's sentence (`router-2026-12-31T20-50-26-646Z.json`) and once with this one (`router-2026-12-31T20-54-05-764Z.json`).
 - **Result:** both gave the same choice on every run. The two expense cases passed 3/3 (1/3 each in iteration 6). In none, `lost-keys`, `numbers-13` and `scrambled-none-09` stayed at 0/3, and `not-expense-06` went from 2/3 to 1/3.
 - The full set has not been run since iteration 6.
+
+## Iteration 11: the example that broke the rule is removed
+
+- **Changed (`evals/router.ts`, user):** the "expense" example 'pedí sushi por teléfono' was removed; it mentions no spending, against the indirect spending sentence, which stays.
+- **Reading the score:** the full run against iteration 6 also measures iteration 8's wording and iteration 10's sentence, so their effects can't be told apart.
+- **Command and before:** `npx tsx evals/router.eval.ts --runs 3`; before is iteration 6 (`router-2026-12-31T20-32-50-519Z.json`), the last full run.
+- **Result:** not run yet.
