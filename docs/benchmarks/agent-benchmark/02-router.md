@@ -34,3 +34,17 @@ Qwen3.5 2B is forced to call `route` with `expense` or `other` (`evals/router.ev
 - **Changed (`evals/router.ts`, user approved):** "expense: the user says money of theirs was paid or lost" became "expense: the user says they spent, paid or lost money, or had it stolen or charged", and "other" gained "If the user didn't spend or lose any money, it is other."
 - **Command and before:** `npx tsx evals/router.eval.ts --runs 3`; before is iteration 2 (`router-2026-12-30T21-21-41-134Z.json`: expense 99.1%, none 97.5%, future 58.3%).
 - **Result** (`router-2026-12-31T15-42-54-095Z.json`): expense 98.6% (only `chile-bip-amount`, 0/3), none 99.0% (`lost-keys`, 1/3), future 58.3% (`question` 1/3, `delete-last` 0/3). The mixed-up-number cases all pass. Prompt examples share their frame with some cases, as noted in iteration 2.
+
+## Iteration 4: top-ups, the other categories, and local words
+
+Four changes in one run, at the user's request, so their effects can't be told apart.
+
+- **Changed (`evals/router.ts`):**
+  - "expense" gained "Putting money where it can't be taken back out, such as a transport card, phone credit or a gift card, is an expense."
+  - "other": "including income, questions, and prices..." became "including income; saving money; planning a future purchase; setting up an expense that repeats; changing or deleting a record; questions; and prices...".
+  - The example "le metí ocho mil de saldo a la tarjeta" gained "del metro".
+  - A last line, in `CHILE_WORDS`: "In Chile, the bip is Santiago's transport card."
+- **Why:** asked what the bip is, the model invented a kind of money. That this is why "Cargué mil pesos en la bip" failed is Claude's reading.
+- **Close to the new wording, so a gain on them says little:** `chile-bip-amount`, `missing-amount-04`, `chile-celular`, `savings` and `delete-last`.
+- **Command and before:** `npx tsx evals/router.eval.ts --runs 3`; before is iteration 3 (`router-2026-12-31T15-42-54-095Z.json`: expense 98.6%, none 99.0%, future 58.3%).
+- **Result:** not run yet.

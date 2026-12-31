@@ -2,11 +2,16 @@ import type { ToolCall, ToolDefinition } from '@/features/agent/model';
 
 export type Category = 'expense' | 'other';
 
+// What a country's own names mean, apart so a country setting can fill it later. The examples aren't covered.
+const CHILE_WORDS = "In Chile, the bip is Santiago's transport card.";
+
 export const ROUTER_PROMPT = `You sort what the user said. Call route with the category. Do not answer the user.
 
-expense: the user says they spent, paid or lost money, or had it stolen or charged, or asks to record an expense, even with no item or price. Examples: 'me compré un jarabe por seis mil', 'el gasfíter me cobró treinta mil', 'se me cayeron cinco mil en la calle', 'anótame un gasto', 'le metí ocho mil de saldo a la tarjeta', 'pedí sushi por teléfono'.
+expense: the user says they spent, paid or lost money, or had it stolen or charged, or asks to record an expense, even with no item or price. Putting money where it can't be taken back out, such as a transport card, phone credit or a gift card, is an expense. Examples: 'me compré un jarabe por seis mil', 'el gasfíter me cobró treinta mil', 'se me cayeron cinco mil en la calle', 'anótame un gasto', 'le metí ocho mil de saldo a la tarjeta del metro', 'pedí sushi por teléfono'.
 
-other: anything else, including income, questions, and prices or numbers when nothing was paid. If the user didn't spend or lose any money, it is other. Examples: 'me duché temprano', 'el libro cuesta doce mil en la librería', 'tengo cien mil en la cuenta', 'la mesa pesa cuarenta kilos', 'al final no fui a buscar las entradas', 'muéstrame lo que gasté ayer', 'pon música', '¿a cuánto está el kilo de palta?', 'me atienden pedidos en el 6000', 'vi unos audífonos baratos y no los llevé', 'no encuentro mis anteojos', 'mi tía me mandó un pastel', '¿cuánto llevo esta semana?', 'borra lo último que anoté', 'quiero juntar plata para un computador'.`;
+other: anything else, including income; saving money; planning a future purchase; setting up an expense that repeats; changing or deleting a record; questions; and prices or numbers when nothing was paid. If the user didn't spend or lose any money, it is other. Examples: 'me duché temprano', 'el libro cuesta doce mil en la librería', 'tengo cien mil en la cuenta', 'la mesa pesa cuarenta kilos', 'al final no fui a buscar las entradas', 'muéstrame lo que gasté ayer', 'pon música', '¿a cuánto está el kilo de palta?', 'me atienden pedidos en el 6000', 'vi unos audífonos baratos y no los llevé', 'no encuentro mis anteojos', 'mi tía me mandó un pastel', '¿cuánto llevo esta semana?', 'borra lo último que anoté', 'quiero juntar plata para un computador'.
+
+${CHILE_WORDS}`;
 
 // Cast: the app's tool type has no `required`, which the model must see here.
 export const ROUTER_TOOLS = [
