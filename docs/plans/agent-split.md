@@ -12,6 +12,7 @@ Status: not started. Nothing in the app has changed; the router only exists in `
 - Money put where it can't be taken back out (transport card, phone credit, gift card) is an expense.
 - The router leans towards "expense".
 - The summary feature does not go through the agent.
+- A forced call always making a card is fine: catching non-expenses is the router's job.
 
 ## Pending
 
@@ -25,5 +26,5 @@ Status: not started. Nothing in the app has changed; the router only exists in `
 
 ## Open
 
-- What the router does with a message it sends the wrong way: a forced call always makes a card.
+- Later: a Jev-style router, wanted for speed (ZEO-89).
 - Where the local words (the bip) come from once there is a country setting.
