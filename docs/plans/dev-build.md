@@ -4,13 +4,17 @@ Decided (user): there is a dev build with dev flags for these features, and the 
 
 Today: two variants, `bench` and `agent-log`, plus the normal build. The approved `storybook` variant is not built.
 
-## Proposal (Claude, not agreed)
+## Agreed (user)
 
 - One `dev` variant replaces `bench` and `agent-log`, and flags chosen at start switch each feature on.
-- The normal bundle keeps none of that code, proven by `npm run check:release`.
-- It can be built in release mode, so timings stay realistic.
+- The dev variant is the default when developing: `npm run android` builds with `--variant dev`.
+- The normal bundle keeps none of that code.
+- Further details are checked later.
 
-## Open
+## To check later (Claude's notes)
 
-- Variant with flags (the proposal), or flags that only work in a debug build?
-- Whether `storybook` joins the same dev build.
+- A production release must be built without the variant, and `npm run check:release` must keep proving it.
+- Which other scripts default to `dev` (`start`, `android:arm64`, `ios`).
+- Recording clips skips the agent, so its flag leaves logs and timings with nothing to show.
+- Whether `storybook` joins the dev build.
+- The rules that say otherwise are changed when this is built.
