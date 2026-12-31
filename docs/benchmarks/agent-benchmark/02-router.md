@@ -86,3 +86,11 @@ Run by Claude at the user's request, with iteration 5's prompt: the 11 cases tha
 - **Reading the score:** iteration 7 was not run before this, so the two changes' effects can't be told apart.
 - **Command and before:** `npx tsx evals/router.eval.ts --runs 3`; before is iteration 6 (`router-2026-12-31T20-32-50-519Z.json`).
 - **Result:** not run yet.
+
+## Iteration 9: the indirect spending sentence, reworded
+
+- **Changed (`evals/router.ts`, user approved):** "No indirect spending: don't assume a cost the user didn't mention." became "No indirect spending: if something happened that might make the user pay later, but they haven't spent or lost any money yet, choose other."
+- **Why (user):** losing something like keys means buying some later, which is not an expense yet.
+- **Reading the score:** iterations 7 and 8 were not run, and this sentence replaces 7's, so the run measures two changes against iteration 6 together: this one and iteration 8's.
+- **Command and before:** `npx tsx evals/router.eval.ts --runs 3`; before is iteration 6 (`router-2026-12-31T20-32-50-519Z.json`: expense 98.2%, none 95.0%, future 100%).
+- **Result:** not run yet.
