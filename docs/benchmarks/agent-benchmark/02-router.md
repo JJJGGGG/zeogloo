@@ -120,3 +120,11 @@ Run by Claude at the user's request, with iteration 5's prompt: the 11 cases tha
 
 - **Thinking off, six cases** (`router-2026-12-31T21-07-01-270Z.json`): without the sushi example, `not-expense-06` and the 8001 question passed 3/3, `stage-new-17` and `chile-bip-amount` fell to 1/3, `lost-keys` and `numbers-13` stayed at 0/3.
 - **Thinking on, the four still failing** (`router-2026-12-31T21-43-51-982Z.json`): `numbers-13` 3/3, the others 2/3 or 1/3. In the misses, the model likened the repair cost to the example of a book's price, took the top-up as saving, and counted lost keys as lost value.
+
+## Iteration 12: a past cost is money spent
+
+- **Changed (`evals/router.ts`, user approved):** "What something cost the user, told in the past tense, is money already spent, even if they don't say they paid." was added to the "expense" description.
+- **Why (user):** "costó" says it already happened to them, unlike a listed price.
+- **Observed (run by Claude):** with thinking on, the repair cost was likened to the example of a book's price.
+- **Full run:** `npx tsx evals/router.eval.ts --runs 3`; before is iteration 6 (`router-2026-12-31T20-32-50-519Z.json`). It also measures the changes of iterations 8, 10 and 11, and `scrambled-09` was relabelled since, so compare on shared cases.
+- **Result on the six failing cases** (`router-2026-12-31T21-56-58-559Z.json`, run by Claude): `stage-new-17` 1/3, `chile-bip-amount` 0/3, `lost-keys` 1/3, `numbers-13` 2/3, `not-expense-06` and `scrambled-none-09` 3/3. The full set has not been run.
