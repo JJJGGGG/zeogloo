@@ -170,7 +170,7 @@ Every run records the estimated prompt tokens (`chars / 4`, like the budget test
 
 ## Routing test
 
-Only the choosing step of a possible router: by default the model is forced to call `route` with `expense` or `other` on each case's message, and no expense step runs. It reads the same cases; only the `expense` ones expect `expense`. With the server running:
+Only the choosing step of a possible router: by default the model is forced to call `route` with `expense` or `other` on each case's message, and no expense step runs. It reads the same cases; only the `expense` ones expect `expense`. The router runs with the repetition penalties off (`ROUTER_PENALTIES` in `router.ts`), unlike the agent and the app. With the server running:
 
 ```sh
 npx tsx evals/router.eval.ts

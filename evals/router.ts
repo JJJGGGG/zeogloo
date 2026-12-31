@@ -67,6 +67,10 @@ export function routerPrompt(format: AnswerFormat): string {
   return [OPENINGS[format], RULES, examples('expense'), OTHER_RULES, examples('other')].join('\n\n');
 }
 
+// Off for the router: the prompt ends with `other` examples, so a penalty on recent words may mark `other`
+// down when the category is picked.
+export const ROUTER_PENALTIES = { repeat_penalty: 1, frequency_penalty: 0, presence_penalty: 0 };
+
 const CATEGORY_RULE = '("expense" | "other")';
 
 /** The GBNF grammar the answer must match; the tool call brings its own. It blocks thinking. */

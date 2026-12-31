@@ -166,3 +166,10 @@ Run by Claude at the user's request, with iteration 5's prompt: the 11 cases tha
 - **Result** (`router-2026-12-31T23-27-16-589Z.json`): expense 100% to 97.7%, none 75.6% to 95.1% (68 cases, `scrambled-11` included), future 50.0% to 83.3%. Median choice 1.5 s to 1.1 s.
 - **Observed:** 36 of 435 reasons reach the 80-character cap, and 69 name a category inside the reason. In several misses the reason argues for `other` and the category says `expense`.
 - **`--answer word`:** not run yet.
+
+## Iteration 17: no repetition penalties
+
+- **Changed (`evals/router.ts` and `router.eval.ts`, user):** the router runs with `repeat_penalty` 1 and `frequency_penalty` and `presence_penalty` 0 (before 1.05, 0.25 and 0.2), in every answer format. The agent and the app keep theirs.
+- **Why (Claude's reading, not confirmed):** the penalties count the prompt's last 64 tokens, where `Category: other` appears, so `other` was marked down as the category was picked. Iteration 16 had reasons that argued for `other` and ended in `expense`.
+- **Command and before:** `npx tsx evals/router.eval.ts --answer reason --runs 3`; before is iteration 16 (`router-2026-12-31T23-27-16-589Z.json`: expense 97.7%, none 95.1%, future 83.3%, 1.1 s).
+- **Result:** not run yet.

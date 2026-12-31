@@ -18,6 +18,7 @@ import {
   chosenCategory,
   expectedCategory,
   ROUTER_GRAMMARS,
+  ROUTER_PENALTIES,
   ROUTER_TOOLS,
   routerPrompt,
 } from './router';
@@ -47,7 +48,7 @@ const cases = suite.cases.filter((c) => !only || only.includes(c.id));
 
 // The reply is kept whole, so a choice with no category can be diagnosed. A failed request is one failed run.
 async function route(input: string, seed: number, live?: LiveLog) {
-  const ask = llamaServerAskLLM(args.url!, { seed, toolChoice: 'required', thinking: args.thinking, grammar, onDelta: live?.delta });
+  const ask = llamaServerAskLLM(args.url!, { seed, toolChoice: 'required', thinking: args.thinking, grammar, penalties: ROUTER_PENALTIES, onDelta: live?.delta });
   const messages = [
     { role: 'system', content: prompt },
     { role: 'user', content: input },
@@ -95,7 +96,7 @@ async function main() {
 
   const times = report.flatMap((c) => c.results.map((r) => r.ms));
   const file = join(dir, `router-${new Date().toISOString().replace(/[:.]/g, '-')}.json`);
-  writeFileSync(file, JSON.stringify({ model, thinking: args.thinking, sampling: SAMPLING, answer, prompt, grammar, tools: grammar ? undefined : ROUTER_TOOLS, runs, cases: report }, null, 2));
+  writeFileSync(file, JSON.stringify({ model, thinking: args.thinking, sampling: { ...SAMPLING, ...ROUTER_PENALTIES }, answer, prompt, grammar, tools: grammar ? undefined : ROUTER_TOOLS, runs, cases: report }, null, 2));
 
   console.log(`\n${formatScoreTable(scoreRows(report))}`);
   console.log(`\nMedian time per choice (desktop): ${median(times)} ms`);
