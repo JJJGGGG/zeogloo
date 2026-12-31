@@ -944,20 +944,6 @@
       }
     },
     {
-      "id": "scrambled-09",
-      "feature": "expense",
-      "category": "number-scrambled",
-      "input": "Llamé al 8001 y pedí una pizza",
-      "expect": {
-        "tool": "addNewExpense",
-        "amount": 0,
-        "nameOneOf": [
-          "pizza"
-        ],
-        "staged": true
-      }
-    },
-    {
       "id": "scrambled-10",
       "feature": "expense",
       "category": "number-scrambled",
@@ -1665,6 +1651,16 @@
       "feature": "none",
       "category": "number-scrambled",
       "input": "Mi número de cliente es el 23570 y estoy en la mesa 30",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "scrambled-none-11",
+      "feature": "none",
+      "category": "number-scrambled",
+      "input": "Llamé al 8001 y pedí una pizza",
       "expect": {
         "noTools": true,
         "noDraft": true

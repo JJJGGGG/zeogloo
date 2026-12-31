@@ -108,3 +108,10 @@ Run by Claude at the user's request, with iteration 5's prompt: the 11 cases tha
 - **Reading the score:** the full run against iteration 6 also measures iteration 8's wording and iteration 10's sentence, so their effects can't be told apart.
 - **Command and before:** `npx tsx evals/router.eval.ts --runs 3`; before is iteration 6 (`router-2026-12-31T20-32-50-519Z.json`), the last full run.
 - **Result:** not run yet.
+
+## Label change: "Llamé al 8001 y pedí una pizza" is not an expense
+
+- **Changed (`evals/cases/movements.json`, user):** `scrambled-09` (expense) is now `scrambled-none-11` (none): no call, no draft.
+- **Why:** ordering mentions no spending, and the indirect spending sentence is the rule (user).
+- **Effect:** reports before this don't share this case, so comparisons leave it out; the full agent eval uses the same file.
+- **Against iteration 6:** its expense and none percentages include this case as an expense, so compare on the shared cases.
