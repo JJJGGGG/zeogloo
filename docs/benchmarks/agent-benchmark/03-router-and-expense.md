@@ -66,4 +66,4 @@ The app's two calls, run by `npm run eval:agent` through the agent service: Qwen
 - **Changed (`EXPENSE_PROMPT` in `src/features/agent/model.ts`):** the músico example's reason went from "gave money to someone" to "the money left them, they gave it to someone" (user's idea, Claude's English wording, approved by the user).
 - **Reading the score:** `chile-cuidador` shares its frame with that example.
 - **Command:** `npm run eval:agent -- --only chile-cuidador`; a full run is still needed to see what else changed.
-- **Result:** not run yet.
+- **Result** (`movements-2027-01-01T02-59-24-947Z.json`, run on `63caef2`): `chile-cuidador` still 0 of 3, amount and name empty, with the reason "money given to someone".
