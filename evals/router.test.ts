@@ -1,6 +1,4 @@
-import { categoryInText, chosenCategory, expectedCategory, routerPrompt } from './router';
-
-const call = (args: string, name = 'route') => [{ type: 'function' as const, function: { name, arguments: args } }];
+import { categoryInText, expectedCategory, routerPrompt } from './router';
 
 describe('expectedCategory', () => {
   it('is expense only for the expense cases', () => {
@@ -8,37 +6,25 @@ describe('expectedCategory', () => {
   });
 });
 
-describe('chosenCategory', () => {
-  it.each(['expense', 'other'])('reads %s from the route call', (category) => {
-    expect(chosenCategory(call(JSON.stringify({ category })))).toBe(category);
-  });
-
-  it.each([
-    ['no call', undefined],
-    ['another tool', call('{"category":"expense"}', 'addNewExpense')],
-    ['an unknown category', call('{"category":"income"}')],
-    ['broken arguments', call('{"category":')],
-  ])('is null with %s', (_, calls) => {
-    expect(chosenCategory(calls)).toBeNull();
-  });
-});
-
 describe('routerPrompt', () => {
   it.each([
-    ['tool', "- 'anótame un gasto' → expense (asks to record one, details can come later)"],
-    ['word', "- 'anótame un gasto' → expense\n"],
-    ['reason', "- 'anótame un gasto'\nReason: asks to record one, details can come later\nCategory: expense"],
+    ['word', "- 'anótame un gasto' → gasto\n"],
+    ['reason', "- 'anótame un gasto'\nRazón: pide anotarlo, los detalles vienen después\nCategoría: gasto"],
   ] as const)('writes the examples as a %s answer', (format, example) => {
     expect(routerPrompt(format)).toContain(example);
   });
 });
 
 describe('categoryInText', () => {
-  it.each(['expense', 'Reason: paid\nCategory: expense'])('reads the category that ends "%s"', (text) => {
-    expect(categoryInText(text)).toBe('expense');
+  it.each([
+    ['gasto', 'expense'],
+    ['Razón: pagó\nCategoría: gasto', 'expense'],
+    ['Razón: un saludo\nCategoría: otro', 'other'],
+  ])('reads the category that ends "%s"', (text, category) => {
+    expect(categoryInText(text)).toBe(category);
   });
 
-  it.each(['', 'Reason: other', 'Reason: paid\nCategory: income'])('is null with "%s"', (text) => {
+  it.each(['', 'Razón: otro', 'Razón: pagó\nCategoría: ingreso'])('is null with "%s"', (text) => {
     expect(categoryInText(text)).toBeNull();
   });
 });

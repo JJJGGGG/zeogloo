@@ -1,6 +1,6 @@
 # Routing alone
 
-Qwen3.5 2B is forced to call `route` with `expense` or `other` (`evals/router.eval.ts`), thinking off, 3 runs, 145 cases. The bar is today's agent deciding whether to call a tool (iteration 22): 100% of expenses and 94% of `none`.
+Qwen3.5 2B was first forced to call `route` with `expense` or `other` (`evals/router.eval.ts`), thinking off, 3 runs, 145 cases. The bar is today's agent deciding whether to call a tool (iteration 22): 100% of expenses and 94% of `none`.
 
 ## Baseline: no examples (`router-2026-12-30T20-31-04-290Z.json`)
 
@@ -180,4 +180,11 @@ Run by Claude at the user's request, with iteration 5's prompt: the 11 cases tha
 - **Changed (`evals/router.ts`, user):** the grammar's reason cap went from 80 to 120 characters.
 - **Why:** reasons cut at the cap ended mid-sentence before the category, as in `numbers-13`.
 - **Command and before:** `npx tsx evals/router.eval.ts --answer reason --runs 3`; before is iteration 17 (`router-2026-12-31T23-49-06-536Z.json`: expense 97.7%, none 97.1%, future 91.7%, 0.8 s).
+- **Result:** not run yet.
+
+## Iteration 19: the prompt in Spanish
+
+- **Changed (`evals/router.ts`, user, who reworded it line by line):** the whole prompt, the categories (`gasto` / `otro`, Claude's choice of words, shown before applying) and the grammar's `Razón:` and `Categoría:`. The `tool` answer format was removed (Claude's choice), and with it `--thinking`; `reason` is now the default.
+- **Why (user):** "Pasé a la feria" was read as planning a trip, which may be the English prompt. English was chosen because tool calls failed with Spanish, and a grammar needs no tool call.
+- **Command and before:** `npx tsx evals/router.eval.ts --runs 3`; before is iteration 17 (`router-2026-12-31T23-49-06-536Z.json`: expense 97.7%, none 97.1%, future 91.7%, 0.8 s). Iteration 18 has no full run, so this also measures the 120-character cap.
 - **Result:** not run yet.
