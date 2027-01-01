@@ -47,25 +47,25 @@ expense:
 
 Examples of expense:
 - 'me compré un jarabe por seis mil'
-Reason: bought something
+Reason: the user bought something
 Category: expense
 - 'el estacionamiento costó cuatro mil'
-Reason: it already cost them, so it was paid
+Reason: the user already paid what it cost
 Category: expense
 - 'me salió tres mil el taxi con mi primo'
-Reason: the taxi cost them that much
+Reason: the user paid that much for the taxi
 Category: expense
 - 'de los diez mil que traía, dejé tres mil en el almacén'
-Reason: part of their money stayed at a shop
+Reason: the user left part of their money at a shop
 Category: expense
 - 'puse cinco mil para el regalo de la oficina'
-Reason: gave money for something
+Reason: the user gave money for something
 Category: expense
 - 'le metí ocho mil de saldo a la tarjeta del metro'
-Reason: the money can't be taken back out
+Reason: the user can't take that money back out
 Category: expense
 - 'anótame un gasto'
-Reason: asks to record one, details can come later
+Reason: the user asks to record one, details can come later
 Category: expense
 
 other: every other message, including:
@@ -80,25 +80,25 @@ other: every other message, including:
 
 Examples of other:
 - 'se me rompió la pantalla del celular'
-Reason: may cost money later, none mentioned yet
+Reason: the user may pay later, but hasn't yet
 Category: other
 - 'se me perdió el paraguas'
-Reason: lost a thing, not money
+Reason: the user lost a thing, not money
 Category: other
 - 'mi tía me mandó un pastel'
-Reason: received it, paid nothing
+Reason: the user received it and paid nothing
 Category: other
 - 'la mesa pesa cuarenta kilos'
-Reason: the number is a weight, not money
+Reason: the user gives a weight, not money
 Category: other
 - 'el libro cuesta doce mil en la librería'
-Reason: a listed price, nothing paid
+Reason: the user saw a price and paid nothing
 Category: other
 - 'quiero juntar plata para un computador'
-Reason: money to keep, not spent
+Reason: the user wants to keep money, not spend it
 Category: other
 - 'borra lo último que anoté'
-Reason: about a record, not new spending
+Reason: the user asks about a record, not new spending
 Category: other`;
 
 /** A short reason and then the category: the reason gives the small model room to think. */

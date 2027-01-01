@@ -139,3 +139,24 @@ The app's two calls, run by `npm run eval:agent` through the agent service: Qwen
 - **Reading the score:** `stage-new-10` shares its frame with the new example.
 - **Command:** `npm run eval:agent`; before is iteration 12 (`movements-2027-01-01T04-51-24-005Z.json`).
 - **Result** (router alone, `npx tsx evals/router.eval.ts`, `router-2027-01-01T15-29-45-315Z.json`): 429 of 435. `stage-new-10` passed 1 of 3 (0 before); 1 run each failed on `scrambled-02`, `scrambled-11` and `numbers-13`, and on `scrambled-none-11`. The router in iteration 12's full run had failed 7 runs against 6 here, so the difference is too small to count. The full eval has not been run with this example.
+
+## Iteration 14: "the user" as the subject of every router reason
+
+- **Why:** the router read "Me salió ocho mil la once con mi mamá" as money received from family; a reason that names the user as the one acting may keep the direction of the money clear.
+- **Changed (the 14 reasons of `ROUTER_PROMPT`; the user's idea and approved wording):**
+  - `bought something` → `the user bought something`
+  - `it already cost them, so it was paid` → `the user already paid what it cost`
+  - `the taxi cost them that much` → `the user paid that much for the taxi`
+  - `part of their money stayed at a shop` → `the user left part of their money at a shop`
+  - `gave money for something` → `the user gave money for something`
+  - `the money can't be taken back out` → `the user can't take that money back out`
+  - `asks to record one, details can come later` → `the user asks to record one, details can come later`
+  - `may cost money later, none mentioned yet` → `the user may pay later, but hasn't yet`
+  - `lost a thing, not money` → `the user lost a thing, not money`
+  - `received it, paid nothing` → `the user received it and paid nothing`
+  - `the number is a weight, not money` → `the user gives a weight, not money`
+  - `a listed price, nothing paid` → `the user saw a price and paid nothing`
+  - `money to keep, not spent` → `the user wants to keep money, not spend it`
+  - `about a record, not new spending` → `the user asks about a record, not new spending`
+- **Command:** `npx tsx evals/router.eval.ts`; before is `router-2027-01-01T15-29-45-315Z.json` (429 of 435).
+- **Result:** not run yet.
