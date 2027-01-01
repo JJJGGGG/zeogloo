@@ -177,7 +177,7 @@ The app's two calls, run by `npm run eval:agent` through the agent service: Qwen
 - **Changed (one `other` example of `ROUTER_PROMPT` in `src/features/agent/model.ts`, user approved):** `'la mesa pesa cuarenta kilos'` (`the user gives a weight, not money`) is now `'caminamos como seis mil pasos ayer'` (`the user counted steps, not money`).
 - **Reading the score:** `numbers-13` ("…como dos mil fotos…") has the same form as the new example, so passing it says little.
 - **Command:** `npx tsx evals/router.eval.ts`; before is iteration 15 (`router-2027-01-01T17-08-22-018Z.json`, 432 of 435). If it is not better, the prompt goes back to iteration 15's (user).
-- **Result:** not run yet.
+- **Result** (`router-2027-01-01T17-31-00-806Z.json`): 432 of 435, a tie, so reverted. Every expense run passed. `numbers-13`, `scrambled-none-09` and `scrambled-none-11` went from 2 to 3 of 3; `not-expense-06` fell from 3 to 1 ("the user bought vegetables but didn't specify the cost") and `question` from 3 to 2.
 
 ## Baseline of the expense agent alone
 
