@@ -14,7 +14,7 @@
     - The variables are `EXPO_PUBLIC_DEV_ENABLE_LOG` and `EXPO_PUBLIC_DEV_ENABLE_RECORD`; the prefix is what lets app code read them.
     - Only `variants/dev/` reads them.
     - A release bundle is never swapped, so no variant can run in release mode.
-    - `npm run ios` doesn't set the variant.
+    - The iOS script sets it like the Android ones, and it hasn't been tried on iOS. (user)
     - Whether the planned `storybook` variant joins `dev` is still open.
 - **Decision:** Benchmarks and evaluators run on the computer under `evals/`.
   - **Why:** Desktop tools can be rerun and tweaked without rebuilding the app.

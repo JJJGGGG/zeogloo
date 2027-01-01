@@ -62,7 +62,7 @@
     "reset-project": "node ./scripts/reset-project.js",
     "android": "BUILD_VARIANT=dev expo run:android",
     "android:arm64": "BUILD_VARIANT=dev ORG_GRADLE_PROJECT_reactNativeArchitectures=arm64-v8a expo run:android",
-    "ios": "expo run:ios",
+    "ios": "BUILD_VARIANT=dev expo run:ios",
     "web": "expo start --web",
     "lint": "expo lint",
     "check:release": "bash scripts/check-release-bundle.sh",

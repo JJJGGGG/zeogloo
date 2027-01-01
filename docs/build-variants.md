@@ -31,7 +31,7 @@ dev: { 'src/utils/whisper/transcription-tap.ts': 'variants/dev/transcription-tap
 
 ## Running a variant
 
-- `npm start`, `npm run android` and `npm run android:arm64` use the `dev` variant; `npm run ios` doesn't. Variants are JS-only, so the dev client already on the phone runs them; no native rebuild.
+- `npm start`, `npm run android`, `npm run android:arm64` and `npm run ios` use the `dev` variant. Variants are JS-only, so the dev client already on the phone runs them; no native rebuild.
 - The flags go in `.env` (see `.env.example`), and each is on only when it is `true`. With none on, the app behaves as the normal app and only the drawer says `DEV`.
 - After changing a flag, restart with `npm start`, which clears the Metro cache.
 - `npx expo start --clear` runs the normal app.
