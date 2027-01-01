@@ -20,9 +20,12 @@ paths:
   - **Why:** Small models copy example text, so a wrong example gets copied too.
 - **Decision (2026-12-31):** A prompt has 3 to 5 examples for each outcome, a little over being fine, each covering a different hard case, with at most one trivial one. (user)
   - **Why:** Examples that are all alike leave the difficult cases out, and the model has to generalize from them. (user)
+- **Decision (2026-12-19, changed 2027-01-01):** Each example shows the user phrase, the answer and a short reason in English, written before the rest of the answer. (user)
+  - **Why:** The reason lets the model handle new messages the same way instead of copying an example's values.
   - **Implications:**
-    - The router's examples give a short reason for the category, in the form of the answer. (user)
-    - The expense agent's examples give a reason too, in the form of its answer. (user)
+    - Where the model decides something (the router), the reason says why, not the values again.
+    - Where it copies values out (the expense agent), the reason names them, such as the amount and the item.
+    - Examples vary in items and phrasings, so no single one gets copied.
 - **Decision:** Every change to a prompt or grammar is checked with the agent eval before and after, and the Jest snapshot is updated deliberately.
   - **Why:** The snapshot only shows that the prompt changed; the eval shows whether the model got better.
   - **Implications:** Eval case sentences are never copied into prompts or descriptions, so the eval keeps measuring generalization.
