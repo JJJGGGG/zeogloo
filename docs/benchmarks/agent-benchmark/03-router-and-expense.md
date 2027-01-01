@@ -120,4 +120,6 @@ The app's two calls, run by `npm run eval:agent` through the agent service: Qwen
 - **Why no empty examples:** with no number in the message, the grammar only allows an empty amount.
 - **Reading the score:** where the only number isn't a price (`scrambled-10`, `scrambled-11`, `compré dos cuadernos`-like sentences), no example shows an empty amount any more, and none shows an empty name (`missing-item`, `lost-money`, `stolen-money`, `wish-to-record` and the like). `quantity-vs-amount` and `scrambled-04` share a frame with the cuadernos and linterna examples, so passing them says little.
 - **Command:** `npm run eval:agent`; before is iteration 2's full run, the best, and iteration 7's.
-- **Result:** not run yet.
+- **Result** (`movements-2027-01-01T04-35-25-812Z.json`, run on `a2bdcf9`): expense 208 of 219 (95.0%), none 202 of 204, future 11 of 12, total 421 of 435 (96.8%), median 1.4 s. The best run, iteration 2, had 423.
+- **Against iteration 2:** one case worse, `quantity-vs-amount` (3 to 1, "Compré tres manzanas por mil quinientos" filled `tres`, with the reason "spent tres mil quinientos on manzanas"); none better. The easy cases broken in iteration 7 pass again.
+- **Still failing:** `stage-new-10` (router), `scrambled-10` and `scrambled-11` (fill the money had or left), and in none `numbers-13`, `scrambled-none-11` and `question` (1 run or so each).
