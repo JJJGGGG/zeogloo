@@ -24,4 +24,7 @@ The app's two calls, run by `npm run eval:agent` through the agent service: Qwen
   - Examples: `'pagué la peluquería'` removed; added `'le regalé dos mil a un músico en la calle'` (`dos mil`, `Músico`) and `'se me cayeron cinco mil en la micro'` (`cinco mil`, empty name).
 - **Reading the score:** `chile-cuidador` and `lost-money` share their frame with a new example.
 - **Command:** `npm run eval:agent`; before is the baseline above, compared on shared cases.
-- **Result:** not run yet.
+- **Result** (`movements-2027-01-01T01-38-27-071Z.json`, run on `ed0ad25`): expense 199 to 208 of 219 (90.9% to 95.0%), none 199 of 204 and future 11 of 12 unchanged, total 409 to 418 of 435 (94.0% to 96.1%). No feature is ✓ yet.
+- **Better:** `large-number-02`, `lost-money`, `stolen-money`, `chile-cuidador` (0 to 3 runs each). `scrambled-12` passes 3 of 3, but its sentence changed.
+- **Worse:** `scrambled-02` (3 to 0, amount and name empty for an order placed by phone) and `scrambled-10` (3 to 0, "Tenía 20000 y compré una pizza" filled 20000).
+- **Time (desktop):** median 1.4 s, against 1.1 s; the cause was not checked.
