@@ -138,10 +138,6 @@ name: Músico
 'se me cayeron cinco mil en la micro'
 Reason: cinco mil went on the micro
 amount: cinco mil
-name:
-'anótame un gasto'
-Reason: the sentence only asks to record an expense
-amount:
 name:`;
 
 /**

@@ -104,4 +104,12 @@ The app's two calls, run by `npm run eval:agent` through the agent service: Qwen
 - **Why:** the model copied reasons that said something was missing ("no price said", "no amount or item said") onto sentences where nothing was, and left the amount empty.
 - **Changed (`EXPENSE_PROMPT` in `src/features/agent/model.ts`, user's idea and approved wording):** all seven reasons are now positive. Money leaving is "went to" or "went on", an extra number is "what they carried" or "how many", and the ones with no amount are "the sentence only says …" or "only asks …".
 - **Command:** `npm run eval:agent`; before is iteration 2's full run, the best, and iteration 7's.
+- **Result:** no full score, the run was left behind: "Registra un gasto de cuatro mil quinientos pesos en comida" copied the `'anótame un gasto'` reason and left both fields empty.
+
+## Iteration 10: no "anótame un gasto" example
+
+- **Why:** sentences that ask to record an expense and also say the amount took the `'anótame un gasto'` example's reason and left the fields empty.
+- **Changed (`EXPENSE_PROMPT` in `src/features/agent/model.ts`, user approved):** that example is removed, 6 left. The instructions still say to leave a field empty when nothing is said, and the router keeps its own example.
+- **Reading the score:** `wish-to-record` shows whether a bare wish still comes out empty.
+- **Command:** `npm run eval:agent`; before is iteration 2's full run, the best, and iteration 7's.
 - **Result:** not run yet.
