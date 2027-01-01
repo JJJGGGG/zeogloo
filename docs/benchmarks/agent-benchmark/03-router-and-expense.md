@@ -57,4 +57,6 @@ The app's two calls, run by `npm run eval:agent` through the agent service: Qwen
   - `EXPENSE_PROMPT`: added "Answer with a reason of a few words, then the amount and the name." and a `Reason:` line to all 7 examples.
   - `expenseGrammar`: the answer starts with `Reason: ` and up to 120 characters, as the router's does; before, it started at `amount:`.
 - **Command:** `npm run eval:agent -- --only stage-new-10,chile-cuidador,scrambled-10,scrambled-11,numbers-13,scrambled-none-11,question`, the failing cases only (user); a full run is still needed to see what else changed.
-- **Result:** not run yet.
+- **Result** (`movements-2027-01-01T02-51-20-175Z.json`, run on `60a0267`, 7 cases): expense 0 to 5 of 12 runs on the failing cases, none 4 of 6 and future 2 of 3 unchanged.
+- **Better:** `scrambled-10` (0 to 3) and `scrambled-11` (0 to 2, the other run was routed to `other`).
+- **Not fixed:** `chile-cuidador` gives the reason "gave money to someone" and still leaves the amount empty, once naming it "Músico" from an example; `stage-new-10` and the other three are router misses.
