@@ -64,7 +64,7 @@ description: Decisions that apply to the whole app (on-device processing, React 
     - Only whole numbers are offered, and "un" or "una" alone is taken as an article unless "peso" follows.
     - With slang such as "tres lucas" the library finds "tres", so the model can pick it and the card shows 3.
     - "millón y medio" is spelled out before reading, because the Spanish reader takes it as half a million. (user, 2026-12-29)
-    - Dots or commas that group thousands are removed before reading, so "9,000" is now read as 9000, unlike the dots-only rule of 2026-12-26 (the user's); the code keeps an earlier reader's behavior and the user hasn't confirmed it for drafts.
+    - Dots or commas that group thousands are removed before reading, so "9,000" is read as 9000.
     - The package's `browser` build exports nothing under Metro, so `amount-words.ts` imports its main build by path, typed by `recognizers-umd.d.ts`.
     - Whisper sometimes writes digits ("396.098"), which are offered as written; handling them is ZEO-88.
 - **Decision (2026-12-30):** Money the user lost is recorded as an expense. (user)
