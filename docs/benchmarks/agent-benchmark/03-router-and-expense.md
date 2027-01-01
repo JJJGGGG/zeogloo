@@ -1,0 +1,27 @@
+# Router and expense agent together
+
+The app's two calls, run by `npm run eval:agent` through the agent service: Qwen3.5 2B (`Qwen3.5-2B-Q4_K_M.gguf`), thinking off, grammars, no repetition penalties, 3 runs, 145 cases. The goal and how it is read are in `.claude/rules/agent/eval-method.md`.
+
+## Baseline (`movements-2027-01-01T01-10-00-365Z.json`)
+
+| Cases | Runs passed |
+|---|---|
+| expense (73) | 199 of 219 (90.9%) |
+| none (68) | 199 of 204 (97.5%) |
+| future (4) | 11 of 12 |
+| total | 409 of 435 (94.0%) |
+
+- **Time (desktop):** median 1.1 s per message.
+- **Code:** `3bac834`.
+- **Expense agent misses (15 runs):** the amount left empty, and in 10 of the 12 runs the name too, for money lost, stolen, given or "gone" (`large-number-02`, `lost-money`, `stolen-money`, `chile-cuidador`, 12 runs), and `scrambled-12` filled 699990 where the case expected no amount (3 runs).
+- **Router misses (11 runs):** `stage-new-10`, `lost-keys`, `not-expense-06`, `chile-celular`, `scrambled-11`, `question`.
+- **Case changed after this run:** `scrambled-12` now reads "Compré la tele a 699990, en oferta" and expects 699990 (user), so its result here doesn't compare with later runs.
+
+## Iteration 1: the expense prompt covers money that is gone
+
+- **Changed (`EXPENSE_PROMPT` in `src/features/agent/model.ts`, user approved the wording):**
+  - Instructions. Before: "The user reported an expense. Fill in how much they paid and what for.", "amount: the price they paid […] Leave it empty if there is no price […]", "name: what they bought or paid […]". After: "The user reported money that is gone. Fill in how much and what for.", "amount: the money they spent, gave, lost or had stolen […] Leave it empty if they don't say how much […]", "name: what it went on or who got it […]".
+  - Examples: `'pagué la peluquería'` removed; added `'le regalé dos mil a un músico en la calle'` (`dos mil`, `Músico`) and `'se me cayeron cinco mil en la micro'` (`cinco mil`, empty name).
+- **Reading the score:** `chile-cuidador` and `lost-money` share their frame with a new example.
+- **Command:** `npm run eval:agent`; before is the baseline above, compared on shared cases.
+- **Result:** not run yet.

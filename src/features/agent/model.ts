@@ -107,9 +107,9 @@ export function parseRoute(text: string): Route | null {
 // ---- The expense agent: fills the amount and the name of one expense.
 
 // Never copy eval case sentences here either.
-export const EXPENSE_PROMPT = `The user reported an expense. Fill in how much they paid and what for.
-- amount: the price they paid, as written in the message. Leave it empty if there is no price. A count of things, or the money they have left, is not the price.
-- name: what they bought or paid, short, in their words. Leave it empty if they don't say.
+export const EXPENSE_PROMPT = `The user reported money that is gone. Fill in how much and what for.
+- amount: the money they spent, gave, lost or had stolen, as written in the message. Leave it empty if they don't say how much. A count of things, or the money they have left, doesn't count.
+- name: what it went on or who got it, short, in their words. Leave it empty if they don't say.
 
 Examples:
 'me compré un jarabe por seis mil'
@@ -121,9 +121,12 @@ name: Almacén
 'compré dos cuadernos'
 amount:
 name: Cuadernos
-'pagué la peluquería'
-amount:
-name: Peluquería
+'le regalé dos mil a un músico en la calle'
+amount: dos mil
+name: Músico
+'se me cayeron cinco mil en la micro'
+amount: cinco mil
+name:
 'anótame un gasto'
 amount:
 name:`;

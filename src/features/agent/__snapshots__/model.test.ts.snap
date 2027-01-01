@@ -1,9 +1,9 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`the router and expense prompts the expense prompt stays within the budget planned for N_CTX, and matches the snapshot 1`] = `
-"The user reported an expense. Fill in how much they paid and what for.
-- amount: the price they paid, as written in the message. Leave it empty if there is no price. A count of things, or the money they have left, is not the price.
-- name: what they bought or paid, short, in their words. Leave it empty if they don't say.
+"The user reported money that is gone. Fill in how much and what for.
+- amount: the money they spent, gave, lost or had stolen, as written in the message. Leave it empty if they don't say how much. A count of things, or the money they have left, doesn't count.
+- name: what it went on or who got it, short, in their words. Leave it empty if they don't say.
 
 Examples:
 'me compré un jarabe por seis mil'
@@ -15,9 +15,12 @@ name: Almacén
 'compré dos cuadernos'
 amount:
 name: Cuadernos
-'pagué la peluquería'
-amount:
-name: Peluquería
+'le regalé dos mil a un músico en la calle'
+amount: dos mil
+name: Músico
+'se me cayeron cinco mil en la micro'
+amount: cinco mil
+name:
 'anótame un gasto'
 amount:
 name:"
