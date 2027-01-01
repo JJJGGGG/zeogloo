@@ -231,8 +231,8 @@ On the moto g34 (a few recordings, one per row):
 | 0.8.0-rc.4, source with `+dotprod` (not shipped, ZEO-92) | Parakeet Ultra, 2 | 0.97 s | 3.4 s |
 
 - **Not measured:** RAM, and how much of the step from 16.6 s to 2.1 s is the thread count.
-- **Not done:** 50 phrases from 3 voices (ZEO-93). "Almuerzo, doce mil" is not in the eval set
-  (es-018 says "quince mil").
+- **Not done:** 50 phrases from 3 voices (ZEO-93). The card's phrase "Almuerzo, doce mil" was
+  replaced by "Almuerzo, quince mil pesos" (es-018). (user)
 - **Digits:** Parakeet often writes numbers as digits. The app reads them, so ZEO-88's conversion to
   words isn't needed for amounts. (user: ZEO-88 is virtually done another way)
 - **Ruled out:** `ggml-small` (less accurate, and slower on the new library), the fitted audio window
