@@ -188,3 +188,20 @@ The app's two calls, run by `npm run eval:agent` through the agent service: Qwen
 
 - **Command:** `npm run eval:single -- --agent expense` (`single-expense-2027-01-01T15-53-54-267Z.json`), with the expense prompt of iteration 12.
 - **Result:** 213 of 219 (97.3%), median 1.2 s, 20 runs with a name warning. The only failures are `scrambled-10` and `scrambled-11`, which have no price. `stage-new-10` ("Me salió ocho mil…") passes, so its miss in the full eval is the router's.
+
+## Iteration 17: a field for the numbers that aren't the price (not kept)
+
+- **Why:** on the two pizza messages with no price, the only number is money had or left, and the model fills it. The field gives it somewhere else to go (the user's idea; a fresh Claude chat suggested the same kind of slot).
+- **Tried (`EXPENSE_PROMPT` and `expenseGrammar`, neither committed):**
+  1. `other_numbers_mentioned` first, before the reason, with one instruction and a line in each example.
+  2. The reason first, naming the other numbers, then `other_numbers`, `money_gone` (for `amount`) and `name`, with a seventh example that has two other numbers.
+- **Command:** `npm run eval:single -- --agent expense`; before is the expense agent's baseline below (213 of 219, median 1.2 s).
+- **Result:**
+  1. `single-expense-2027-01-01T18-18-47-770Z.json`: 213 of 219, median 2.0 s. The field was filled in 134 runs, but the pizza cases listed the number there and still used it as the amount.
+  2. `single-expense-2027-01-01T18-40-45-490Z.json`: 211 of 219, median 1.8 s. The pizza cases failed as before, and `stage-new-15` and `stage-new-17` failed 1 run each.
+
+## Final baseline of the two-call agent
+
+- **Version:** the router of iteration 15 and the expense prompt of iteration 12 (user: call it on the best iteration).
+- **Result** (`movements-2027-01-01T17-47-39-059Z.json`): expense 213 of 219 (97.3%, 70% interval bottom about 94.5%), none 201 of 204 (bottom about 96%), future 12 of 12, total 426 of 435 (97.9%), median 1.7 s.
+- **Against the goal:** `none` meets it and `expense` is one run short. All its failures are `scrambled-10` and `scrambled-11`, which have no price.
