@@ -77,8 +77,11 @@ export type ToolCall = NonNullable<Message['tool_calls']>[number];
 /** What a model turn returns: its text and the tools it asked to call. */
 export type ModelReply = { text: string; tool_calls?: ToolCall[] };
 
-/** `thinking`: let the model reason before this answer; off when left out. */
-export type AskLLMOptions = { thinking: boolean };
+/**
+ * `thinking`: let the model reason before this answer; off when left out.
+ * `grammar`: a GBNF grammar the answer must match; the tools are not sent with it, and it blocks thinking.
+ */
+export type AskLLMOptions = { thinking?: boolean; grammar?: string };
 
 /** One chat completion: the history and tool schemas in, the model's turn out. */
 export type AskLLM = (

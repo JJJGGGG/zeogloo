@@ -60,6 +60,9 @@ export type AskOptions = {
   onSend?: (messages: Message[]) => void;
 };
 
+// Keep in sync with NO_PENALTIES in src/utils/llama/llama-language-model.ts.
+const NO_PENALTIES: Penalties = { repeat_penalty: 1, frequency_penalty: 0, presence_penalty: 0 };
+
 const THINK_BLOCK = /<think>[\s\S]*?<\/think>\s*/g;
 
 function stagedLastStep(messages: Message[]): boolean {
@@ -76,16 +79,19 @@ export function llamaServerAskLLM(baseUrl: string, { seed, thinking = false, pen
       ? messages.map((m) => (m.role === 'assistant' && typeof m.content === 'string' ? { ...m, content: m.content.replace(THINK_BLOCK, '') } : m))
       : messages;
     onSend?.(sent);
+    const bound = options?.grammar ?? grammar;
     const enableThinking = options?.thinking || (thinking && (thinkAfterStage || !stagedLastStep(messages)));
     const res = await fetch(`${baseUrl}/v1/chat/completions`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         messages: sent.map(toOpenAIMessage),
-        ...(grammar ? { grammar } : { tools, tool_choice: toolChoice }),
+        ...(bound ? { grammar: bound } : { tools, tool_choice: toolChoice }),
         seed,
         chat_template_kwargs: { enable_thinking: enableThinking },
         ...SAMPLING,
+        // As on the phone, a grammar-bound answer has no penalties; a run's own flags still win.
+        ...(bound ? NO_PENALTIES : {}),
         ...penalties,
         stream: onDelta !== undefined,
       }),

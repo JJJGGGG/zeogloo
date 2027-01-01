@@ -7,6 +7,7 @@ type RequestLogContext = Pick<LlamaContext, 'getFormattedChat'>;
 export async function logAgentRequest(
   _context: RequestLogContext,
   _messages: readonly object[],
-  _tools: readonly object[],
+  // The grammar, or the tools and the tool choice, as the completion gets them.
+  _shape: object,
   _thinking: boolean,
 ): Promise<void> {}

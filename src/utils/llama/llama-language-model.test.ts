@@ -32,6 +32,18 @@ describe('createLlamaLanguageModel', () => {
     );
   });
 
+  it('sends a grammar in place of the tools, without repetition penalties', async () => {
+    const context = fakeContext();
+
+    await createLlamaLanguageModel(context).ask(messages, tools, undefined, { grammar: 'root ::= "a"', thinking: true });
+
+    const params = context.completion.mock.calls[0][0];
+    expect(params).toMatchObject({ grammar: 'root ::= "a"', penalty_repeat: 1, penalty_freq: 0, penalty_present: 0 });
+    expect(params).not.toHaveProperty('tools');
+    expect(params).not.toHaveProperty('tool_choice');
+    expect(params.enable_thinking).toBe(false);
+  });
+
   it('turns thinking on only for a call that asks for it', async () => {
     const context = fakeContext();
     const model = createLlamaLanguageModel(context);
@@ -63,7 +75,7 @@ describe('createLlamaLanguageModel', () => {
 
     await createLlamaLanguageModel(context).ask(messages, tools);
 
-    expect(logAgentRequest).toHaveBeenCalledWith(context, messages, tools, false);
+    expect(logAgentRequest).toHaveBeenCalledWith(context, messages, { tools, tool_choice: 'auto' }, false);
     expect(jest.mocked(logAgentRequest).mock.invocationCallOrder[0]).toBeLessThan(context.completion.mock.invocationCallOrder[0]);
   });
 
