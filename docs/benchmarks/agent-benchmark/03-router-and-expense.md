@@ -160,3 +160,8 @@ The app's two calls, run by `npm run eval:agent` through the agent service: Qwen
   - `about a record, not new spending` → `the user asks about a record, not new spending`
 - **Command:** `npx tsx evals/router.eval.ts`; before is `router-2027-01-01T15-29-45-315Z.json` (429 of 435).
 - **Result:** not run yet.
+
+## Baseline of the expense agent alone
+
+- **Command:** `npm run eval:single -- --agent expense` (`single-expense-2027-01-01T15-53-54-267Z.json`), with the expense prompt of iteration 12.
+- **Result:** 213 of 219 (97.3%), median 1.2 s, 20 runs with a name warning. The only failures are `scrambled-10` and `scrambled-11`, which have no price. `stage-new-10` ("Me salió ocho mil…") passes, so its miss in the full eval is the router's.
