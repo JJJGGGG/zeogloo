@@ -110,37 +110,37 @@ export function parseRoute(text: string): Route | null {
 // ---- The expense agent: fills the amount and the name of one expense.
 
 // Never copy eval case sentences here either.
-export const EXPENSE_PROMPT = `The user reported money that is gone. Fill in how much and what for. Answer with a reason of a few words, then the amount and the name.
+export const EXPENSE_PROMPT = `The user reported money that is gone. Fill in how much and what for. Answer with a reason that says how much and what for, then the amount and the name.
 - amount: the money they spent, gave, lost or had stolen, or the price of what they ordered, as written in the message. Leave it empty if they don't say how much. A count of things, or money they had or have left, doesn't count.
 - name: what it went on or who got it, short, in their words. Leave it empty if they don't say.
 
 Examples:
 'me compré un jarabe por seis mil'
-Reason: six mil is the price of what they bought
+Reason: paid seis mil for a jarabe
 amount: seis mil
 name: Jarabe
 'de los diez mil que traía, dejé tres mil en el almacén'
-Reason: only the three mil left their pocket
+Reason: left tres mil at the almacén, the diez mil is what they had
 amount: tres mil
 name: Almacén
 'salí con cinco mil y compré una linterna'
-Reason: five mil is what they had, no price said
+Reason: bought a linterna, no price said, the cinco mil is what they had
 amount:
 name: Linterna
 'compré dos cuadernos'
-Reason: two is a count, no price said
+Reason: bought cuadernos, no price said, dos is how many
 amount:
 name: Cuadernos
 'le di dos mil a un músico en la calle'
-Reason: the money left them, they gave it to someone
+Reason: gave dos mil to a músico
 amount: dos mil
 name: Músico
 'se me cayeron cinco mil en la micro'
-Reason: lost money, nothing bought
+Reason: lost cinco mil, nothing bought
 amount: cinco mil
 name:
 'anótame un gasto'
-Reason: nothing said yet
+Reason: wants to record an expense, no amount or item said
 amount:
 name:`;
 

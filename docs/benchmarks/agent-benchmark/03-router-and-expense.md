@@ -80,4 +80,11 @@ The app's two calls, run by `npm run eval:agent` through the agent service: Qwen
 - **Changed (`EXPENSE_PROMPT` in `src/features/agent/model.ts`, user approved the wording):** "le regalé dos mil a un músico en la calle" is now "le di dos mil a un músico en la calle".
 - **Reading the score:** `chile-cuidador` now shares its frame with that example.
 - **Command:** `npm run eval:agent -- --only chile-cuidador,tmp-mama,tmp-regale` (the `tmp-` ones are temporary); a full run is still needed.
+- **Result** (`movements-2027-01-01T03-41-34-836Z.json`, run on `51462df`): `chile-cuidador` 2 of 3 (from 0), `tmp-regale` 1 of 3, `tmp-mama` 0 of 3.
+
+## Iteration 7: the reasons name the amount and the item
+
+- **Why:** asked without the grammar, the model left the amount empty when its own reason was "money given to someone" and filled it when the reason was "money left them, they gave it to someone" (Claude's reading of 6 tries).
+- **Changed (`EXPENSE_PROMPT` in `src/features/agent/model.ts`, user's idea and approved wording):** each reason now names its sentence's amount and item or says there is none (the músico one went from "the money left them, they gave it to someone" to "gave dos mil to a músico"; the others are in the commit's diff), and "Answer with a reason of a few words" is now "Answer with a reason that says how much and what for".
+- **Command:** `npm run eval:agent -- --only chile-cuidador,tmp-mama,tmp-regale` (the `tmp-` ones are temporary); a full run is still needed.
 - **Result:** not run yet.
