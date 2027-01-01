@@ -1,7 +1,7 @@
 /** Found by the release-bundle check (`npm run check:release`): it must never be in a normal build. */
 export const BUILD_VARIANT_MARKER = '__BUILD_VARIANT_DEV__';
 
-/** How much of each model call is logged: its answer and time, or also the grammar and the full prompt. */
+/** How much of each model call is logged: its answer and times, or also the grammar and the full prompt. */
 type LogLevel = false | 'answers' | 'full';
 
 function toLogLevel(value: string | undefined): LogLevel {

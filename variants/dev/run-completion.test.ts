@@ -5,7 +5,9 @@ import { runCompletion } from './run-completion';
 jest.mock('./flags', () => ({ devFlags: { log: false, record: false } }));
 
 const context = { getFormattedChat: jest.fn(async () => 'prompt') };
-const answer = { text: 'Category: expense' };
+const timings = { prompt_n: 300, prompt_ms: 900.4, cache_n: 332, predicted_n: 20, predicted_ms: 500.6 };
+const answer = { text: 'Category: expense', timings, tokens_evaluated: 312 };
+const answerLine = /^\[agent\] answer \(\d+ ms; read 300 tokens in 900 ms, reused 12, wrote 20 in 501 ms\):$/;
 const complete = jest.fn(async () => answer);
 const run = () => runCompletion(context as any, [], 'root ::= "a"', complete as any);
 
@@ -23,13 +25,13 @@ describe('dev runCompletion', () => {
     expect(console.log).not.toHaveBeenCalled();
   });
 
-  it('logs only the answer with its time at `answers`', async () => {
+  it('logs only the answer with its times at `answers`', async () => {
     devFlags.log = 'answers';
 
     await expect(run()).resolves.toBe(answer);
 
     expect(console.log).toHaveBeenCalledTimes(1);
-    expect(console.log).toHaveBeenCalledWith(expect.stringMatching(/^\[agent\] answer \(\d+ ms\):$/), answer.text);
+    expect(console.log).toHaveBeenCalledWith(expect.stringMatching(answerLine), answer.text);
     expect(context.getFormattedChat).not.toHaveBeenCalled();
   });
 
@@ -40,7 +42,7 @@ describe('dev runCompletion', () => {
 
     expect(console.log).toHaveBeenCalledWith('[agent] grammar:', 'root ::= "a"');
     expect(console.log).toHaveBeenCalledWith('[agent] raw prompt:', 'prompt');
-    expect(console.log).toHaveBeenCalledWith(expect.stringMatching(/^\[agent\] answer \(\d+ ms\):$/), answer.text);
+    expect(console.log).toHaveBeenCalledWith(expect.stringMatching(answerLine), answer.text);
   });
 
   it('skips the model with `record` and answers `other`, so no draft is staged', async () => {

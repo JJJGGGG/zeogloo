@@ -64,7 +64,7 @@ When the normal app has no adapter to swap, a small seam goes in `src/utils/` fi
 ## Variants
 
 - **`dev`:** development behavior inside the normal screens, one flag each:
-  - `EXPO_PUBLIC_DEV_ENABLE_LOG`: `answers` logs each model call's answer and time; `full` also logs its grammar and full formatted prompt (chat template).
+  - `EXPO_PUBLIC_DEV_ENABLE_LOG`: `answers` logs each model call's answer, total time, and llama.rn's timings (prompt tokens read and reused, tokens written); `full` also logs its grammar and full formatted prompt (chat template).
   - `EXPO_PUBLIC_DEV_ENABLE_RECORD`: `true` records clips for the Whisper benchmark (`docs/benchmarks/whisper-benchmark.md`). The transcription tap saves each recording and its transcription, and the model is skipped: every message gets the fixed "not an expense" reply ("No te puedo ayudar con eso."), so no draft locks the next recording and nothing is logged by `LOG`. A failed save shows the normal error banner.
 - **`e2e`** (planned): Maestro fakes.
 - **`storybook`** (planned): a lookbook of the design system, swapping the app entry. Approved as a dev-only view (see `.claude/rules/dev-tooling.md`).
