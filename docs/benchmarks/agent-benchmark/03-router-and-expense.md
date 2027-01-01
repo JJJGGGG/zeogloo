@@ -67,3 +67,9 @@ The app's two calls, run by `npm run eval:agent` through the agent service: Qwen
 - **Reading the score:** `chile-cuidador` shares its frame with that example.
 - **Command:** `npm run eval:agent -- --only chile-cuidador`; a full run is still needed to see what else changed.
 - **Result** (`movements-2027-01-01T02-59-24-947Z.json`, run on `63caef2`): `chile-cuidador` still 0 of 3, amount and name empty, with the reason "money given to someone".
+
+## Test: "mil" instead of "quinientos" (`movements-2027-01-01T03-34-28-511Z.json`)
+
+- **Changed for the run only, not committed:** `chile-cuidador` read "Le di mil pesos al que cuida autos" and expected 1000, on `b4507c4`.
+- **Result:** 1 of 3. The two failed runs left the amount empty and named it "Músico", from the prompt's example.
+- **Reading (Claude's):** "quinientos" isn't the main cause, since "mil" mostly fails too; it may still add to it, which 3 runs can't show.
