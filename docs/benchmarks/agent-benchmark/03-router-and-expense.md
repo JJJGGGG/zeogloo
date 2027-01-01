@@ -179,6 +179,11 @@ The app's two calls, run by `npm run eval:agent` through the agent service: Qwen
 - **Command:** `npx tsx evals/router.eval.ts`; before is iteration 15 (`router-2027-01-01T17-08-22-018Z.json`, 432 of 435). If it is not better, the prompt goes back to iteration 15's (user).
 - **Result** (`router-2027-01-01T17-31-00-806Z.json`): 432 of 435, a tie, so reverted. Every expense run passed. `numbers-13`, `scrambled-none-09` and `scrambled-none-11` went from 2 to 3 of 3; `not-expense-06` fell from 3 to 1 ("the user bought vegetables but didn't specify the cost") and `question` from 3 to 2.
 
+## Full run with the trimmed router
+
+- **Command:** `npm run eval:agent`, with the router of iteration 15 and the expense prompt of iteration 12 (`movements-2027-01-01T17-47-39-059Z.json`, run on `28ccc6e`); before is iteration 12's full run (`movements-2027-01-01T04-51-24-005Z.json`, 423 of 435).
+- **Result:** expense 210 to 213 of 219 (97.3%, interval bottom about 94.5%, one run short of the goal), none 202 to 201 of 204, future 11 to 12 of 12, total 426 of 435 (97.9%), the best so far; median 1.7 s (1.4 s before). `stage-new-10` passed 3 of 3. The only expense failures are `scrambled-10` and `scrambled-11`, which have no price.
+
 ## Baseline of the expense agent alone
 
 - **Command:** `npm run eval:single -- --agent expense` (`single-expense-2027-01-01T15-53-54-267Z.json`), with the expense prompt of iteration 12.
