@@ -12,6 +12,9 @@ name: Jarabe
 'de los diez mil que traía, dejé tres mil en el almacén'
 amount: tres mil
 name: Almacén
+'salí con cinco mil y compré una linterna'
+amount:
+name: Linterna
 'compré dos cuadernos'
 amount:
 name: Cuadernos

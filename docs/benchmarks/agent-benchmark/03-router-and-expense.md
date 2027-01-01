@@ -41,3 +41,10 @@ The app's two calls, run by `npm run eval:agent` through the agent service: Qwen
 - **Worse:** `scrambled-11` (2 to 0, filled the money left, 30000), `numbers-13` and `scrambled-none-11` (3 to 2, the router called them `expense`).
 - **Not fixed:** `scrambled-10` still fills the money they had, so the "had or have left" clause didn't do its job.
 - **Router:** 7 of 435 runs on the wrong route: `stage-new-10` (3), `scrambled-11`, `numbers-13`, `scrambled-none-11` and `question` (1 each).
+
+## Iteration 3: an example for money they had
+
+- **Changed (`EXPENSE_PROMPT` in `src/features/agent/model.ts`, user approved the wording):** added the example `'salí con cinco mil y compré una linterna'` (amount empty, `Linterna`), 7 examples in all.
+- **Reading the score:** `scrambled-10` and `scrambled-11` share their frame with the new example.
+- **Command:** `npm run eval:agent`; before is iteration 2, compared on shared cases.
+- **Result:** not run yet.
