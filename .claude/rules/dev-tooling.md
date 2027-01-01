@@ -8,13 +8,13 @@
   - **Implications:**
     - Dev-only behavior runs inside the normal screens through a build variant's replacement files (`docs/build-variants.md`); `src/` reads no dev flags.
     - The only current variant is `dev`.
-- **Decision (2027-01-01):** One `dev` build variant, the default in development only, holds all current development behavior, and one `.env` variable per feature switches it on, all off by default. (user)
+- **Decision (2027-01-01):** One `dev` build variant, the default when `BUILD_VARIANT` is unset, holds all current development behavior, and one `.env` variable per feature switches it on, all off by default. (user)
   - **Why:** A phone test needs no other command and no recompile. (user)
   - **Implications:**
     - The variables are `EXPO_PUBLIC_DEV_ENABLE_LOG` and `EXPO_PUBLIC_DEV_ENABLE_RECORD`; the prefix is what lets app code read them.
     - Only `variants/dev/` reads them.
     - A release bundle is never swapped, so no variant can run in release mode.
-    - A release never defaults to it, besides the resolver swapping nothing there. (user)
+    - `BUILD_VARIANT` may name it in a release, and only the resolver's `dev` check keeps it out. (user)
     - It hasn't been tried on iOS.
     - Whether the planned `storybook` variant joins `dev` is still open.
 - **Decision:** Benchmarks and evaluators run on the computer under `evals/`.

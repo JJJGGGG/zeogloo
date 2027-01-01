@@ -1,4 +1,4 @@
-import { createVariantSwap, selectVariant } from './variant-resolver';
+import { createVariantSwap } from './variant-resolver';
 
 const projectRoot = '/project';
 const swaps = { bench: { 'src/utils/real.ts': 'variants/bench/real.ts' } };
@@ -58,19 +58,5 @@ describe('createVariantSwap', () => {
 
   it('rejects a swap that names a missing file', () => {
     expect(() => benchSwap(swaps.bench, (path) => path !== 'variants/bench/real.ts')).toThrow('names a missing file');
-  });
-});
-
-describe('selectVariant', () => {
-  it('defaults to dev in development only, never in a release', () => {
-    expect(selectVariant({ NODE_ENV: 'development' })).toBe('dev');
-    for (const NODE_ENV of ['production', 'test', undefined]) {
-      expect(selectVariant({ NODE_ENV })).toBeUndefined();
-    }
-  });
-
-  it('takes BUILD_VARIANT over the default, and an empty one means none', () => {
-    expect(selectVariant({ NODE_ENV: 'development', BUILD_VARIANT: 'e2e' })).toBe('e2e');
-    expect(selectVariant({ NODE_ENV: 'development', BUILD_VARIANT: '' })).toBe('');
   });
 });

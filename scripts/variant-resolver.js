@@ -19,17 +19,9 @@ function checkSwapTable(variant, table, fileExists) {
 }
 
 /**
- * The variant to build: BUILD_VARIANT when set (empty means none), else `dev` in development only, so a
- * release never defaults to a variant. Expo sets NODE_ENV from the command's mode before it loads Metro.
- */
-function selectVariant(env) {
-  return env.BUILD_VARIANT ?? (env.NODE_ENV === 'development' ? 'dev' : undefined);
-}
-
-/**
  * Returns `swap(resolution, originModulePath, dev)`, which, in a dev bundle only, maps Metro's normal resolution of a request
  * to the variant's replacement file when the resolved path is in the variant's swap table,
- * or null when no variant is set (the normal build keeps Metro's resolver untouched).
+ * or null when the variant is empty, which keeps Metro's resolver untouched.
  * `swaps` maps each variant to { 'src/utils/real.ts': 'variants/<name>/real.ts' }, relative to
  * `projectRoot`; `fileExists` takes such a relative path. An unknown variant or a bad table throws.
  */
@@ -56,4 +48,4 @@ function createVariantSwap({ variant, swaps, projectRoot, fileExists }) {
   };
 }
 
-module.exports = { createVariantSwap, selectVariant };
+module.exports = { createVariantSwap };

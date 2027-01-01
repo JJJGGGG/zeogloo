@@ -15,7 +15,7 @@ No dev flags in `src/`. Dev- or test-only behavior is a build variant.
 
 ## How
 
-- `selectVariant` picks the variant: `BUILD_VARIANT` when set, else `dev` in development (`NODE_ENV`, which Expo sets from the command's mode). A release has no default, and an empty `BUILD_VARIANT` or a release bundle means the normal app.
+- `metro.config.js` takes `BUILD_VARIANT`, or `dev` when it is unset. The resolver swaps only in a development bundle, so a release is always the normal app. An empty `BUILD_VARIANT` means the normal app in development too.
 - `scripts/variant-swaps.js` holds the `SWAPS` map per variant: real file path → replacement file path, relative to the project root. `metro.config.js` reads it, and `scripts/variant-swaps.test.ts` checks every path exists and passes the resolver's startup checks, so `npm test` catches a stale entry.
 - `createVariantSwap` (`scripts/variant-resolver.js`, unit-tested) builds the swap. `resolver.resolveRequest` resolves the request normally first, then swaps by the **resolved file path**. Matching on the resolved path catches `@/` aliases and relative imports alike.
 - The build fails on:
@@ -31,7 +31,7 @@ dev: { 'src/utils/whisper/transcription-tap.ts': 'variants/dev/transcription-tap
 
 ## Running a variant
 
-- Development uses the `dev` variant by default, including `npm start`, `npm run android`, `npm run android:arm64` and `npm run ios`. Variants are JS-only, so the dev client already on the phone runs them; no native rebuild.
+- Development bundles use the `dev` variant by default, including `npm start`, `npm run android`, `npm run android:arm64` and `npm run ios`. Variants are JS-only, so the dev client already on the phone runs them; no native rebuild.
 - The flags go in `.env` (see `.env.example`), and each is on only when it is `true`. With none on, the app behaves as the normal app and only the drawer says `DEV`.
 - After changing a flag, restart with `npm start`, which clears the Metro cache.
 - `BUILD_VARIANT= npx expo start --clear` runs the normal app.
