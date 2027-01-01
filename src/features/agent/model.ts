@@ -116,29 +116,29 @@ export const EXPENSE_PROMPT = `The user reported money that is gone. Fill in how
 
 Examples:
 'anota seis mil del jarabe'
-Reason: seis mil went to a jarabe
+Reason: spent seis mil on a jarabe
 amount: seis mil
 name: Jarabe
 'de los diez mil que traía, dejé tres mil en el almacén'
-Reason: tres mil went to the almacén, diez mil is what they carried
+Reason: spent tres mil at the almacén, diez mil is what they had
 amount: tres mil
 name: Almacén
-'salí con cinco mil y compré una linterna'
-Reason: the sentence only says a linterna was bought, cinco mil is what they carried
-amount:
-name: Linterna
-'compré dos cuadernos'
-Reason: the sentence only says cuadernos were bought, dos is how many
-amount:
+'compré dos cuadernos por cuatro mil'
+Reason: spent cuatro mil on cuadernos, dos is how many
+amount: cuatro mil
 name: Cuadernos
-'le di dos mil a un músico en la calle'
-Reason: dos mil went to a músico
+'compré una linterna por dos mil y me sobraron ocho mil'
+Reason: spent dos mil on a linterna, ocho mil is what they have left
 amount: dos mil
-name: Músico
+name: Linterna
+'le di dos mil a un músico en la calle'
+Reason: gave dos mil to a músico en la calle
+amount: dos mil
+name: Músico en la calle
 'se me cayeron cinco mil en la micro'
-Reason: cinco mil went on the micro
+Reason: lost cinco mil on the micro
 amount: cinco mil
-name:`;
+name: Caída en micro`;
 
 /**
  * A short reason first, as in the router, then the amount, which can only be one of the numbers in the message,

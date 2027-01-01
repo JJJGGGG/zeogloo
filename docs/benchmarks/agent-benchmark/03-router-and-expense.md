@@ -112,4 +112,12 @@ The app's two calls, run by `npm run eval:agent` through the agent service: Qwen
 - **Changed (`EXPENSE_PROMPT` in `src/features/agent/model.ts`, user approved):** that example is removed, 6 left. The instructions still say to leave a field empty when nothing is said, and the router keeps its own example.
 - **Reading the score:** `wish-to-record` shows whether a bare wish still comes out empty.
 - **Command:** `npm run eval:agent`; before is iteration 2's full run, the best, and iteration 7's.
+- **Result:** no full score; the run was stopped by the user.
+
+## Iteration 11: every example gives an amount and a name
+
+- **Changed (`EXPENSE_PROMPT` in `src/features/agent/model.ts`, user's idea and approved wording):** six examples, all with both fields, three with two numbers. The reasons use the instructions' verbs ("spent", "gave", "lost"). Removed: `'salí con cinco mil y compré una linterna'`, `'compré dos cuadernos'` without a price. The músico name went from `Músico` to `Músico en la calle`, and the micro name from empty to `Caída en micro`.
+- **Why no empty examples:** with no number in the message, the grammar only allows an empty amount.
+- **Reading the score:** where the only number isn't a price (`scrambled-10`, `scrambled-11`, `compré dos cuadernos`-like sentences), no example shows an empty amount any more, and none shows an empty name (`missing-item`, `lost-money`, `stolen-money`, `wish-to-record` and the like). `quantity-vs-amount` and `scrambled-04` share a frame with the cuadernos and linterna examples, so passing them says little.
+- **Command:** `npm run eval:agent`; before is iteration 2's full run, the best, and iteration 7's.
 - **Result:** not run yet.
