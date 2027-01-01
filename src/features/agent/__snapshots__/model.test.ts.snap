@@ -6,7 +6,7 @@ exports[`the router and expense prompts the expense prompt stays within the budg
 - name: what it went on or who got it, short, in their words. Leave it empty if they don't say.
 
 Examples:
-'me compré un jarabe por seis mil'
+'anota seis mil del jarabe'
 Reason: paid seis mil for a jarabe
 amount: seis mil
 name: Jarabe

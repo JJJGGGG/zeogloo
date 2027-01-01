@@ -88,3 +88,11 @@ The app's two calls, run by `npm run eval:agent` through the agent service: Qwen
 - **Changed (`EXPENSE_PROMPT` in `src/features/agent/model.ts`, user's idea and approved wording):** each reason now names its sentence's amount and item or says there is none (the músico one went from "the money left them, they gave it to someone" to "gave dos mil to a músico"; the others are in the commit's diff), and "Answer with a reason of a few words" is now "Answer with a reason that says how much and what for".
 - **Command:** `npm run eval:agent -- --only chile-cuidador,tmp-mama,tmp-regale` (the `tmp-` ones are temporary); a full run is still needed.
 - **Result** (`movements-2027-01-01T03-48-36-820Z.json`, run on `4bc9850`): `chile-cuidador` 3 of 3 (from 2), `tmp-mama` 3 of 3 (from 0), `tmp-regale` 2 of 3 (from 1; the miss was the router's). The model still copies "Músico" as the name in 4 of these runs, which the said-name check empties.
+
+## Iteration 8: an "anota" example with an amount
+
+- **Why:** in the full run on `47fa896`, "anota" sentences that say an amount came out empty, with the reason copied or paraphrased from the `'anótame un gasto'` example, "wants to record an expense, no amount or item said" (read in `evals/results/live.log` while the run was going).
+- **Changed (`EXPENSE_PROMPT` in `src/features/agent/model.ts`, user approved the wording):** "me compré un jarabe por seis mil" is now "anota seis mil del jarabe", with the same reason and fields.
+- **Reading the score:** `words-plain` and `large-number-03` share their frame with the new sentence, so passing them says little.
+- **Command:** `npm run eval:agent`; before is iteration 3's full run, `movements-2027-01-01T02-10-29-367Z.json`, and iteration 7's full run once recorded.
+- **Result:** not run yet.

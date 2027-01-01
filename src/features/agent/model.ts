@@ -115,7 +115,7 @@ export const EXPENSE_PROMPT = `The user reported money that is gone. Fill in how
 - name: what it went on or who got it, short, in their words. Leave it empty if they don't say.
 
 Examples:
-'me compré un jarabe por seis mil'
+'anota seis mil del jarabe'
 Reason: paid seis mil for a jarabe
 amount: seis mil
 name: Jarabe
