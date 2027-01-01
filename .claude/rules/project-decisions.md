@@ -46,7 +46,7 @@ description: Decisions that apply to the whole app (on-device processing, React 
 - **Decision (2026-12-31):** Each model call answers by a GBNF grammar, and the expense agent's amount can only be one of the numbers in the message, as written there except for grouping separators, or empty. (user)
   - **Why:** A value that isn't in the message can't be produced, so there is nothing to reject and retry. (Claude's reading)
   - **Implications:**
-    - The router's answer is a reason of up to 120 characters and then `expense` or `other`.
+    - Both answers start with a reason of up to 120 characters; the router's ends with `expense` or `other`, and the expense agent's with the amount and the name.
     - The name is free text of up to 40 characters, and one with none of its words in the message is left empty; this is for now, and other options will be checked later. (user)
     - Two words count as the same when their Levenshtein distance is at most half the longer one, as "arreglo" and "arreglar" (the threshold is Claude's).
     - llama.rn takes the grammar, but it has not been tried on a phone.

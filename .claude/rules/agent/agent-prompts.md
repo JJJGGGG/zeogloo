@@ -22,7 +22,7 @@ paths:
   - **Why:** Examples that are all alike leave the difficult cases out, and the model has to generalize from them. (user)
   - **Implications:**
     - The router's examples give a short reason for the category, in the form of the answer. (user)
-    - The expense agent's examples show its two answer lines, with no reason, because its answer has none.
+    - The expense agent's examples give a reason too, in the form of its answer. (user)
 - **Decision:** Every change to a prompt or grammar is checked with the agent eval before and after, and the Jest snapshot is updated deliberately.
   - **Why:** The snapshot only shows that the prompt changed; the eval shows whether the model got better.
   - **Implications:** Eval case sentences are never copied into prompts or descriptions, so the eval keeps measuring generalization.

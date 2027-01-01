@@ -110,38 +110,48 @@ export function parseRoute(text: string): Route | null {
 // ---- The expense agent: fills the amount and the name of one expense.
 
 // Never copy eval case sentences here either.
-export const EXPENSE_PROMPT = `The user reported money that is gone. Fill in how much and what for.
+export const EXPENSE_PROMPT = `The user reported money that is gone. Fill in how much and what for. Answer with a reason of a few words, then the amount and the name.
 - amount: the money they spent, gave, lost or had stolen, or the price of what they ordered, as written in the message. Leave it empty if they don't say how much. A count of things, or money they had or have left, doesn't count.
 - name: what it went on or who got it, short, in their words. Leave it empty if they don't say.
 
 Examples:
 'me compré un jarabe por seis mil'
+Reason: six mil is the price of what they bought
 amount: seis mil
 name: Jarabe
 'de los diez mil que traía, dejé tres mil en el almacén'
+Reason: only the three mil left their pocket
 amount: tres mil
 name: Almacén
 'salí con cinco mil y compré una linterna'
+Reason: five mil is what they had, no price said
 amount:
 name: Linterna
 'compré dos cuadernos'
+Reason: two is a count, no price said
 amount:
 name: Cuadernos
 'le regalé dos mil a un músico en la calle'
+Reason: gave money to someone
 amount: dos mil
 name: Músico
 'se me cayeron cinco mil en la micro'
+Reason: lost money, nothing bought
 amount: cinco mil
 name:
 'anótame un gasto'
+Reason: nothing said yet
 amount:
 name:`;
 
-/** The amount can only be one of the numbers in the message, as written there, or empty. */
+/**
+ * A short reason first, as in the router, then the amount, which can only be one of the numbers in the message,
+ * as written there, or empty.
+ */
 export function expenseGrammar(said: SaidNumber[]): string {
   const amounts = [...new Set(said.map((number) => number.text))].map((text) => JSON.stringify(` ${text}`));
   return [
-    'root ::= "amount:" amount "\\nname:" name',
+    'root ::= "Reason: " [^\\n]{1,120} "\\namount:" amount "\\nname:" name',
     `amount ::= ${[...amounts, '""'].join(' | ')}`,
     'name ::= (" " [^\\n]{1,40})?',
   ].join('\n');
@@ -199,7 +209,7 @@ type ExpenseContext = { message: string; said: SaidNumber[]; date: string };
 
 /** The draft to review from the expense agent's answer; what it didn't give stays empty. */
 export function draftFromAnswer(answer: string, { message, said, date }: ExpenseContext): DraftValues {
-  const [, amount = '', name = ''] = /^amount:(.*)\nname:(.*)$/.exec(answer.trim()) ?? [];
+  const [, amount = '', name = ''] = /(?:^|\n)amount:(.*)\nname:(.*)$/.exec(answer.trim()) ?? [];
   return {
     name: usableName(name.trim(), message),
     amount: usableAmount(said.find((number) => number.text === amount.trim())?.value),

@@ -25,7 +25,7 @@ const line = (field: string, value = '') => (value ? `${field}: ${value}` : `${f
 /** Routes every message to the expense agent, which answers with these values. */
 export function expenseLLM({ name, amount }: Filled = {}) {
   return fakeLLM((grammar) =>
-    grammar === ROUTER_GRAMMAR ? 'Reason: paid\nCategory: expense' : `${line('amount', amount)}\n${line('name', name)}`,
+    grammar === ROUTER_GRAMMAR ? 'Reason: paid\nCategory: expense' : `Reason: paid\n${line('amount', amount)}\n${line('name', name)}`,
   );
 }
 

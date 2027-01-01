@@ -111,6 +111,10 @@ describe('expenseGrammar', () => {
     expect(expenseGrammar(said)).toContain('amount ::= " tres mil" | " 5000" | ""\n');
   });
 
+  it('asks for a reason before the amount', () => {
+    expect(expenseGrammar([])).toContain('root ::= "Reason: " [^\\n]{1,120} "\\namount:" amount');
+  });
+
   it('only allows an empty amount when no number was said', () => {
     expect(expenseGrammar([])).toContain('amount ::= ""\n');
   });
@@ -132,7 +136,7 @@ describe('draftFromAnswer', () => {
   const draft = (answer: string) => draftFromAnswer(answer, context);
 
   it('stages the amount said and the name, dated today, with no category', () => {
-    expect(draft('amount: tres mil\nname: Pan')).toEqual({ name: 'Pan', amount: 3000, type: 'expense', category: '', date: '2026-11-25' });
+    expect(draft('Reason: bought bread\namount: tres mil\nname: Pan')).toEqual({ name: 'Pan', amount: 3000, type: 'expense', category: '', date: '2026-11-25' });
   });
 
   it.each(['amount:\nname:', 'something else', ''])('leaves both empty for "%s"', (answer) => {

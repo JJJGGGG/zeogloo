@@ -50,3 +50,11 @@ The app's two calls, run by `npm run eval:agent` through the agent service: Qwen
 - **Result** (`movements-2027-01-01T02-10-29-367Z.json`, run on `50d6e49`): expense 210 to 207 of 219 (95.9% to 94.5%), none 202 of 204 and future 11 of 12 unchanged, total 423 to 420 of 435. `none` is ✓ (interval 96.8% to 99.7%); expense is ~ (91.1% to 96.7%).
 - **Worse:** `chile-cuidador` (3 to 0, amount and name empty again).
 - **Not fixed:** `scrambled-10` and `scrambled-11` fill the money had or left, 0 of 3 each.
+
+## Iteration 4: a reason before the amount
+
+- **Changed (`src/features/agent/model.ts`, user approved the wording and the grammar):**
+  - `EXPENSE_PROMPT`: added "Answer with a reason of a few words, then the amount and the name." and a `Reason:` line to all 7 examples.
+  - `expenseGrammar`: the answer starts with `Reason: ` and up to 120 characters, as the router's does; before, it started at `amount:`.
+- **Command:** `npm run eval:agent -- --only stage-new-10,chile-cuidador,scrambled-10,scrambled-11,numbers-13,scrambled-none-11,question`, the failing cases only (user); a full run is still needed to see what else changed.
+- **Result:** not run yet.

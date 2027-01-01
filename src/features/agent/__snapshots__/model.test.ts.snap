@@ -1,30 +1,37 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`the router and expense prompts the expense prompt stays within the budget planned for N_CTX, and matches the snapshot 1`] = `
-"The user reported money that is gone. Fill in how much and what for.
+"The user reported money that is gone. Fill in how much and what for. Answer with a reason of a few words, then the amount and the name.
 - amount: the money they spent, gave, lost or had stolen, or the price of what they ordered, as written in the message. Leave it empty if they don't say how much. A count of things, or money they had or have left, doesn't count.
 - name: what it went on or who got it, short, in their words. Leave it empty if they don't say.
 
 Examples:
 'me compré un jarabe por seis mil'
+Reason: six mil is the price of what they bought
 amount: seis mil
 name: Jarabe
 'de los diez mil que traía, dejé tres mil en el almacén'
+Reason: only the three mil left their pocket
 amount: tres mil
 name: Almacén
 'salí con cinco mil y compré una linterna'
+Reason: five mil is what they had, no price said
 amount:
 name: Linterna
 'compré dos cuadernos'
+Reason: two is a count, no price said
 amount:
 name: Cuadernos
 'le regalé dos mil a un músico en la calle'
+Reason: gave money to someone
 amount: dos mil
 name: Músico
 'se me cayeron cinco mil en la micro'
+Reason: lost money, nothing bought
 amount: cinco mil
 name:
 'anótame un gasto'
+Reason: nothing said yet
 amount:
 name:"
 `;
