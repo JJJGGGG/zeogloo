@@ -4,7 +4,7 @@ import type { Transcription } from './whisper-speech-to-text';
 
 /**
  * Format of the clips saved in Whisper benchmark recording mode (`docs/benchmarks/whisper-benchmark.md`).
- * Shared by the `bench` build variant (`variants/bench/transcription-tap.ts`) and the desktop importer (`evals/whisper/add-clips.ts`),
+ * Shared by the `dev` build variant (`variants/dev/transcription-tap.ts`) and the desktop importer (`evals/whisper/add-clips.ts`),
  * so it must not import native modules.
  *
  * Each clip is `<id>.pcm` (16 kHz mono int16, padded exactly as Whisper got it) plus `<id>.json`.

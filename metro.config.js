@@ -18,15 +18,16 @@ config.resolver.assetExts.push('bin');
 
 // Build variants (docs/build-variants.md); the swap table is in scripts/variant-swaps.js.
 const swap = createVariantSwap({
-  variant: process.env.BUILD_VARIANT,
+  // Unset means dev, and empty means none. Only development bundles are swapped (the resolver checks).
+  variant: process.env.BUILD_VARIANT ?? 'dev',
   swaps: SWAPS,
   projectRoot: __dirname,
   fileExists: (relativePath) => fs.existsSync(path.join(__dirname, relativePath)),
 });
-// Without a variant the resolver is left untouched, so the normal build is exactly as before.
+// With no variant the resolver is left untouched.
 if (swap) {
   config.resolver.resolveRequest = (context, moduleName, platform) =>
-    swap(context.resolveRequest(context, moduleName, platform), context.originModulePath);
+    swap(context.resolveRequest(context, moduleName, platform), context.originModulePath, context.dev);
 }
 
 module.exports = config;

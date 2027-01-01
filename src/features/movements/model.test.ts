@@ -29,7 +29,7 @@ describe('MovementFieldsSchema', () => {
     expect(MovementFieldsSchema.parse(valid)).toEqual(valid);
   });
 
-  // Text is parsed before saving (parseAmount, normalizeModelAmount), so the schema takes numbers only.
+  // Text is parsed before saving (parseAmount), so the schema takes numbers only.
   it.each(['4500', '4.500', '', 0, -0, -4500, -4500.5, NaN, Infinity, null, undefined, true, false, [], ['']])(
     'rejects amount %p',
     (amount) => {
@@ -183,6 +183,17 @@ describe('movement card', () => {
 
   it('newCardState starts from the values, with nothing open and no errors', () => {
     expect(newCardState(values)).toEqual({ form: toMovementForm(values), open: closed, fieldErrors: {}, failure: null });
+  });
+
+  it.each([
+    ['an empty amount', { amount: 0 }, { amount: true, name: false }, ''],
+    ['an empty name', { name: '' }, { amount: false, name: true }, '4500'],
+    ['nothing in it', { name: '', amount: 0 }, opened, ''],
+  ])('newCardState opens only the fields that have nothing in them (%s)', (_label, change, open, amount) => {
+    const card = newCardState({ ...values, ...change });
+
+    expect(card.open).toEqual(open);
+    expect(card.form.amount).toBe(amount);
   });
 
   it('emptyCardState opens the inputs with everything but the date empty', () => {

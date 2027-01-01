@@ -28,7 +28,7 @@ microphone
 Whisper (whisper.rn)            speech → text
    │  transcript
    ▼
-Qwen (llama.rn)                 text → a tool call that stages a draft expense
+Qwen (llama.rn)                 router: is it an expense? then: amount and name of a draft
    │  draft
    ▼
 Confirmation card               you review, edit and confirm
@@ -61,7 +61,7 @@ npm run android    # builds the development build, installs it on the connected 
 
 After the first build, `npm start` is enough to start the dev server; rebuild with `npm run android` when native dependencies change.
 
-Optional settings (the database name) go in a `.env` file: copy `.env.example` to `.env` and read the comments there.
+Optional settings (the database name, the dev flags) go in a `.env` file: copy `.env.example` to `.env` and read the comments there.
 
 ### First launch
 
@@ -87,7 +87,7 @@ Android only for now.
 
 ### Agent evals
 
-The agent evals run the assistant's real prompt and tools against the same Qwen model on your computer and check the tool calls it makes. They need `llama-server` (from [llama.cpp](https://github.com/ggml-org/llama.cpp)) and the model file in `evals/models/`:
+The agent evals run the assistant's real prompts against the same Qwen model on your computer and check the draft it stages. They need `llama-server` (from [llama.cpp](https://github.com/ggml-org/llama.cpp)) and the model file in `evals/models/`:
 
 ```sh
 llama-server -m evals/models/<model>.gguf --jinja -c 4096 --port 8080   # in one terminal
@@ -102,7 +102,7 @@ The Whisper benchmark measures transcription accuracy on recorded phrases. The p
 
 ### Build variants
 
-Dev-only behavior (benchmark recording mode, agent logs) is a build variant: start the dev server with `npm run start:bench` or `npm run start:agent-log`. See [docs/build-variants.md](docs/build-variants.md).
+Dev-only behavior (benchmark recording, agent logs) is in the `dev` build variant, the default in development. Switch each feature on in `.env` (see `.env.example`). See [docs/build-variants.md](docs/build-variants.md).
 
 ## Architecture
 

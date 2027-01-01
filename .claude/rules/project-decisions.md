@@ -15,11 +15,11 @@ description: Decisions that apply to the whole app (on-device processing, React 
   - **Implications:** Code follows the compiler's patterns (see `react-compiler.md`).
 - **Decision:** The agent never saves data; it stages a draft, and only the user's confirmation in `ConfirmationCard` saves it.
   - **Why:** Voice transcription and parsing can be wrong, so the user reviews every entry before it is saved.
-  - **Implications:** Agent tools never call database writes directly.
+  - **Implications:** The agent service never calls database writes.
 - **Decision:** The agent builds one draft per expense, and the user corrects it only in `ConfirmationCard`; agent input is locked while a draft is open.
   - **Why:** It keeps the small model's job to one step, and editing fields in the card is more reliable than a spoken correction.
   - **Implications:**
-    - The draft is never sent to the model, and the system prompt doesn't mention it.
+    - The draft is never sent to the model, and no agent prompt mentions it.
     - The user picks the category and can change the date (today by default) in the card; the agent only fills the name and the amount.
 - **Decision (2026-12-13):** Recording a spending by hand reuses the confirmation card, starting empty, with no separate form. (user)
   - **Why:** One form keeps the manual and voice paths validated the same way.
@@ -27,13 +27,52 @@ description: Decisions that apply to the whole app (on-device processing, React 
     - The card lives in the movements feature (`MovementFormCard`), and the agent's `ConfirmationCard` wraps it.
     - It opens in a modal like the assistant's, the user's "full screen" choice; on iOS that presentation is a page sheet. (user)
     - Editing shows the amount even when amounts are masked, because the user opened that entry on purpose. (user)
-- **Decision (2026-11-27):** The agent handles one message at a time, with nothing carried between messages; when the item or the amount is missing, it says so and asks the user to say the whole expense again, instead of asking over several turns.
-  - **Why:** Multi-turn clarification was more than the small model could handle reliably, and one complete message keeps its job simple.
-  - **Implications:** Multi-turn support is an optional, last-priority step in `docs/plans/agent-improvement-plan.md` (A6).
+- **Decision (2026-11-27, changed 2026-12-31):** The agent handles one message at a time, with nothing carried between messages, and stages a card for an expense even when its item or amount is missing, left empty for the user to fill in. (user)
+  - **Why:** Multi-turn clarification was more than the small model could handle reliably, and asking the user to say the whole expense again was frustrating for the user. (user)
+  - **Implications:**
+    - A message that doesn't clearly report an expense should get no card: an activity with no spending, or zero pesos; this is up to the router, not enforced by code. (user)
+    - A wish to record an expense that says nothing else, such as "Quiero anotar un gasto", gets a card with no amount: excluding it only adds friction to the model. (user, 2026-12-30)
+    - A draft with an empty name or amount can't be saved: the card refuses it until the name has 2+ characters and the amount is positive.
+    - A name under 2 characters, or an amount that can't be used, is left empty; nothing goes back to the model.
+    - Multi-turn support is an optional, last-priority step in `docs/plans/agent-improvement-plan.md` (A6).
+- **Decision (2026-12-31):** The app's agent is two model calls, a router that says whether a message is an expense and an expense agent that fills the amount and the name of one, each with its own prompt and no tools. (user)
+  - **Why:** One job per prompt is easier for a small model than deciding and filling at once. (Claude's reading)
+  - **Implications:**
+    - A message the router calls `other` gets a fixed reply, "No te puedo ayudar con eso." or "I can't help you with that.", and no model writes it, for now; the reply agent planned on 2026-12-30 is left out. (user)
+    - A router answer that names no category counts as an expense, because a card can be discarded and a lost expense goes unnoticed. (user)
+    - The router leans towards `expense`. (user)
+    - This replaces the single agent that called `addNewExpense`, its retry for a wrong amount and its thinking on the retry (both the user's, 2026-12-30).
+    - The two-call chain passed 426 of 435 eval runs and was tried on a phone (2027-01-01); both are in `docs/benchmarks/agent-benchmark/03-router-and-expense.md`.
+- **Decision (2026-12-31):** Each model call answers by a GBNF grammar, and the expense agent's amount can only be one of the numbers in the message, as written there except for grouping separators, or empty. (user)
+  - **Why:** A value that isn't in the message can't be produced, so there is nothing to reject and retry. (Claude's reading)
+  - **Implications:**
+    - Both answers start with a reason of up to 120 characters; the router's ends with `expense` or `other`, and the expense agent's with the amount and the name.
+    - The name is free text of up to 40 characters, and one with none of its words in the message is left empty; this is for now, and other options will be checked later. (user)
+    - Two words count as the same when their Levenshtein distance is at most half the longer one, as "arreglo" and "arreglar" (the threshold is Claude's).
+    - llama.rn takes the grammar, on the test phone too.
+- **Decision (2026-12-31):** Neither call uses repetition penalties, and both prompts' examples are in Spanish for either app language. (Claude's proposal, approved by the user)
+  - **Why:** A penalty works against an answer that has to repeat the message's words, and the English prompt with Spanish examples is the one that was measured for the router.
+- **Decision (2026-12-19):** The agent doesn't support slang for amounts such as "lucas" or "palos"; it reads numbers written out in words. (user)
+  - **Why:** The small model added a digit to them (for example "tres lucas" came out as 3500), and Whisper only returns words, so supporting it would take prompt space and cases for little.
+  - **Implications:**
+    - The prompt and the eval set don't mention it, and a message that uses it may stage a wrong amount, which the user fixes on the card.
+    - Supporting it later is a new card with its own cases.
+- **Decision (2026-12-20, changed 2026-12-31):** The numbers in a message, in digits or words, are read with the Microsoft Recognizers library in the app's language (Spanish or English), not by the model. (user)
+  - **Why:** The small model drops or swaps digits when it converts long number words to digits, and the library does it exactly with no word table of our own to keep. (Claude's reading of the runs)
+  - **Implications:**
+    - The grammar offers each whole number as the message wrote it, and the draft holds the value the library read for it.
+    - Only whole numbers are offered, and "un" or "una" alone is taken as an article unless "peso" follows.
+    - With slang such as "tres lucas" the library finds "tres", so the model can pick it and the card shows 3.
+    - "millón y medio" is spelled out before reading, because the Spanish reader takes it as half a million. (user, 2026-12-29)
+    - Dots or commas that group thousands are removed before reading, so "9,000" is read as 9000.
+    - The package's `browser` build exports nothing under Metro, so `amount-words.ts` imports its main build by path, typed by `recognizers-umd.d.ts`.
+    - Whisper sometimes writes digits ("396.098"), which are offered as written; handling them is ZEO-88.
+- **Decision (2026-12-30):** Money the user lost is recorded as an expense. (user)
+  - **Why:** It is money gone all the same. (Claude's reading)
 - **Decision (2026-12-12):** The agent runs Qwen3.5 2B with thinking off. (user)
   - **Why:** It passes 85% of the agent eval against 48% for Qwen2.5 1.5B, and Qwen2.5 3B scores about the same with a larger file.
   - **Implications:**
-    - The user's target is 5 s per expense for the agent, Whisper not counted; it is not met yet (about 7 s on the test phone, and about 27 s for the first one after opening the app).
+    - The user's target is 5 s per expense for the agent, Whisper not counted; the single tool-calling agent didn't meet it (about 7 s on the test phone, and about 27 s for the first one after opening the app), and the two-call agent took about 21 to 34 s there, reading both prompts again on every message; caching them is ZEO-46.
     - The file is a third-party quantization (`unsloth/Qwen3.5-2B-GGUF`), pinned as in `security.md`.
     - Installs that had the earlier model keep its file (about 1.1 GB); nothing deletes it.
     - Measures and the other candidates are in `docs/benchmarks/agent-benchmark.md`.

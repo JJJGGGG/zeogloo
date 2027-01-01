@@ -1,10 +1,10 @@
 # Agent benchmark
 
-How well the movements agent turns one user message into the right `addNewExpense` call, and how to repeat the measure after a change. Setup, running and the case format are in `evals/README.md`. The plan is in `docs/plans/agent-improvement-plan.md`. Runs before the slimmed agent (2026-11-27), and the first slimmed-agent runs on the earlier 12 cases (2026-11-29), are in `docs/benchmarks/legacy/agent-benchmark.md`.
+How well the agent turns one user message into the right draft, or none, and how to repeat the measure after a change. Setup, running and the case format are in `evals/README.md`. The plan is in `docs/plans/agent-improvement-plan.md`. Runs before the slimmed agent (2026-11-27), and the first slimmed-agent runs on the earlier 12 cases (2026-11-29), are in `docs/benchmarks/legacy/agent-benchmark.md`.
 
 ## When to rerun it
 
-- After changing the system prompt or a tool description, parameter or result (`src/features/agent/model.ts`). Run it before and after (`.claude/rules/agent/agent-prompts.md`).
+- After changing a prompt or a grammar (`src/features/agent/model.ts`). Run it before and after (`.claude/rules/agent/agent-prompts.md`).
 - After changing the model (`QWEN_MODEL_NAME` in `src/config/app-config.ts`) or the sampling settings (`src/utils/llama/llama-language-model.ts`, mirrored in `evals/llama-server-ask-llm.ts`).
 - After adding cases for a phrasing that failed in real use.
 
@@ -17,8 +17,8 @@ How well the movements agent turns one user message into the right `addNewExpens
 ## Reading the results
 
 - Each case runs 3 times (seeds 1000–1002). A run passes only if every check passes.
-- Look at the failed runs in the console, not only the rate. The JSON report in `evals/results/` (gitignored) has every tool call's arguments and results, and the raw model answer.
-- Each report names the loaded GGUF (`model`) and whether thinking was on (`thinking`). For a thinking run, also note the server's `--reasoning-budget`.
+- Look at the failed runs in the console, not only the rate. The JSON report in `evals/results/` (gitignored) has each run's reply, staged draft, checks and raw model answers.
+- Each report names the loaded GGUF (`model`) and the sampling; thinking is always off.
 - Desktop timings only compare runs with each other. Speed and RAM on the phone are checked by hand (`.claude/rules/dev-tooling.md`).
 - The runs are seeded but not fully deterministic. A change of one run in a case is noise.
 
@@ -158,7 +158,7 @@ Left for later: raising accuracy to 95% (SCRUM-74), and shorter times, for examp
 
 ## Failures and possible fixes
 
-Failures are counted with the final rules over the 17 runs of 57 (2026-12-11 and 2026-12-12). The groups and the fixes are my proposals (Claude's), not decisions. A fix that changes a prompt or a tool description needs the exact before and after approved first, and an eval run before and after (`.claude/rules/agent/agent-prompts.md`). Each iteration is appended under "Iterations" below.
+Failures are counted with the final rules over the 17 runs of 57 (2026-12-11 and 2026-12-12). The groups and the fixes are my proposals (Claude's), not decisions. A fix that changes a prompt or a tool description needs the exact before and after approved first, and an eval run before and after (`.claude/rules/agent/agent-prompts.md`). Each iteration is recorded in its own file under "Iterations" below.
 
 ### Failure groups
 
@@ -189,4 +189,4 @@ For the models kept (see "Candidates"), Qwen3.5 4B without thinking fails only i
 
 ## Iterations
 
-None yet. Each iteration records: the change (before and after), the model and command, the score, and which groups moved.
+Each piece of work from here on has its own file in `docs/benchmarks/agent-benchmark/`, numbered in order, with its baseline and iterations. The first is `01-baseline-improval.md`.

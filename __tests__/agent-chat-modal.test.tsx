@@ -7,7 +7,7 @@
 import VoiceAgentApp from '@/app/(app)/agent-chat-modal';
 import { createServices, type Services } from '@/container';
 import { createTestDb } from '@/test/testDb';
-import { addNewExpenseTurn, scriptedLLM } from '@/test/fake-llm';
+import { expenseLLM, otherLLM } from '@/test/fake-llm';
 import { agentWrapper } from '@/test/agent-providers';
 import { QueryClient } from '@tanstack/react-query';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
@@ -53,7 +53,10 @@ afterEach(() => {
 // The screen logs the error it shows; this keeps the expected log out of the output and checks it.
 const expectLoggedError = () => jest.spyOn(console, 'error').mockImplementation(() => {});
 
-type AskLLM = ReturnType<typeof scriptedLLM>['askLLM'];
+type AskLLM = ReturnType<typeof otherLLM>['askLLM'];
+
+// The model hears an expense of 4.500 called Almuerzo.
+const lunch = () => expenseLLM({ name: 'Almuerzo', amount: '4.500' }).askLLM;
 
 // `closeScreen` and `reopenScreen` unmount and mount the screen under the same providers, as the modal does.
 async function renderScreen(askLLM: AskLLM) {
@@ -71,7 +74,7 @@ async function speak() {
 
 describe('voice agent screen', () => {
   it('turns speech into a draft, and saves it only when the user confirms', async () => {
-    await renderScreen(scriptedLLM([addNewExpenseTurn({ name: 'Almuerzo', amount: '4.500' })]).askLLM);
+    await renderScreen(lunch());
     expect(screen.getByText('¿Qué gasto quieres registrar?')).toBeTruthy();
     expect(screen.getByText('Mantén para hablar')).toBeTruthy();
 
@@ -99,8 +102,7 @@ describe('voice agent screen', () => {
   });
 
   it('keeps each resolved card under the message that created it', async () => {
-    const turn = addNewExpenseTurn({ name: 'Almuerzo', amount: '4.500' });
-    await renderScreen(scriptedLLM([turn, turn, turn]).askLLM);
+    await renderScreen(lunch());
 
     await speak();
     await fireEvent.press(await screen.findByLabelText('Descartar'));
@@ -122,7 +124,7 @@ describe('voice agent screen', () => {
 
   it('keeps the history when the screen is closed and reopened', async () => {
     const { closeScreen, reopenScreen } = await renderScreen(
-      scriptedLLM([addNewExpenseTurn({ name: 'Almuerzo', amount: '4.500' })]).askLLM,
+      lunch(),
     );
     await speak();
     await fireEvent.press(await screen.findByLabelText('Descartar'));
@@ -138,7 +140,7 @@ describe('voice agent screen', () => {
 
   it('keeps the edits of an open card when the screen is closed and reopened', async () => {
     const { closeScreen, reopenScreen } = await renderScreen(
-      scriptedLLM([addNewExpenseTurn({ name: 'Almuerzo', amount: '4.500' })]).askLLM,
+      lunch(),
     );
     await speak();
     await fireEvent.press(await screen.findByLabelText('Gasto de $4.500'));
@@ -156,7 +158,7 @@ describe('voice agent screen', () => {
 
   it('still says why a save was refused after the screen is reopened', async () => {
     const { closeScreen, reopenScreen } = await renderScreen(
-      scriptedLLM([addNewExpenseTurn({ name: 'Almuerzo', amount: '4.500' })]).askLLM,
+      lunch(),
     );
     await speak();
     await fireEvent.press(await screen.findByLabelText('Gasto de $4.500'));
@@ -173,9 +175,10 @@ describe('voice agent screen', () => {
 
   it('finishes a message sent before the screen closed, and keeps the mic busy until then', async () => {
     let finish!: () => void;
-    const answer = scriptedLLM([addNewExpenseTurn({ name: 'Almuerzo', amount: '4.500' })]).askLLM;
+    const held = new Promise<void>((resolve) => (finish = resolve));
+    const answer = lunch();
     const askLLM = jest.fn(async (...request: Parameters<AskLLM>) => {
-      await new Promise<void>((resolve) => (finish = resolve));
+      await held;
       return answer(...request);
     }) as unknown as AskLLM;
     const { closeScreen, reopenScreen } = await renderScreen(askLLM);
@@ -210,18 +213,18 @@ describe('voice agent screen', () => {
   });
 
   it('says the history ends with the app, before and after the first message', async () => {
-    await renderScreen(scriptedLLM([{ text: 'Hola' }]).askLLM);
+    await renderScreen(otherLLM().askLLM);
     const notice = 'El historial se borra al cerrar la app';
     expect(screen.getByText(notice)).toBeTruthy();
 
     await speak();
 
-    await screen.findByLabelText('Asistente: Hola');
+    await screen.findByLabelText('Asistente: No te puedo ayudar con eso.');
     expect(screen.getByText(notice)).toBeTruthy();
   });
 
   it('keeps a draft that fails validation open, shows the field error and saves nothing', async () => {
-    await renderScreen(scriptedLLM([addNewExpenseTurn({ name: 'Almuerzo', amount: '4.500' })]).askLLM);
+    await renderScreen(lunch());
     await speak();
     await screen.findByText('Revisa antes de guardar');
 
@@ -236,15 +239,15 @@ describe('voice agent screen', () => {
     expect(await services.movements.list()).toEqual([]);
   });
 
-  it('shows the reply and no card when the model finds a value missing', async () => {
+  it('shows a card with an empty amount to fill in when the model finds the amount missing', async () => {
     mockTranscribe.mockResolvedValue({ text: 'Registra un gasto en comida', language: 'es', model: 'ggml-small.bin', ms: 1 });
-    await renderScreen(scriptedLLM([addNewExpenseTurn({ name: 'Comida' }), { text: 'Falta el monto. Dime el gasto completo.' }]).askLLM);
+    await renderScreen(expenseLLM({ name: 'Comida' }).askLLM);
 
     await speak();
 
-    expect(await screen.findByLabelText('Asistente: Falta el monto. Dime el gasto completo.')).toBeTruthy();
-    expect(screen.queryByText('Revisa antes de guardar')).toBeNull();
-    expect(screen.getByLabelText('Mantén presionado para dictar un gasto').props.accessibilityState).toMatchObject({ disabled: false });
+    expect(await screen.findByText('Revisa antes de guardar')).toBeTruthy();
+    expect(screen.getByLabelText('Monto del gasto').props.value).toBe('');
+    expect(await services.movements.list()).toEqual([]);
   });
 
   it('shows a generic error with retry when the model fails', async () => {
@@ -263,7 +266,7 @@ describe('voice agent screen', () => {
   it('shows the permission error when the microphone is not allowed', async () => {
     const logged = expectLoggedError();
     mockStart.mockRejectedValue(new Error('No permission was given to record audio.'));
-    await renderScreen(scriptedLLM([{ text: 'x' }]).askLLM);
+    await renderScreen(otherLLM().askLLM);
 
     await fireEvent(screen.getByLabelText('Mantén presionado para dictar un gasto'), 'pressIn');
 

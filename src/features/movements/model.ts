@@ -42,7 +42,7 @@ export type MovementDay = { date: string; movements: Movement[] };
 export const MovementFieldsSchema = z.object({
   name: z.string().min(2),
   category: z.string(),
-  // Whole pesos as a number: text is parsed before it gets here (parseAmount, normalizeModelAmount).
+  // Whole pesos as a number: text is parsed before it gets here (parseAmount).
   amount: z.number().int().positive(),
   type: z.enum(MOVEMENT_TYPES),
   date: z.iso.date(),
@@ -119,11 +119,12 @@ export type CardState = {
   failure: SaveFailure['reason'] | null;
 };
 
-const ALL_CLOSED = { amount: false, name: false };
 const ALL_OPEN = { amount: true, name: true };
 
+/** The card to review values: a field with nothing in it (an empty name, an amount of 0) starts open, to be filled in. */
 export function newCardState(values: NewMovement): CardState {
-  return { form: toMovementForm(values), open: ALL_CLOSED, fieldErrors: {}, failure: null };
+  const open = { amount: values.amount === 0, name: values.name === '' };
+  return { form: toMovementForm(values), open, fieldErrors: {}, failure: null };
 }
 
 /** What a card filled in by hand starts from. Only the type is read: every other value comes from the form. */
@@ -179,8 +180,9 @@ export function toSaveFailure(err: unknown): SaveFailure {
 /** The movement card's editable values, as the inputs hold them. */
 export type MovementForm = { name: string; amount: string; category: string; date: string };
 
+// An amount of 0 is how a movement says it has none (see emptyMovement), so the input stays empty.
 export function toMovementForm(values: NewMovement): MovementForm {
-  return { name: values.name, amount: String(values.amount), category: values.category, date: values.date };
+  return { name: values.name, amount: values.amount === 0 ? '' : String(values.amount), category: values.category, date: values.date };
 }
 
 /**

@@ -7,8 +7,10 @@ declare global {
     interface ProcessEnv {
       /** SQLite database file name (defaults to `voice_ai.db`). */
       EXPO_PUBLIC_DB_NAME?: string;
-      /** `'true'` turns on Whisper benchmark recording in dev builds. */
-      EXPO_PUBLIC_WHISPER_BENCHMARK_RECORDING?: string;
+      /** Dev variant only: `'answers'` logs each model answer and its times, `'full'` also the grammar and prompt. */
+      EXPO_PUBLIC_DEV_ENABLE_LOG?: string;
+      /** Dev variant only: `'true'` saves recordings for the Whisper benchmark and skips the agent. */
+      EXPO_PUBLIC_DEV_ENABLE_RECORD?: string;
     }
   }
 }

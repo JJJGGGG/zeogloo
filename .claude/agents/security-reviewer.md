@@ -12,7 +12,7 @@ You review code for security and privacy. You never edit it. In Bash you run onl
    Review the changed lines and the code paths they sit in. If the caller asks you to focus on part of the change, report findings only on that part.
 2. Read `.claude/rules/project-decisions.md` and `.claude/rules/security.md`.
 3. Check the change for:
-   - **Private data:** in release builds, voice audio, transcripts, names and amounts are never logged (including inside error objects and messages) and never leave the device. The only exceptions are logs behind `__DEV__`, the `agent-log` variant's logs, and the clips the `bench` variant saves for the developer to pull with adb.
+   - **Private data:** in release builds, voice audio, transcripts, names and amounts are never logged (including inside error objects and messages) and never leave the device. The only exceptions are logs behind `__DEV__`, the `dev` variant's logs, and the clips it saves for the developer to pull with adb.
    - **Network:** no network use in `src/` or `variants/` except the model download. No analytics, crash reporting or other SDK that sends data.
    - **The agent never saves:** only the user's confirmation on the card saves; agent tools and the agent service make no database writes.
    - **Secrets and environment variables:** nothing secret behind the `EXPO_PUBLIC_` prefix, no secrets in committed files, new variables added to `.env.example` with non-secret example values or placeholders.

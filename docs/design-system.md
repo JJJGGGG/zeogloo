@@ -162,7 +162,7 @@ Each state change is announced to screen readers (live region or announce).
   - The setting persists in kv-store (`src/utils/settings/mask-setting.ts`, exposed by `useMaskSetting()` in `src/hooks/use-mask-setting.tsx`). The default is off.
 
 ### Confirmation flow
-1. **Draft instead of insert:** when the agent calls `addNewExpense`, the app stages a **draft** instead of inserting it. The chat shows a `ConfirmationCard` (elevation.2, radius.lg) titled "Revisa antes de guardar".
+1. **Draft instead of insert:** when the agent reads an expense, the app stages a **draft** instead of inserting it. The chat shows a `ConfirmationCard` (elevation.2, radius.lg) titled "Revisa antes de guardar".
 2. **Card contents:**
    - The amount in type.display, never masked (the user is reviewing what they just dictated).
    - Name, category chip and a formatted date as rows that can each be edited.
@@ -210,7 +210,7 @@ These are domain-free: they read no settings or data. A value that comes from a 
 | SetupGate | `setup-gate.tsx` | `migrations` `{ success, error? }`, `speech` and `language` `{ isReady, error?, downloadProgress }`, `children` | Builds the three setup steps and shows `SetupProgress` until they're done, then `children`. The `(app)` layout passes the migrations hook and `useAgentModels()` |
 | RootStack | `root-stack.tsx` | none | The root `Stack`: the tabs, the record-expense modal and the movement form modal, with the modal titles from `useT()` |
 | DrawerContent | `drawer-content.tsx` | the drawer's content props, `versionInfo` | Drawer links plus `DrawerFooter`. The drawer layout passes `versionInfo` from `getVersionInfo()` |
-| DrawerFooter | `drawer-footer.tsx` | `versionInfo` (`version`, `buildNumber`, `buildLabel`, each nullable) | Holds a caption version line ("Versión 1.0.0 (1)", plus " · BENCH" in a variant build; hidden without a version); its bottom padding is `useRecordBarInset()` + `space.4`, so the floating record bar doesn't cover it |
+| DrawerFooter | `drawer-footer.tsx` | `versionInfo` (`version`, `buildNumber`, `buildLabel`, each nullable) | Holds a caption version line ("Versión 1.0.0 (1)", plus the build label in a variant build, such as " · DEV · LOG"; hidden without a version); its bottom padding is `useRecordBarInset()` + `space.4`, so the floating record bar doesn't cover it |
 
 The progress bar fill is green on an ink-tinted track (`surface.inverse` at 15%) so the bar still reads against white.
 

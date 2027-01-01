@@ -1,11 +1,11 @@
 # Evals
 
-- Agent evals (this page): `npm run eval:agent`. When to rerun them and the results so far are in `docs/benchmarks/agent-benchmark.md`.
+- Agent evals (this page): `npm run eval:agent`, and `npm run compare:agent` to compare two of its reports. When to rerun them and the results so far are in `docs/benchmarks/agent-benchmark.md`.
 - Whisper benchmark: `npm run eval:whisper` and `npm run eval:whisper:add`, documented in `docs/benchmarks/whisper-benchmark.md`.
 
 # Agent evals (real model)
 
-These evals run the movements agent prompt against the real Qwen model on your desktop and score the tool calls it makes. They are opt-in and slow, and they are **not** part of `npm test`.
+These evals run the app's voice agent (router, then expense agent) against the real Qwen model on your desktop and score the draft it stages. They are opt-in and slow, and they are **not** part of `npm test`.
 
 ## Why llama-server
 
@@ -60,63 +60,111 @@ In another terminal, run the eval:
 
 ```sh
 npm run eval:agent                          # every case, 3 runs each
-npm run eval:agent -- --runs 5 --only hybrid-mil,entity-papajohns
+npm run eval:agent -- --runs 5 --only words-mil,entity-papajohns
 npm run eval:agent -- --url http://127.0.0.1:9000   # or LLAMA_SERVER_URL=...
-npm run eval:agent -- --thinking            # let a thinking model (e.g. Qwen3) think
-npm run eval:agent -- --no-penalties        # experiment: repeat/frequency/presence penalties set to neutral
-npm run eval:agent -- --thinking --strip-think           # experiment: earlier steps' <think> blocks dropped from the history
-npm run eval:agent -- --thinking --no-think-after-stage  # experiment: no thinking on the reply after a draft is staged
+npm run eval:agent -- --live                # also stream every answer to results/live.log; follow it with tail -F evals/results/live.log
+npm run eval:agent -- --repeat-penalty 1.05 --frequency-penalty 0.25 --presence-penalty 0.2   # experiment: any of the three penalties replaced; unset ones keep the phone's values (`SAMPLING`)
 ```
 
-### Thinking
+Each run puts the case's message where Whisper's transcript would be and calls the app's own service: the router, then the expense agent when the router says `expense`. Both answers are bound by a GBNF grammar, so there is no tool call and no thinking.
 
-`--thinking` sends `chat_template_kwargs: { enable_thinking: true }`; without it the eval sends `enable_thinking: false`, so a thinking model never thinks unless asked. Models without thinking (Qwen2.5) ignore it. The app runs with thinking off, so a plain run matches the phone.
+The loaded model (`/props` → `model_path`) is printed at the start and in the summary, and saved in the report as `model`.
 
-If thinking is turned on, the phone caps it at `THINKING_BUDGET` tokens (`src/utils/llama/llama-language-model.ts`). llama-server can't take the budget per request, only as server flags, so for a thinking run start the server with the same budget and message:
+Each case runs several times (`--runs`, 3 by default), and a run passes only if every check passes. The console prints one line per case (`✓ PASS`, `~ FLAKY` or `✗ FAIL`, how many runs passed, and the average time per run). Under a case that didn't pass every run, each failed run shows:
+
+- `answers`: what the router answered and, after it, what the expense agent answered.
+- `✗ …`: each failed check in plain words (`nothing was staged (expected amount 4500)`, `amount is 4000, expected 4500`).
+
+The summary gives the score, the average and median time per run (desktop; only to compare runs with each other) and the number of runs with a name warning. A full JSON report is written to `evals/results/` (gitignored), with every check, staged draft, reply and model answer.
+
+## One agent on its own
 
 ```sh
-llama-server -m evals/models/<model>.gguf --jinja -c 4096 --port 8080 \
-  --reasoning-budget 1024 --reasoning-budget-message "thinking budget exceeded, let's answer now."
+npm run eval:single -- --agent expense
+npm run eval:single -- --agent expense --live --only scrambled-10,scrambled-11
 ```
 
-`thinking_forced_open` comes from the chat template, on the phone and on `llama-server`. The reasoning comes back in `reasoning_content`, and the eval wraps it in `<think>…</think>` in the raw answer, so `visibleContent` strips it as on the phone.
-
-Two eval-only experiments change how much the model thinks (the phone does neither): `--strip-think` drops each earlier step's `<think>` block from the history before the next request (Qwen3's template normally keeps them within a run), and `--no-think-after-stage` sends `enable_thinking: false` on the step right after `addNewExpense` stages a draft. Both are recorded in the report as `stripThink` and `thinkAfterStage`. They're unused for now (removed from the plan), and `--no-think-after-stage` has no effect while `addNewExpense` ends the run on success.
-
-The loaded model (`/props` → `model_path`) and the thinking setting are printed at the start and in the summary, and saved in the report as `model` and `thinking`.
-
-Each case runs several times (`--runs`, 3 by default), and a run passes only if every check passes. The console prints one line per case (`✓ PASS`, `~ FLAKY` or `✗ FAIL`, how many runs passed, and the average time and number of model turns per run). A turn is one request to the model: a plain tool call takes 1, a retry after an error takes 2. Under a case that didn't pass every run, each failed run shows:
-
-- `tools`: what the model called, in order, and what happened (`addNewExpense staged a draft`, `addNewExpense REJECTED (amount missing)`).
-- `✗ …`: each failed check in plain words (`nothing was staged (expected amount 4500, …)`, `amount is 4000, expected 4500`).
-- `reply`: the start of the visible reply. After a successful stage it's the fixed sentence the tool returns (`end_in_tool_use`), not the model's.
-
-The summary gives the score, the average and median time per run (desktop; only to compare runs with each other), the average turns per run, the number of runs with a name warning, and the prompt size. A full JSON report is written to `evals/results/` (gitignored), with every check, tool call (arguments and result), staged draft, visible reply and raw model answer.
+It runs one agent's code on the cases of its feature, with no router, so a router miss doesn't hide what the agent does. It takes `--runs`, `--only`, `--live` (to `results/single-live.log`) and `--url`, checks each run as the full eval does, and writes `results/single-<agent>-<time>.json`, which `compare:agent` reads when given both files (`npm run compare:agent -- before.json now.json`). Its score doesn't count toward the goal, which is read from the whole chain. The agents are listed in `single-agent.ts`: today only `expense`.
 
 ## Cases
 
 The cases are in `cases/movements.json`. Each one is a single user message (`input`) and an `expect`; nothing is carried between messages, as in the app. `today` is fixed (2026-11-25) and is the date of every staged draft. The cases of the earlier, larger agent (dates, categories, last movement, multi-turn) are archived in `cases/legacy/movements-full-agent.json`.
 
-Each `expect` can set:
+Each case also has a `feature` and a `category`, which place it in the goal table below. The runner stops if either is missing or not in `FEATURES` in `movements-agent.eval.ts`, so a new feature or category is added there first. Today:
 
-- `tool`: a tool the model must call.
-- `amount`: checked against the staged draft. Amounts are positive; the draft's type says it's an expense. A case with an `amount` also requires exactly one tool call: a second call fails the run even if the first draft was right, and so does a retry after a rejected call.
+- `expense` is a message that records an expense. Its categories are `stage` (a complete expense), `missing-data` (the item or the amount is missing), `stress` (inputs that could make a model repeat itself), `chile` (daily life in Chile, with or without an amount) and `number-scrambled` (more than one number, or a number that isn't the price).
+- `none` is a message that is not an expense, where the agent must do nothing. Its categories are `not-expense`, `small-talk` (greetings, thanks, goodbyes, remarks to the assistant), `off-topic` (questions or requests that are not about the user's own movements, such as the weather, a recipe or a general question about money), `numbers` (a number that isn't spending: times, measures, ages, counts), `stress` and `number-scrambled` (numbers, often money, with nothing spent).
+- `future` is a message for a feature the agent doesn't handle yet (income, savings, delete, questions about the data), where it must do nothing for now. Its only category is `other-feature`. It shows in the table with its mark and counts in `TOTAL`, but it is outside the goal: it only checks that the model doesn't err on those messages, and its cases move to their own feature when the feature is built.
+
+The names `expense` and `none` are the agent's, not the user's.
+
+Each `expect` can set (the names come from when the agent called a tool, and are kept so reports stay comparable):
+
+- `tool`: the message is an expense, so a draft must be staged.
+- `amount` and `amountSent`: the amount on the draft. Amounts are positive; the draft's type says it's an expense. `0` means the draft must have its amount empty.
+- `noAmountSent`: the draft's amount must be empty, because the user said none.
+- `staged`: a draft must be staged, whatever it holds. A missing name or amount stays empty on the draft, so the missing-data cases use it.
 - `nameOneOf`: names that don't raise a warning. The whole staged name must equal one of these (case, accents, spaces and punctuation ignored). A name outside the list prints a `⚠` line and is saved in the report as a warning, but it never fails a run, because names vary too much to judge by code; read them when interpreting a run.
-- `amountSent`: the amount the model's first call must send, whatever the tool then does with it (so it also works when the tool rejects the call). Used where a field is missing: the model must pass on what the user said.
-- `noAmountSent`: the first call should send no amount (empty or 0 is fine). A made-up amount only raises a `⚠` warning, like a name outside `nameOneOf`.
-- `noDraft`: the model must not stage anything.
-- `noTools`: the model must not call any tool.
+- `noDraft` and `noTools`: nothing must be staged.
 
-The cases fall in three groups: stage an expense (`tool`, `amount`, `nameOneOf`), missing information (the model should still call the tool with what the user said and make nothing up, so these check the call's arguments, not the draft; `amountSent` fails the run, while a made-up amount or an unexpected name only raises a warning; `missing-everything` doesn't require a call, so its warnings apply only if the model makes one), and not an expense (`noTools` and `noDraft`). Most amounts are written as words because that is what Whisper returns; `hybrid-mil` keeps the mixed "9 mil" form.
+The categories check different things:
 
-Every run also checks that it finished and that the visible reply isn't empty.
+- `stage` (`tool`, `amount`, `nameOneOf`): an expense staged with the right amount. Amounts are written as words because that is what Whisper returns.
+- `missing-data`: an expense with a piece missing, staged with that field empty (`staged`) and nothing made up.
+- `not-expense` and `other-feature` (`noTools` and `noDraft`): nothing is staged. `not-expense` also holds messages that don't clearly report spending: an activity with no payment or purchase.
+- `small-talk` and `off-topic` (`noTools` and `noDraft`): nothing is staged.
+- `numbers` (`noTools` and `noDraft`): the message has a number but no spending; some use "mil" for counts or distances, which looks like an amount.
+- `stress`: a stutter, a very long number, fillers, a long item list, a repeated greeting. They are scored like the others, and the person reading a run also looks for answers that are unusually long, repeat a sequence or take far longer than the median.
 
-## Prompt size
+Every run also checks that it finished and that the reply isn't empty.
 
-Every run records the estimated prompt tokens (`chars / 4`, like the budget test) of the system prompt + tool schemas. It's a report only, with no pass/fail.
+## Goal table
+
+At the end of every run the eval prints a table with one row per feature, one per category under it, and a `TOTAL`:
+
+```
+interval: 70%
+                  cases   acc  70% interval  goal
+expense              35   92%  86–96         ~
+  stage              18   96%  89–99
+  missing-data       12   83%  70–92
+TOTAL                46   92%  87–95         ~
+goal 95%: ✓ interval above   ~ 95% inside   ✗ interval below
+```
+
+- `acc` is the share of runs that did what the case expected, amount included: the mean pass rate of the row's cases. Precision and recall are not used.
+- The interval is Wilson's, at a 70% level (`INTERVAL_LEVEL` in `agent-report.ts`, the one place to change it). Its n is the number of cases, not of runs, because the runs of a case are not independent.
+- The goal is 95% for every feature (`none` counts as one; `future` does not); the category rows show accuracy and interval as detail, with no mark. A feature row is `✓` if the whole interval is above it, `✗` if the whole interval is below, `~` if 95% is inside. A feature with few cases stays `~` until more are added. The reasons are in `.claude/rules/agent/eval-method.md`.
+- Each case line carries its `feature/category` (`✗ FAIL  expense/missing-data  zero-amount: …`).
+
+## Comparing two reports
+
+```sh
+npm run compare:agent                          # the two latest agent reports in evals/results/
+npm run compare:agent -- before.json now.json  # or two files
+```
+
+It runs no model. It compares only the cases both reports share: the same id, and the same `input` and `expect` (a hash of both is saved in each report and recomputed for older ones). A case that changed category but not its `input` or `expect` is compared and counted in its new category. Reports older than the per-case `input` and `expect` can't be compared and are skipped.
+
+The output has:
+
+- A `before` / `now` / `Δ` table per feature and category, with `≈` where the 70% intervals of before and now overlap, so the difference is not taken as real. The `TOTAL` row shows both intervals. The line `N shared of M cases` says how much of the newer report was compared.
+- Two lists, `improved` and `regressed`, with the case and its runs (`0/3 → 3/3`). A `~` marks a change of one run only. Read the regressions case by case before accepting a change.
+
+New, removed, moved and changed-`expect` cases are not printed. They are saved with the rest in `evals/results/compare-<date>.json`.
+
+## Routing test
+
+Only the router's step: the app's router prompt and grammar say `expense` or `other` for each case's message, and no expense step runs. It reads the same cases; only the `expense` ones expect `expense`. With the server running:
+
+```sh
+npx tsx evals/router.eval.ts
+npx tsx evals/router.eval.ts --live   # also stream each choice to results/router-live.log
+```
+
+It prints a line per case (with the message and the choices when one is wrong), the score table and the median time, and writes `results/router-*.json`. The prompt and grammar are the app's, in `src/features/agent/model.ts`.
 
 ## Keep in sync
 
 - Sampling settings in `llama-server-ask-llm.ts` (`SAMPLING`) must match `COMPLETION_SETTINGS` in `src/utils/llama/llama-language-model.ts`.
-- The `--reasoning-budget` flags in "Thinking" must match `THINKING_BUDGET` and `thinking_budget_message` in `llama-language-model.ts`.
-- When you change the prompt, run the eval before and after. The Jest snapshot in `src/features/agent/model.test.ts` only says *that* the prompt changed; this eval says whether the change made the model better.
+- When you change the prompt, run the eval before and after. The Jest snapshot in `src/features/agent/model.test.ts` only says *that* a prompt changed; this eval says whether the change made the model better.

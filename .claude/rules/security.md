@@ -16,7 +16,7 @@ The `security-reviewer` agent checks these rules. How to work with secrets is in
 
 - **From decision:** Everything runs on the device, and the only network use is the one-time model download (`project-decisions.md`).
   - **Implications:**
-    - In release builds, voice audio, transcripts, names and amounts are never logged and never leave the device; the exceptions are logs behind `__DEV__`, the `agent-log` variant's logs, and the clips the `bench` variant saves for the developer to pull with adb.
+    - In release builds, voice audio, transcripts, names and amounts are never logged and never leave the device; the exceptions are logs behind `__DEV__`, the `dev` variant's logs, and the clips it saves for the developer to pull with adb.
     - `src/` and `variants/` use the network only for the model download, over HTTPS, and include no analytics.
 
 - **From decision:** The agent never saves data (`project-decisions.md`).
@@ -48,7 +48,7 @@ The `security-reviewer` agent checks these rules. How to work with secrets is in
 ## Known issues
 
 - `confirmDraft` in `src/features/agent/hooks.ts` logs save errors in all builds, and those errors may include the query parameters (name, amount). Drizzle's `DrizzleQueryError` carries them, but in the installed version the `expo-sqlite` driver appears not to throw it (from reading the code, not run), and what the native error contains has not been checked. It is fixed in a separate `fix/` branch.
-- `useBusyPhase` in the same file also logs agent and recording errors in all builds; what native Whisper and llama errors contain has not been checked.
+- `useBusyPhase` in the same file also logs agent and recording errors in all builds; what native Whisper and llama errors contain has not been checked, and llama.rn gets the whole transcript in the messages, and its amounts again in the expense agent's grammar.
 - The security review skips `*.test.ts` and `*.test.tsx` files, but expo-router would load one placed under `src/app/` as a route and bundle it; none exists today. Not fixed and not accepted yet.
 
 ## Open items

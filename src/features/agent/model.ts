@@ -1,129 +1,21 @@
 import type { Language } from '@/domain/language';
-import { type AmountResult, parseAmount } from '@/domain/money';
+import { parseAmount } from '@/domain/money';
 import { type CardState, MovementFieldsSchema, newCardState, type NewMovement } from '@/features/movements/model';
 
-// The voice agent's pure parts: types, the movements prompt and tool, and the decisions
-// runAgent (service.ts) makes after each model turn. No React, I/O or native imports,
-// so it also runs in the desktop evals.
+import type { SaidNumber } from './amount-words';
+
+// The voice agent's pure parts: types, the router's and the expense agent's prompts, grammars and answers, and
+// the record screen's history. No React, I/O or native imports, so it also runs in the desktop evals.
 
 export interface Message {
-  role: 'system' | 'user' | 'assistant' | 'tool';
+  role: 'system' | 'user' | 'assistant';
   content: string;
-  tool_calls?: {
-    id?: string;
-    type: 'function';
-    function: {
-      name: string;
-      arguments: string | Record<string, any>;
-    };
-  }[];
-  tool_call_id?: string;
 }
 
-export interface JSONSchemaProperty {
-  type: 'string' | 'number' | 'integer' | 'boolean' | 'object' | 'array';
-  description?: string;
-  enum?: string[];
-  properties?: Record<string, JSONSchemaProperty>;
-  required?: string[];
-}
+/** One answer from the model to these messages, bound by a GBNF grammar. */
+export type AskLLM = (messages: Message[], grammar: string) => Promise<{ text: string }>;
 
-export interface ToolDefinition {
-  type: 'function';
-  // When this tool succeeds, the run ends and its output is the reply shown in the chat
-  // (no further model step). Not sent to the model.
-  end_in_tool_use?: boolean;
-  function: {
-    name: string;
-    description: string;
-    parameters: {
-      type: 'object';
-      properties: Record<string, JSONSchemaProperty>;
-      required?: string[];
-    };
-  };
-}
-
-type ResolvePropType<P extends JSONSchemaProperty> = 
-  P['enum'] extends readonly string[] ? P['enum'][number] :
-  P['type'] extends 'string' ? string :
-  P['type'] extends 'number' | 'integer' ? number :
-  P['type'] extends 'boolean' ? boolean :
-  P['type'] extends 'array' ? any[] :
-  P['type'] extends 'object' ? (
-    P['properties'] extends Record<string, JSONSchemaProperty> 
-      ? Simplify<{ [K in keyof P['properties']]: ResolvePropType<P['properties'][K]> }>
-      : Record<string, any>
-  ) : any;
-
-type Simplify<T> = { [Key in keyof T]: T[Key] } & {};
-
-type InferParams<
-  Props extends Record<string, JSONSchemaProperty>, 
-  RequiredList extends readonly string[] | undefined
-> = Simplify<
-  {
-    [K in keyof Props as K extends (RequiredList extends readonly string[] ? RequiredList[number] : never) ? K : never]: ResolvePropType<Props[K]>;
-  } & 
-  {
-    [K in keyof Props as K extends (RequiredList extends readonly string[] ? RequiredList[number] : never) ? never : K]?: ResolvePropType<Props[K]>;
-  }
->;
-
-export type ToolFunctions<T extends readonly ToolDefinition[]> = {
-  [Tool in T[number] as Tool['function']['name']]: (
-    params: InferParams<
-      Tool['function']['parameters']['properties'], 
-      Tool['function']['parameters']['required']
-    >
-  ) => Promise<string>;
-};
-
-/** The part of a streamed token the UI shows (llama.rn's TokenData has more). */
-export type StreamedToken = { content?: string };
-
-export type ToolCall = NonNullable<Message['tool_calls']>[number];
-
-/** What a model turn returns: its text and the tools it asked to call. */
-export type ModelReply = { text: string; tool_calls?: ToolCall[] };
-
-/** One chat completion: the history and tool schemas in, the model's turn out. */
-export type AskLLM = (
-  messages: Message[],
-  tools: readonly ToolDefinition[],
-  onToken?: (token: StreamedToken) => void,
-) => Promise<ModelReply>;
-
-export interface AgentDefinition<T extends readonly ToolDefinition[]> {
-  systemPrompt: string;
-  tools: T;
-  toolFunctions: ToolFunctions<T>;
-  maxTurns?: number;
-}
-
-export const DEFAULT_MAX_TURNS = 5;
-
-// Thrown by a tool function to report a failure the model should see as is
-// (e.g. a JSON list of invalid fields), without the generic wrapper.
-export class ToolError extends Error {}
-
-/** One answered tool call. `failed` results go back to the model so it can retry. */
-export type ToolResult = { callId: string; name: string; content: string; failed: boolean };
-
-/** Removes model reasoning and raw tool-call markup from what the user sees. */
-export function visibleContent(content: string): string {
-  return content
-    .replace(/<think>[\s\S]*?(<\/think>|$)/g, '')
-    .replace(/<tool_call>[\s\S]*?(<\/tool_call>|$)/g, '')
-    .trim();
-}
-
-// The schemas the model sees: app-only options like end_in_tool_use are left out.
-export function toolSchemasForModel(tools: readonly ToolDefinition[]): ToolDefinition[] {
-  return tools.map(({ end_in_tool_use: _, ...tool }) => tool);
-}
-
-/** The first messages of every run: nothing is carried between runs. */
+/** The messages of one call: nothing is carried between calls. */
 export function startMessages(systemPrompt: string, userPrompt: string): Message[] {
   return [
     { role: 'system', content: systemPrompt },
@@ -131,161 +23,197 @@ export function startMessages(systemPrompt: string, userPrompt: string): Message
   ];
 }
 
-/**
- * Gives every call an id so its tool result can be matched to it. Turn and position keep
- * ids unique within a run, which is all the history needs.
- */
-export function withCallIds(calls: ToolCall[] | undefined, turn: number): ToolCall[] | undefined {
-  return calls?.map((call, index) => (call.id ? call : { ...call, id: `call_${call.function.name}_${turn}_${index}` }));
-}
-
-function isObjectRecord(value: unknown): value is Record<string, any> {
-  return value !== null && typeof value === 'object' && !Array.isArray(value);
-}
-
-/** Arguments the model sent as a JSON string; they must hold an object. */
-function parseJsonArgs(rawArgs: string): Record<string, any> {
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(rawArgs);
-  } catch {
-    throw new Error(`los argumentos no son JSON válido: ${rawArgs}`);
-  }
-  if (!isObjectRecord(parsed)) throw new Error(`los argumentos deben ser un objeto JSON: ${rawArgs}`);
-  return parsed;
-}
-
-/** Tool arguments as an object; throws with a reason the model can act on. */
-export function parseToolArgs(rawArgs: unknown): Record<string, any> {
-  if (rawArgs == null || rawArgs === '') return {};
-  if (isObjectRecord(rawArgs)) return rawArgs;
-  if (typeof rawArgs !== 'string') throw new Error(`argumentos de tipo inesperado (${typeof rawArgs})`);
-  return parseJsonArgs(rawArgs);
-}
-
-/** The tool result sent back when a call fails for a reason other than a ToolError. */
-export function toolFailureContent(toolName: string, reason: string): string {
-  return `Error al ejecutar la herramienta "${toolName}": ${reason}. Revisa los argumentos e inténtalo de nuevo.`;
-}
-
-export function toolMessage({ callId, content }: ToolResult): Message {
-  return { role: 'tool', tool_call_id: callId, content };
-}
-
-/**
- * The reply that ends the run after a turn's tool calls: the output of the first
- * end_in_tool_use tool that succeeded, or null to keep looping.
- */
-export function endingReply(tools: readonly ToolDefinition[], results: ToolResult[]): string | null {
-  const ending = new Set(tools.filter((t) => t.end_in_tool_use).map((t) => t.function.name));
-  return results.find((r) => !r.failed && ending.has(r.name))?.content ?? null;
-}
-
-export const MAX_TURNS_MESSAGE = 'Se alcanzó el límite de pasos del agente sin obtener una respuesta final.';
-
 // `category` is '' until the user picks one in the ConfirmationCard.
 export type DraftValues = NewMovement;
 
-const REPLY_LANGUAGE: Record<Language, string> = { es: 'Spanish', en: 'English' };
+// ---- The router: says whether a message is an expense.
 
-// The chat reply when a draft is staged (addNewExpense ends the run, see end_in_tool_use).
+export type Route = 'expense' | 'other';
+
+// The examples are in Spanish for both app languages. Never copy eval case sentences here.
+export const ROUTER_PROMPT = `Sort each message into one of the categories. Answer with a reason of a few words, then the category.
+
+The categories are: expense / other.
+
+expense:
+- The user spent, paid or lost money, or had money stolen or charged.
+
+Examples of expense:
+- 'me compré un jarabe por seis mil'
+Reason: the user bought something
+Category: expense
+- 'el estacionamiento costó cuatro mil'
+Reason: the user already paid what it cost
+Category: expense
+- 'me salió tres mil el taxi con mi primo'
+Reason: the user paid that much for the taxi
+Category: expense
+- 'de los diez mil que traía, dejé tres mil en el almacén'
+Reason: the user left part of their money at a shop
+Category: expense
+- 'puse cinco mil para el regalo de la oficina'
+Reason: the user gave money for something
+Category: expense
+- 'le metí ocho mil de saldo a la tarjeta del metro'
+Reason: the user can't take that money back out
+Category: expense
+- 'anótame un gasto'
+Reason: the user asks to record one, details can come later
+Category: expense
+
+other: every other message.
+
+Examples of other:
+- 'se me rompió la pantalla del celular'
+Reason: the user may pay later, but hasn't yet
+Category: other
+- 'se me perdió el paraguas'
+Reason: the user lost a thing, not money
+Category: other
+- 'mi tía me mandó un pastel'
+Reason: the user received it and paid nothing
+Category: other
+- 'la mesa pesa cuarenta kilos'
+Reason: the user gives a weight, not money
+Category: other
+- 'el libro cuesta doce mil en la librería'
+Reason: the user saw a price and paid nothing
+Category: other
+- 'quiero juntar plata para un computador'
+Reason: the user wants to keep money, not spend it
+Category: other
+- 'borra lo último que anoté'
+Reason: the user asks about a record, not new spending
+Category: other`;
+
+/** A short reason and then the category: the reason gives the small model room to think. */
+export const ROUTER_GRAMMAR = `root ::= "Reason: " [^\\n]{1,120} "\\nCategory: " ("expense" | "other")`;
+
+/** The category the router's answer ends with, or null when it holds none. */
+export function parseRoute(text: string): Route | null {
+  const match = /(?:^|\nCategory: )(expense|other)$/.exec(text.trim());
+  return (match?.[1] as Route | undefined) ?? null;
+}
+
+// ---- The expense agent: fills the amount and the name of one expense.
+
+// Never copy eval case sentences here either.
+export const EXPENSE_PROMPT = `The user reported money that is gone. Fill in how much and what for. Answer with a reason that says how much and what for, then the amount and the name.
+- amount: the money they spent, gave, lost or had stolen, or the price of what they ordered, as written in the message. Leave it empty if they don't say how much. A count of things, or money they had or have left, doesn't count.
+- name: what it went on or who got it, short, in their words. Leave it empty if they don't say.
+
+Examples:
+'anota seis mil del jarabe'
+Reason: spent seis mil on a jarabe
+amount: seis mil
+name: Jarabe
+'de los diez mil que traía, dejé tres mil en el almacén'
+Reason: spent tres mil at the almacén, diez mil is what they had
+amount: tres mil
+name: Almacén
+'compré dos lápices por mil doscientos'
+Reason: spent mil doscientos on lápices, dos is how many
+amount: mil doscientos
+name: Lápices
+'compré una linterna por dos mil y me sobraron ocho mil'
+Reason: spent dos mil on a linterna, ocho mil is what they have left
+amount: dos mil
+name: Linterna
+'le di dos mil a un músico en la calle'
+Reason: gave dos mil to a músico en la calle
+amount: dos mil
+name: Músico en la calle
+'se me cayeron cinco mil en la micro'
+Reason: lost cinco mil on the micro
+amount: cinco mil
+name: Caída en micro`;
+
+/**
+ * A short reason first, as in the router, then the amount, which can only be one of the numbers in the message,
+ * as written there, or empty.
+ */
+export function expenseGrammar(said: SaidNumber[]): string {
+  const amounts = [...new Set(said.map((number) => number.text))].map((text) => JSON.stringify(` ${text}`));
+  return [
+    'root ::= "Reason: " [^\\n]{1,120} "\\namount:" amount "\\nname:" name',
+    `amount ::= ${[...amounts, '""'].join(' | ')}`,
+    'name ::= (" " [^\\n]{1,40})?',
+  ].join('\n');
+}
+
+// Words that don't show whether a name was said.
+const FILLER_WORDS = new Set(['a', 'al', 'con', 'de', 'del', 'el', 'en', 'la', 'las', 'los', 'para', 'por', 'un', 'una', 'y', 'an', 'at', 'for', 'of', 'on', 'the', 'to']);
+
+function contentWords(text: string): string[] {
+  const plain = text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  return (plain.match(/[a-z0-9]+/g) ?? []).filter((word) => !FILLER_WORDS.has(word));
+}
+
+// The Levenshtein distance: how many letters to add, drop or change to turn one word into the other.
+function editDistance(a: string, b: string): number {
+  let previous = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const current = [i];
+    for (let j = 1; j <= b.length; j++) {
+      const change = a[i - 1] === b[j - 1] ? 0 : 1;
+      current.push(Math.min(previous[j]! + 1, current[j - 1]! + 1, previous[j - 1]! + change));
+    }
+    previous = current;
+  }
+  return previous[b.length]!;
+}
+
+// Two words are forms of one when the distance is at most this share of the longer word.
+const MAX_WORD_DISTANCE = 0.5;
+
+function isSameWord(a: string, b: string): boolean {
+  return editDistance(a, b) / Math.max(a.length, b.length) <= MAX_WORD_DISTANCE;
+}
+
+// Only a name with none of its words in the message is taken as made up: a model names "arreglo de techo" from "arreglar el techo".
+function wasSaid(name: string, message: string): boolean {
+  const said = contentWords(message);
+  const words = contentWords(name);
+  return words.length === 0 || words.some((word) => said.some((other) => isSameWord(word, other)));
+}
+
+// A name too short for a movement, or with none of its words in the message (a small model copies the
+// examples), is left for the user to fill in.
+function usableName(name: string, message: string): string {
+  return MovementFieldsSchema.shape.name.safeParse(name).success && wasSaid(name, message) ? name : '';
+}
+
+// A number too long to hold exactly, or 0, is no amount.
+function usableAmount(value: number | undefined): number {
+  const amount = parseAmount(String(value));
+  return amount.ok ? amount.value : 0;
+}
+
+type ExpenseContext = { message: string; said: SaidNumber[]; date: string };
+
+/** The draft to review from the expense agent's answer; what it didn't give stays empty. */
+export function draftFromAnswer(answer: string, { message, said, date }: ExpenseContext): DraftValues {
+  const [, amount = '', name = ''] = /(?:^|\n)amount:(.*)\nname:(.*)$/.exec(answer.trim()) ?? [];
+  return {
+    name: usableName(name.trim(), message),
+    amount: usableAmount(said.find((number) => number.text === amount.trim())?.value),
+    type: 'expense',
+    category: '',
+    date,
+  };
+}
+
+// The reply to a message the router says is not an expense.
+export const OTHER_REPLY: Record<Language, string> = {
+  es: 'No te puedo ayudar con eso.',
+  en: "I can't help you with that.",
+};
+
+// The chat reply when a draft is staged.
 export const STAGED_REPLY: Record<Language, string> = {
   es: 'Revisa el gasto y confírmalo.',
   en: 'Review the expense and confirm it.',
 };
-
-// Localized example phrasings; the instructions and reasons stay in English.
-// Never copy eval case sentences here, so the eval keeps measuring generalization.
-const ADD_EXPENSE_EXAMPLES: Record<Language, string> = {
-  es: `'me compré un jarabe para la tos por 6.990' → {name:'Jarabe para la tos',amount:'6990'} (the dot separates thousands); 'la entrada al museo me salió cuatro mil doscientos' → {name:'Entrada museo',amount:'4200'} (spoken number as digits, every part kept); 'pedí un café en Starbucks por 3500' → {name:'Café Starbucks',amount:'3500'} (the store name is kept); 'anota la bencina' → {name:'Bencina'} → error amount missing (call anyway; the tool reports what's missing)`,
-  en: `'got cough syrup for 6,990' → {name:'Cough syrup',amount:'6990'} (the comma separates thousands); 'the museum ticket cost me four thousand two hundred' → {name:'Museum ticket',amount:'4200'} (spoken number as digits, every part kept); 'got a coffee at Starbucks for 3500' → {name:'Coffee Starbucks',amount:'3500'} (the store name is kept); 'log the gas' → {name:'Gas'} → error amount missing (call anyway; the tool reports what's missing)`,
-};
-
-export function buildMovementsSystemPrompt(language: Language): string {
-  return `You record the user's expenses. Always answer in ${REPLY_LANGUAGE[language]}. Call tools inside <tool_call> tags. When the user reports a spend, call addNewExpense with what they said, even if something is missing. If addNewExpense returns an error you can fix (a format), fix the arguments and call it again; if a value is missing, reply in one short sentence saying what is missing and asking the user to say the whole expense again. If the message is not an expense, reply in one short sentence without calling a tool.`;
-}
-
-export function buildMovementsAgentTools(language: Language) {
-  return [
-    {
-      type: 'function',
-      end_in_tool_use: true,
-      function: {
-        name: 'addNewExpense',
-        description: `Shows the user an expense draft to confirm; does not save. Call it when the user reports a spend. Not for income or questions. On success the user sees the draft; otherwise it returns status error with the missing or invalid fields. Examples: ${ADD_EXPENSE_EXAMPLES[language]}`,
-        parameters: {
-          type: 'object',
-          properties: {
-            name: { type: "string", description: "What was bought or where, as the user said it, 2+ chars. E.g. 'Pan'." },
-            amount: { type: "string", description: "Positive pesos as digits. E.g. '4500'." },
-          }
-        }
-      }
-    },
-  ] as const;
-}
-
-// Dots grouping every three digits are thousands separators ("4.500"); any other dot is a decimal point.
-const THOUSANDS_DOTS = /^\d{1,3}(\.\d{3})+$/;
-
-/**
- * Reads the amount the model sent, which may be a number or text like "$ 4.500" or "-4500", as whole pesos.
- * The sign is dropped (the movement type says whether it's an expense); decimals, letters and 0 are rejected.
- */
-export function normalizeModelAmount(value: unknown): AmountResult {
-  if (value == null) return { ok: false, error: 'empty' };
-  if (typeof value === 'number') {
-    return Number.isInteger(value) ? parseAmount(String(Math.abs(value))) : { ok: false, error: 'invalid' };
-  }
-  if (typeof value !== 'string') return { ok: false, error: 'invalid' };
-  const unsigned = value.trim().replace(/^-/, '').replace(/^\$\s*/, '');
-  return parseAmount(THOUSANDS_DOTS.test(unsigned) ? unsigned.replace(/\./g, '') : unsigned);
-}
-
-// What each addNewExpense field needs, sent back to the model when it's invalid.
-const FIELD_NEEDS: Record<string, string> = {
-  name: 'needs 2+ chars',
-  amount: 'needs digits',
-};
-
-const DraftInputSchema = MovementFieldsSchema.pick({ name: true, amount: true });
-
-export interface MovementsToolDeps {
-  // Shows the draft to the user for confirmation. Must never write to the DB.
-  stageDraft: (values: DraftValues) => void;
-  getToday: () => string;
-  language: Language;
-}
-
-export function createMovementsToolFunctions({ stageDraft, getToday, language }: MovementsToolDeps) {
-  return {
-    // Stages a draft for the user to review; nothing is written until confirmDraft().
-    // The date is today and the category is left for the user; both are set in the card.
-    "addNewExpense": async (params: any) => {
-      // Set the amount after the spread so the model's raw value never reaches validation;
-      // NaN makes validation report the amount.
-      const amount = normalizeModelAmount(params?.amount);
-      const { data, success, error } = DraftInputSchema.safeParse({
-        ...params,
-        amount: amount.ok ? amount.value : NaN,
-      });
-
-      // A short error per field, so the model can fix the arguments or tell the user.
-      if (!success) {
-        const errors: Record<string, string> = {};
-        for (const issue of error.issues) {
-          const field = String(issue.path[0]);
-          const given = params?.[field];
-          errors[field] = given === undefined ? `missing; ${FIELD_NEEDS[field]}` : `${FIELD_NEEDS[field]}, got ${JSON.stringify(given)}`;
-        }
-        throw new ToolError(JSON.stringify({ status: 'error', errors }));
-      }
-
-      stageDraft({ name: data.name, amount: data.amount, type: 'expense', category: '', date: getToday() });
-      return STAGED_REPLY[language];
-    },
-  };
-}
 
 /** What the voice screen is doing; `listening` comes from the recorder, the rest from the agent. */
 export type AgentPhase = 'idle' | 'listening' | 'transcribing' | 'processing' | 'error';

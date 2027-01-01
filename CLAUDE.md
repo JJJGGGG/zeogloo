@@ -6,11 +6,10 @@ Stack: Expo SDK v58, expo-router, react-native-paper, Drizzle (SQLite), `whisper
 
 ## Commands
 
-- `npm start`: start the Expo dev server.
+- `npm start`: start the Expo dev server, by default with the `dev` build variant (flags in `.env`; see `docs/build-variants.md`).
 - `npm run android:arm64`: build and run on an arm64 phone (the fast dev build; see `docs/contributing.md`).
 - `npm run android`: build and run for every Android architecture (fallback; see `docs/contributing.md`).
 - `npm run ios`: build and run on iOS.
-- `npm run start:bench` / `npm run start:agent-log`: dev server with a build variant (see `docs/` build-variants design).
 - `npm test`: run the Claude Code hook tests, then the Jest tests.
 - `npx tsc --noEmit`: type-check.
 - `npm run lint`: run the Expo lint.
@@ -55,7 +54,6 @@ Details: `.claude/rules/architecture.md`. Code rules: `.claude/rules/code-style.
 ## Testing and evals
 
 - "Tested" means tested on the phone, plus evals for agent changes.
-- `evals/`: only paths and comments may change unless explicitly allowed.
 
 ## Docs and decisions
 

@@ -15,7 +15,7 @@ type DrawerFooterProps = {
   versionInfo: VersionInfo;
 };
 
-/** "Versión 1.0.0 (7) · BENCH", or null without a version. */
+/** "Versión 1.0.0 (7) · DEV", or null without a version. */
 function formatVersionLine(prefix: string, { version, buildNumber, buildLabel }: VersionInfo): string | null {
   if (!version) return null;
   const build = buildNumber ? ` (${buildNumber})` : '';

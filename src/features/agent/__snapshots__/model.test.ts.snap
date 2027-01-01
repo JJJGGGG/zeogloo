@@ -1,59 +1,90 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
-exports[`system prompt matches the snapshot (en; review prompt changes deliberately) 1`] = `
-{
-  "prompt": "You record the user's expenses. Always answer in English. Call tools inside <tool_call> tags. When the user reports a spend, call addNewExpense with what they said, even if something is missing. If addNewExpense returns an error you can fix (a format), fix the arguments and call it again; if a value is missing, reply in one short sentence saying what is missing and asking the user to say the whole expense again. If the message is not an expense, reply in one short sentence without calling a tool.",
-  "tools": [
-    {
-      "end_in_tool_use": true,
-      "function": {
-        "description": "Shows the user an expense draft to confirm; does not save. Call it when the user reports a spend. Not for income or questions. On success the user sees the draft; otherwise it returns status error with the missing or invalid fields. Examples: 'got cough syrup for 6,990' → {name:'Cough syrup',amount:'6990'} (the comma separates thousands); 'the museum ticket cost me four thousand two hundred' → {name:'Museum ticket',amount:'4200'} (spoken number as digits, every part kept); 'got a coffee at Starbucks for 3500' → {name:'Coffee Starbucks',amount:'3500'} (the store name is kept); 'log the gas' → {name:'Gas'} → error amount missing (call anyway; the tool reports what's missing)",
-        "name": "addNewExpense",
-        "parameters": {
-          "properties": {
-            "amount": {
-              "description": "Positive pesos as digits. E.g. '4500'.",
-              "type": "string",
-            },
-            "name": {
-              "description": "What was bought or where, as the user said it, 2+ chars. E.g. 'Pan'.",
-              "type": "string",
-            },
-          },
-          "type": "object",
-        },
-      },
-      "type": "function",
-    },
-  ],
-}
+exports[`the router and expense prompts the expense prompt stays within the budget planned for N_CTX, and matches the snapshot 1`] = `
+"The user reported money that is gone. Fill in how much and what for. Answer with a reason that says how much and what for, then the amount and the name.
+- amount: the money they spent, gave, lost or had stolen, or the price of what they ordered, as written in the message. Leave it empty if they don't say how much. A count of things, or money they had or have left, doesn't count.
+- name: what it went on or who got it, short, in their words. Leave it empty if they don't say.
+
+Examples:
+'anota seis mil del jarabe'
+Reason: spent seis mil on a jarabe
+amount: seis mil
+name: Jarabe
+'de los diez mil que traía, dejé tres mil en el almacén'
+Reason: spent tres mil at the almacén, diez mil is what they had
+amount: tres mil
+name: Almacén
+'compré dos lápices por mil doscientos'
+Reason: spent mil doscientos on lápices, dos is how many
+amount: mil doscientos
+name: Lápices
+'compré una linterna por dos mil y me sobraron ocho mil'
+Reason: spent dos mil on a linterna, ocho mil is what they have left
+amount: dos mil
+name: Linterna
+'le di dos mil a un músico en la calle'
+Reason: gave dos mil to a músico en la calle
+amount: dos mil
+name: Músico en la calle
+'se me cayeron cinco mil en la micro'
+Reason: lost cinco mil on the micro
+amount: cinco mil
+name: Caída en micro"
 `;
 
-exports[`system prompt matches the snapshot (es; review prompt changes deliberately) 1`] = `
-{
-  "prompt": "You record the user's expenses. Always answer in Spanish. Call tools inside <tool_call> tags. When the user reports a spend, call addNewExpense with what they said, even if something is missing. If addNewExpense returns an error you can fix (a format), fix the arguments and call it again; if a value is missing, reply in one short sentence saying what is missing and asking the user to say the whole expense again. If the message is not an expense, reply in one short sentence without calling a tool.",
-  "tools": [
-    {
-      "end_in_tool_use": true,
-      "function": {
-        "description": "Shows the user an expense draft to confirm; does not save. Call it when the user reports a spend. Not for income or questions. On success the user sees the draft; otherwise it returns status error with the missing or invalid fields. Examples: 'me compré un jarabe para la tos por 6.990' → {name:'Jarabe para la tos',amount:'6990'} (the dot separates thousands); 'la entrada al museo me salió cuatro mil doscientos' → {name:'Entrada museo',amount:'4200'} (spoken number as digits, every part kept); 'pedí un café en Starbucks por 3500' → {name:'Café Starbucks',amount:'3500'} (the store name is kept); 'anota la bencina' → {name:'Bencina'} → error amount missing (call anyway; the tool reports what's missing)",
-        "name": "addNewExpense",
-        "parameters": {
-          "properties": {
-            "amount": {
-              "description": "Positive pesos as digits. E.g. '4500'.",
-              "type": "string",
-            },
-            "name": {
-              "description": "What was bought or where, as the user said it, 2+ chars. E.g. 'Pan'.",
-              "type": "string",
-            },
-          },
-          "type": "object",
-        },
-      },
-      "type": "function",
-    },
-  ],
-}
+exports[`the router and expense prompts the router prompt stays within the budget planned for N_CTX, and matches the snapshot 1`] = `
+"Sort each message into one of the categories. Answer with a reason of a few words, then the category.
+
+The categories are: expense / other.
+
+expense:
+- The user spent, paid or lost money, or had money stolen or charged.
+
+Examples of expense:
+- 'me compré un jarabe por seis mil'
+Reason: the user bought something
+Category: expense
+- 'el estacionamiento costó cuatro mil'
+Reason: the user already paid what it cost
+Category: expense
+- 'me salió tres mil el taxi con mi primo'
+Reason: the user paid that much for the taxi
+Category: expense
+- 'de los diez mil que traía, dejé tres mil en el almacén'
+Reason: the user left part of their money at a shop
+Category: expense
+- 'puse cinco mil para el regalo de la oficina'
+Reason: the user gave money for something
+Category: expense
+- 'le metí ocho mil de saldo a la tarjeta del metro'
+Reason: the user can't take that money back out
+Category: expense
+- 'anótame un gasto'
+Reason: the user asks to record one, details can come later
+Category: expense
+
+other: every other message.
+
+Examples of other:
+- 'se me rompió la pantalla del celular'
+Reason: the user may pay later, but hasn't yet
+Category: other
+- 'se me perdió el paraguas'
+Reason: the user lost a thing, not money
+Category: other
+- 'mi tía me mandó un pastel'
+Reason: the user received it and paid nothing
+Category: other
+- 'la mesa pesa cuarenta kilos'
+Reason: the user gives a weight, not money
+Category: other
+- 'el libro cuesta doce mil en la librería'
+Reason: the user saw a price and paid nothing
+Category: other
+- 'quiero juntar plata para un computador'
+Reason: the user wants to keep money, not spend it
+Category: other
+- 'borra lo último que anoté'
+Reason: the user asks about a record, not new spending
+Category: other"
 `;

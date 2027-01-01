@@ -1,249 +1,31 @@
 import {
-  buildMovementsAgentTools,
-  buildMovementsSystemPrompt,
-  createMovementsToolFunctions,
   discardedDraft,
-  endingReply,
+  draftFromAnswer,
+  EXPENSE_PROMPT,
+  expenseGrammar,
   hasOpenDraft,
-  normalizeModelAmount,
-  parseToolArgs,
+  parseRoute,
   reopenedDraft,
+  ROUTER_PROMPT,
   savedDraft,
   savingDraft,
+  startMessages,
   type Draft,
   withCard,
   withChangedDraft,
   withMessage,
   withNewDraft,
-  STAGED_REPLY,
-  startMessages,
-  toolFailureContent,
-  ToolError,
-  toolMessage,
-  toolSchemasForModel,
-  visibleContent,
-  withCallIds,
 } from './model';
-import type { Language } from '@/domain/language';
 import { newCardState } from '@/features/movements/model';
 
 const TODAY = '2026-11-25';
-const LANGUAGES: Language[] = ['es', 'en'];
-const TOOLS = buildMovementsAgentTools('es');
 
-function makeDeps(language: Language = 'es') {
-  return {
-    stageDraft: jest.fn(),
-    getToday: jest.fn(() => TODAY),
-    language,
-  };
-}
-
-describe('system prompt', () => {
-  const prompt = buildMovementsSystemPrompt('es');
-
-  it.each(LANGUAGES)('contains no date (%s)', (language) => {
-    expect(buildMovementsSystemPrompt(language)).not.toMatch(/\d{4}-\d{2}-\d{2}/);
-  });
-
-  it('asks for Spanish answers when the setting is es', () => {
-    expect(prompt).toContain('Always answer in Spanish.');
-  });
-
-  it('asks for English answers when the setting is en', () => {
-    expect(buildMovementsSystemPrompt('en')).toContain('Always answer in English.');
-  });
-
-  it('tells the model to use <tool_call> tags, retry fixable errors and report missing values', () => {
-    expect(prompt).toContain('<tool_call>');
-    expect(prompt).toMatch(/If addNewExpense returns an error you can fix/);
-    expect(prompt).toMatch(/say the whole expense again/);
-  });
-
-  it('never mentions a draft, a carried exchange, dates or categories', () => {
-    expect(prompt).not.toMatch(/draft|last exchange|date|categor/i);
-  });
-
-  it('only mentions tools that exist', () => {
-    const names = TOOLS.map((t) => t.function.name);
-    const mentioned = prompt.match(/\b(get|add)[A-Z]\w+/g) ?? [];
-    for (const m of mentioned) expect(names).toContain(m);
-  });
-
-  it.each(LANGUAGES)('stays within the prompt budget planned for N_CTX (%s)', (language) => {
-    // load-llama-model.ts (N_CTX) budgets ~600-1000 prompt tokens incl. tool schemas; ~4 chars/token.
-    const chars = buildMovementsSystemPrompt(language).length + JSON.stringify(buildMovementsAgentTools(language)).length;
-    expect(chars / 4).toBeLessThan(1000);
-  });
-
-  it.each(LANGUAGES)('matches the snapshot (%s; review prompt changes deliberately)', (language) => {
-    expect({ prompt: buildMovementsSystemPrompt(language), tools: buildMovementsAgentTools(language) }).toMatchSnapshot();
-  });
-});
-
-describe.each(LANGUAGES)('tool schemas (%s)', (language) => {
-  const fns = createMovementsToolFunctions(makeDeps(language));
-  const tools = buildMovementsAgentTools(language);
-
-  it('has a function for every tool and a tool for every function', () => {
-    expect(tools.map((t) => t.function.name).sort()).toEqual(Object.keys(fns).sort());
-  });
-
-  it('has non-empty descriptions', () => {
-    for (const t of tools) expect(t.function.description.length).toBeGreaterThan(10);
-  });
-
-  it('uses object parameters with typed properties', () => {
-    for (const t of tools) {
-      expect(t.type).toBe('function');
-      expect(t.function.parameters.type).toBe('object');
-      for (const prop of Object.values(t.function.parameters.properties) as any[]) {
-        expect(['string', 'number', 'integer', 'boolean', 'object', 'array']).toContain(prop.type);
-        expect(prop.description).toBeTruthy();
-      }
-    }
-  });
-
-  it('asks addNewExpense only for name and amount, and ends the run on success', () => {
-    const add = tools.find((t) => t.function.name === 'addNewExpense')!;
-    expect(Object.keys(add.function.parameters.properties).sort()).toEqual(['amount', 'name']);
-    expect(add.end_in_tool_use).toBe(true);
-  });
-});
-
-describe('tool functions', () => {
-  const name = 'Almuerzo';
-
-  it.each([['4.500'], ['$ 4.500'], [4500], [-4500], ['-4500']])(
-    'addNewExpense stages amount %p as a 4500 expense, dated today with no category',
-    async (amount) => {
-      const deps = makeDeps();
-      const result = await createMovementsToolFunctions(deps).addNewExpense({ name, amount });
-
-      expect(deps.stageDraft).toHaveBeenCalledWith({ name, amount: 4500, type: 'expense', category: '', date: TODAY });
-      expect(result).toBe(STAGED_REPLY.es);
-    },
-  );
-
-  it('ignores a category or date sent by the model', async () => {
-    const deps = makeDeps();
-    await createMovementsToolFunctions(deps).addNewExpense({ name, amount: '4500', category: 'Comida', date: '2026-01-01' });
-
-    expect(deps.stageDraft).toHaveBeenCalledWith({ name, amount: 4500, type: 'expense', category: '', date: TODAY });
-  });
-
-  it.each(LANGUAGES)('returns the localized staged reply (%s)', async (language) => {
-    expect(await createMovementsToolFunctions(makeDeps(language)).addNewExpense({ name, amount: '4500' })).toBe(STAGED_REPLY[language]);
-  });
-
-  it.each([
-    ['missing amount', { name }],
-    ['spoken amount', { name, amount: 'cuatro mil' }],
-    ['missing name', { amount: '4500' }],
-    ['short name', { name: 'P', amount: '4500' }],
-    ['no params', undefined],
-  ])('addNewExpense rejects %s with a ToolError, without staging', async (_label, params) => {
-    const deps = makeDeps();
-    const call = createMovementsToolFunctions(deps).addNewExpense(params as any);
-
-    await expect(call).rejects.toBeInstanceOf(ToolError);
-    expect(deps.stageDraft).not.toHaveBeenCalled();
-  });
-
-  it('addNewExpense reports a short error per field', async () => {
-    const call = createMovementsToolFunctions(makeDeps()).addNewExpense({ name: 'Bencina' });
-
-    await expect(call).rejects.toThrow(JSON.stringify({ status: 'error', errors: { amount: 'missing; needs digits' } }));
-  });
-});
-
-// Staging is the only side effect available: the module has no way to write.
-// Its only movements import is the pure model: not the index (which exports useRecordMovement),
-// not the repository, service or hooks, and nothing from db/.
-it('the model never imports the DB layer', () => {
-  const src = require('fs').readFileSync(require.resolve('./model.ts'), 'utf8');
-  expect(src).not.toMatch(/features\/movements(['"]|\/(?!model['"]))|@\/db\//);
-});
-
-describe('visibleContent', () => {
-  it('strips closed think and tool_call blocks', () => {
-    expect(visibleContent('<think>razono</think>Listo.<tool_call>{"name":"x"}</tool_call>')).toBe('Listo.');
-  });
-
-  it('strips an unterminated think block while streaming', () => {
-    expect(visibleContent('Hola <think>todavía pensando')).toBe('Hola');
-  });
-
-  it('strips multiple blocks and trims', () => {
-    expect(visibleContent('  <think>a</think> Uno <think>b</think> dos  ')).toBe('Uno  dos');
-  });
-
-  it('returns empty when only hidden content is present', () => {
-    expect(visibleContent('<tool_call>{}</tool_call>')).toBe('');
-  });
-});
-
-describe('agent loop decisions', () => {
-  const echo = { type: 'function', function: { name: 'echo', description: 'Echoes.', parameters: { type: 'object', properties: {} } } } as const;
-  const ending = { ...echo, end_in_tool_use: true, function: { ...echo.function, name: 'stage' } } as const;
-  const result = (name: string, failed = false) => ({ callId: 'c', name, content: `${name} out`, failed });
-
-  it('startMessages holds only the system prompt and the user message', () => {
-    expect(startMessages('SYSTEM', 'hola')).toEqual([
-      { role: 'system', content: 'SYSTEM' },
-      { role: 'user', content: 'hola' },
+describe('startMessages', () => {
+  it('holds only the system prompt and the message', () => {
+    expect(startMessages('S', 'U')).toEqual([
+      { role: 'system', content: 'S' },
+      { role: 'user', content: 'U' },
     ]);
-  });
-
-  it('toolSchemasForModel leaves out end_in_tool_use', () => {
-    expect(toolSchemasForModel([ending])).toEqual([{ type: 'function', function: ending.function }]);
-  });
-
-  it('withCallIds keeps existing ids and numbers the rest by turn and position', () => {
-    const call = (name: string, id?: string) => ({ id, type: 'function' as const, function: { name, arguments: '{}' } });
-
-    expect(withCallIds([call('a', 'x'), call('b')], 2)!.map((c) => c.id)).toEqual(['x', 'call_b_2_1']);
-    expect(withCallIds(undefined, 0)).toBeUndefined();
-  });
-
-  it.each([
-    [undefined, {}],
-    [null, {}],
-    ['', {}],
-    ['{"value":"a"}', { value: 'a' }],
-    [{ value: 'obj' }, { value: 'obj' }],
-  ])('parseToolArgs reads %p', (raw, parsed) => {
-    expect(parseToolArgs(raw)).toEqual(parsed);
-  });
-
-  it.each([
-    ['{value:', /no son JSON válido/],
-    ['[1,2]', /deben ser un objeto JSON/],
-    ['null', /deben ser un objeto JSON/],
-    ['42', /deben ser un objeto JSON/],
-    [42, /tipo inesperado/],
-    [[1], /tipo inesperado \(object\)/],
-  ])('parseToolArgs rejects %p with a reason for the model', (raw, reason) => {
-    expect(() => parseToolArgs(raw)).toThrow(reason);
-  });
-
-  it('toolFailureContent wraps the reason so the model retries', () => {
-    expect(toolFailureContent('echo', 'db caída')).toBe(
-      'Error al ejecutar la herramienta "echo": db caída. Revisa los argumentos e inténtalo de nuevo.',
-    );
-  });
-
-  it('toolMessage answers the call by id', () => {
-    expect(toolMessage(result('echo'))).toEqual({ role: 'tool', tool_call_id: 'c', content: 'echo out' });
-  });
-
-  it('endingReply is the first successful end_in_tool_use output', () => {
-    expect(endingReply([echo, ending], [result('echo'), result('stage')])).toBe('stage out');
-  });
-
-  it('endingReply keeps the run going when the ending tool failed or none was called', () => {
-    expect(endingReply([echo, ending], [result('stage', true)])).toBeNull();
-    expect(endingReply([echo, ending], [result('echo')])).toBeNull();
   });
 });
 
@@ -310,56 +92,80 @@ describe('drafts', () => {
   });
 });
 
-describe('normalizeModelAmount', () => {
+describe('parseRoute', () => {
   it.each([
-    [4500],
-    ['4500'],
-    ['4.500'],
-    ['$4.500'],
-    ['$ 4.500'],
-    [-4500],
-    ['-4500'],
-    ['-$4.500'],
-    [' 4500 '],
-  ])('%p -> 4500', (value) => {
-    expect(normalizeModelAmount(value)).toEqual({ ok: true, value: 4500 });
+    ['Reason: paid for it\nCategory: expense', 'expense'],
+    ['Reason: a greeting\nCategory: other', 'other'],
+    ['', null],
+    ['Reason: other', null],
+    ['Reason: paid\nCategory: income', null],
+  ])('reads "%s" as %s', (answer, route) => {
+    expect(parseRoute(answer)).toBe(route);
+  });
+});
+
+describe('expenseGrammar', () => {
+  it('lets the amount be one of the numbers said, once each, or empty', () => {
+    const said = [{ value: 3000, text: 'tres mil' }, { value: 5000, text: '5000' }, { value: 3000, text: 'tres mil' }];
+
+    expect(expenseGrammar(said)).toContain('amount ::= " tres mil" | " 5000" | ""\n');
   });
 
-  it('reads several thousands dots', () => {
-    expect(normalizeModelAmount('$1.234.500')).toEqual({ ok: true, value: 1234500 });
+  it('asks for a reason before the amount', () => {
+    expect(expenseGrammar([])).toContain('root ::= "Reason: " [^\\n]{1,120} "\\namount:" amount');
   });
 
-  it.each([[undefined], [null], [''], ['  '], ['$']])('%p -> empty', (value) => {
-    expect(normalizeModelAmount(value)).toEqual({ ok: false, error: 'empty' });
+  it('only allows an empty amount when no number was said', () => {
+    expect(expenseGrammar([])).toContain('amount ::= ""\n');
+  });
+});
+
+describe('the router and expense prompts', () => {
+  it.each([
+    ['router', ROUTER_PROMPT],
+    ['expense', EXPENSE_PROMPT],
+  ])('the %s prompt stays within the budget planned for N_CTX, and matches the snapshot', (_, prompt) => {
+    // ~4 chars per token.
+    expect(prompt.length / 4).toBeLessThan(1000);
+    expect(prompt).toMatchSnapshot();
+  });
+});
+
+describe('draftFromAnswer', () => {
+  const context = { message: 'gasté tres mil en pan', said: [{ value: 3000, text: 'tres mil' }], date: '2026-11-25' };
+  const draft = (answer: string) => draftFromAnswer(answer, context);
+
+  it('stages the amount said and the name, dated today, with no category', () => {
+    expect(draft('Reason: bought bread\namount: tres mil\nname: Pan')).toEqual({ name: 'Pan', amount: 3000, type: 'expense', category: '', date: '2026-11-25' });
   });
 
-  it.each([[0], [-0], ['0'], ['$ 0']])('%p -> zero', (value) => {
-    expect(normalizeModelAmount(value)).toEqual({ ok: false, error: 'zero' });
+  it.each(['amount:\nname:', 'something else', ''])('leaves both empty for "%s"', (answer) => {
+    expect(draft(answer)).toMatchObject({ name: '', amount: 0 });
   });
+
+  it('leaves the amount empty when it is not one of the numbers said', () => {
+    expect(draft('amount: cinco mil\nname: Pan')).toMatchObject({ name: 'Pan', amount: 0 });
+  });
+
+  it('leaves the amount empty when the number is too long to hold exactly', () => {
+    const said = [{ value: 12345678901234567000, text: '12345678901234567890' }];
+
+    expect(draftFromAnswer('amount: 12345678901234567890\nname:', { ...context, said })).toMatchObject({ amount: 0 });
+  });
+
+  it.each(['P', 'Leche'])('leaves the name empty for "%s", too short or never said', (name) => {
+    expect(draft(`amount: tres mil\nname: ${name}`)).toMatchObject({ name: '', amount: 3000 });
+  });
+});
+
+describe('draftFromAnswer, names', () => {
+  const draft = (message: string, name: string) => draftFromAnswer(`amount:\nname: ${name}`, { message, said: [], date: TODAY });
 
   it.each([
-    ['45,5'],
-    ['45.50'],
-    [45.5],
-    ['4.5'],
-    ['4,500'],
-    ['cuatro mil'],
-    ['9 mil'],
-    ['4500abc'],
-    ['--4500'],
-    ['4 500'],
-    ['4 5 0 0'],
-    ['1e3'],
-    ['0x10'],
-    [Number.NaN],
-    [Number.POSITIVE_INFINITY],
-    [1e21],
-    [true],
-    [false],
-    [[]],
-    [['4500']],
-    [{}],
-  ])('%p -> invalid', (value) => {
-    expect(normalizeModelAmount(value)).toEqual({ ok: false, error: 'invalid' });
+    ['pagué por arreglar el techo', 'Arreglo de techo'],
+    ['compré un café', 'Cafe'],
+    ['fui al Papa Johns', 'Pizza Papa Johns'],
+  ])('keeps a name with a word said in %j: %j', (message, name) => {
+    expect(draft(message, name).name).toBe(name);
   });
 });

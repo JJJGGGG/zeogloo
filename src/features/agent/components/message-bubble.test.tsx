@@ -6,8 +6,7 @@ describe('isDisplayable', () => {
   it.each([
     [{ role: 'user', content: 'gasté mil' }, true],
     [{ role: 'assistant', content: 'Listo.' }, true],
-    [{ role: 'assistant', content: '<think>razono</think>' }, false],
-    [{ role: 'tool', content: 'ok' }, false],
+    [{ role: 'assistant', content: '  ' }, false],
     [{ role: 'system', content: 'SYSTEM' }, false],
   ] as const)('%p → %p', (message, shown) => {
     expect(isDisplayable(message)).toBe(shown);
@@ -43,7 +42,7 @@ describe('MessageBubble', () => {
   });
 
   it('shows nothing for a message without visible text', async () => {
-    await render(<MessageBubble message={{ role: 'assistant', content: '<think>razono</think>' }} />, {
+    await render(<MessageBubble message={{ role: 'assistant', content: '  ' }} />, {
       wrapper: SettingsProviders,
     });
 

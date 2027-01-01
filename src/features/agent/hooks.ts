@@ -31,12 +31,11 @@ function requireService(service: AgentService | null): AgentService {
 
 /** Display-only history: nothing here is sent back to the model. */
 function useChatHistory() {
-  const { chat, setChat, partialAnswer, setPartialAnswer } = useChatSession();
+  const { chat, setChat } = useChatSession();
 
   return {
     /** What the screen shows of the history. */
-    view: { chat, partialAnswer, draftOpen: hasOpenDraft(chat) },
-    setPartialAnswer,
+    view: { chat, draftOpen: hasOpenDraft(chat) },
     addMessage: (message: Message) => setChat((c) => withMessage(c, message)),
     stageDraft: (values: DraftValues) => setChat((c) => withNewDraft(c, values)),
     changeDraft: (id: number, change: (draft: Draft) => Draft) => setChat((c) => withChangedDraft(c, id, change)),
@@ -118,15 +117,12 @@ export function useVoiceAgent() {
   const busy = useBusyPhase();
 
   async function interpret(audio: ArrayBuffer) {
-    const result = await requireService(service)
-      .interpret(audio, {
-        onTranscript: (text) => {
-          history.addMessage({ role: 'user', content: text });
-          busy.setBusyPhase('processing');
-        },
-        onToken: (token) => history.setPartialAnswer(token.content || ''),
-      })
-      .finally(() => history.setPartialAnswer(''));
+    const result = await requireService(service).interpret(audio, {
+      onTranscript: (text) => {
+        history.addMessage({ role: 'user', content: text });
+        busy.setBusyPhase('processing');
+      },
+    });
     history.addMessage({ role: 'assistant', content: result.reply });
     if (result.draft) history.stageDraft(result.draft);
   }

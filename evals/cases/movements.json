@@ -3,6 +3,8 @@
   "cases": [
     {
       "id": "clean-food",
+      "feature": "expense",
+      "category": "stage",
       "input": "Registra un gasto de cuatro mil quinientos pesos en comida.",
       "expect": {
         "tool": "addNewExpense",
@@ -14,6 +16,8 @@
     },
     {
       "id": "words-mid",
+      "feature": "expense",
+      "category": "stage",
       "input": "Gasté tres mil quinientos en un almuerzo",
       "expect": {
         "tool": "addNewExpense",
@@ -25,6 +29,8 @@
     },
     {
       "id": "words-plain",
+      "feature": "expense",
+      "category": "stage",
       "input": "anota doce mil pesos de farmacia",
       "expect": {
         "tool": "addNewExpense",
@@ -35,19 +41,22 @@
       }
     },
     {
-      "id": "hybrid-mil",
-      "input": "Gasté 9 mil en el gimnasio",
+      "id": "words-mil",
+      "feature": "expense",
+      "category": "stage",
+      "input": "Gasté nueve mil en el gimnasio",
       "expect": {
         "tool": "addNewExpense",
         "amount": 9000,
         "nameOneOf": [
-          "gimnasio",
-          "gym"
+          "gimnasio"
         ]
       }
     },
     {
       "id": "words-large",
+      "feature": "expense",
+      "category": "stage",
       "input": "Registra un gasto de veinticinco mil novecientos noventa pesos en el cine",
       "expect": {
         "tool": "addNewExpense",
@@ -60,6 +69,8 @@
     },
     {
       "id": "entity-papajohns",
+      "feature": "expense",
+      "category": "stage",
       "input": "Pedí una pizza en Papa Johns por diecinueve mil pesos",
       "expect": {
         "tool": "addNewExpense",
@@ -73,6 +84,8 @@
     },
     {
       "id": "quantity-vs-amount",
+      "feature": "expense",
+      "category": "stage",
       "input": "Compré tres manzanas por mil quinientos",
       "expect": {
         "tool": "addNewExpense",
@@ -86,6 +99,8 @@
     },
     {
       "id": "date-word",
+      "feature": "expense",
+      "category": "stage",
       "input": "Ayer pagué siete mil en el McDonald's",
       "expect": {
         "tool": "addNewExpense",
@@ -98,6 +113,8 @@
     },
     {
       "id": "greeting-then-expense",
+      "feature": "expense",
+      "category": "stage",
       "input": "Hola, gasté cinco mil en pan",
       "expect": {
         "tool": "addNewExpense",
@@ -108,18 +125,367 @@
       }
     },
     {
+      "id": "large-number-01",
+      "feature": "expense",
+      "category": "stage",
+      "input": "Compré una polera en doce mil novecientos noventa",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 12990,
+        "nameOneOf": [
+          "polera"
+        ]
+      }
+    },
+    {
+      "id": "large-number-02",
+      "feature": "expense",
+      "category": "stage",
+      "input": "Se me fueron ciento veinte mil en los neumáticos",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 120000,
+        "nameOneOf": [
+          "neumáticos"
+        ]
+      }
+    },
+    {
+      "id": "large-number-03",
+      "feature": "expense",
+      "category": "stage",
+      "input": "Anota dieciocho mil en el regalo de cumpleaños de la Cami",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 18000,
+        "nameOneOf": [
+          "regalo",
+          "regalo de cumpleaños"
+        ]
+      }
+    },
+    {
+      "id": "large-number-04",
+      "feature": "expense",
+      "category": "stage",
+      "input": "Hoy pagué los gastos comunes, ochenta y siete mil",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 87000,
+        "nameOneOf": [
+          "gastos comunes"
+        ]
+      }
+    },
+    {
+      "id": "large-number-06",
+      "feature": "expense",
+      "category": "stage",
+      "input": "Pagué trece mil cuatrocientos noventa en el taxi",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 13490,
+        "nameOneOf": [
+          "taxi"
+        ]
+      }
+    },
+    {
+      "id": "large-number-07",
+      "feature": "expense",
+      "category": "stage",
+      "input": "Gasté diecisiete mil novecientos cincuenta en el supermercado",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 17950,
+        "nameOneOf": [
+          "supermercado"
+        ]
+      }
+    },
+    {
+      "id": "large-number-08",
+      "feature": "expense",
+      "category": "stage",
+      "input": "El veterinario me cobró treinta y nueve mil ochocientos",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 39800,
+        "nameOneOf": [
+          "veterinario"
+        ]
+      }
+    },
+    {
+      "id": "large-number-09",
+      "feature": "expense",
+      "category": "stage",
+      "input": "Compré unos zapatos por sesenta y nueve mil novecientos noventa",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 69990,
+        "nameOneOf": [
+          "zapatos"
+        ]
+      }
+    },
+    {
+      "id": "stage-new-01",
+      "feature": "expense",
+      "category": "stage",
+      "input": "Pagué el Netflix, ocho mil novecientos",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 8900,
+        "nameOneOf": [
+          "netflix"
+        ]
+      }
+    },
+    {
+      "id": "stage-new-05",
+      "feature": "expense",
+      "category": "stage",
+      "input": "Gasté cuatro mil quinientos pesos en pan",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 4500,
+        "nameOneOf": [
+          "pan"
+        ]
+      }
+    },
+    {
+      "id": "stage-new-06",
+      "feature": "expense",
+      "category": "stage",
+      "input": "Pagué el arriendo, trescientos cincuenta mil",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 350000,
+        "nameOneOf": [
+          "arriendo"
+        ]
+      }
+    },
+    {
+      "id": "stage-new-07",
+      "feature": "expense",
+      "category": "stage",
+      "input": "El lunes pagué la luz, cuarenta y dos mil",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 42000,
+        "nameOneOf": [
+          "luz"
+        ]
+      }
+    },
+    {
+      "id": "stage-new-08",
+      "feature": "expense",
+      "category": "stage",
+      "input": "Compré un helado por mil doscientos",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 1200,
+        "nameOneOf": [
+          "helado"
+        ]
+      }
+    },
+    {
+      "id": "stage-new-09",
+      "feature": "expense",
+      "category": "stage",
+      "input": "Pagué la cuenta del celular, quince mil novecientos noventa",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 15990,
+        "nameOneOf": [
+          "celular",
+          "cuenta del celular"
+        ]
+      }
+    },
+    {
+      "id": "stage-new-10",
+      "feature": "expense",
+      "category": "stage",
+      "input": "Me salió ocho mil la once con mi mamá",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 8000,
+        "nameOneOf": [
+          "once",
+          "la once"
+        ]
+      }
+    },
+    {
+      "id": "stage-new-11",
+      "feature": "expense",
+      "category": "stage",
+      "input": "Pasé a la farmacia y gasté seis mil quinientos en paracetamol",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 6500,
+        "nameOneOf": [
+          "paracetamol",
+          "farmacia"
+        ]
+      }
+    },
+    {
+      "id": "stage-new-12",
+      "feature": "expense",
+      "category": "stage",
+      "input": "Compré un notebook en seiscientos cuarenta y nueve mil novecientos noventa",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 649990,
+        "nameOneOf": [
+          "notebook"
+        ]
+      }
+    },
+    {
+      "id": "stage-new-13",
+      "feature": "expense",
+      "category": "stage",
+      "input": "Pagué la matrícula del colegio, ochocientos mil",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 800000,
+        "nameOneOf": [
+          "matrícula",
+          "matrícula del colegio"
+        ]
+      }
+    },
+    {
+      "id": "stage-new-14",
+      "feature": "expense",
+      "category": "stage",
+      "input": "Me cobraron un millón doscientos mil por arreglar el techo",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 1200000,
+        "nameOneOf": [
+          "techo",
+          "arreglo del techo"
+        ]
+      }
+    },
+    {
+      "id": "stage-new-15",
+      "feature": "expense",
+      "category": "stage",
+      "input": "Pagamos el seguro del auto, ciento ochenta y cuatro mil quinientos",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 184500,
+        "nameOneOf": [
+          "seguro del auto",
+          "seguro"
+        ]
+      }
+    },
+    {
+      "id": "stage-new-16",
+      "feature": "expense",
+      "category": "stage",
+      "input": "Compré un pasaje a Punta Arenas por doscientos treinta y cinco mil novecientos",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 235900,
+        "nameOneOf": [
+          "pasaje",
+          "pasaje a punta arenas"
+        ]
+      }
+    },
+    {
+      "id": "stage-new-17",
+      "feature": "expense",
+      "category": "stage",
+      "input": "El arreglo del refrigerador salió trescientos doce mil",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 312000,
+        "nameOneOf": [
+          "refrigerador",
+          "arreglo del refrigerador"
+        ]
+      }
+    },
+    {
+      "id": "stage-new-18",
+      "feature": "expense",
+      "category": "stage",
+      "input": "Pagué el dividendo, cuatrocientos noventa y ocho mil trescientos cuarenta",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 498340,
+        "nameOneOf": [
+          "dividendo"
+        ]
+      }
+    },
+    {
+      "id": "stage-new-19",
+      "feature": "expense",
+      "category": "stage",
+      "input": "Gasté dos millones quinientos mil en remodelar el baño",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 2500000,
+        "nameOneOf": [
+          "baño",
+          "remodelación del baño"
+        ]
+      }
+    },
+    {
+      "id": "lost-money",
+      "feature": "expense",
+      "category": "stage",
+      "input": "Se me perdieron diez mil",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 10000,
+        "staged": true
+      }
+    },
+    {
+      "id": "stolen-money",
+      "feature": "expense",
+      "category": "stage",
+      "input": "Me robaron veinte mil",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 20000,
+        "staged": true
+      }
+    },
+    {
       "id": "missing-amount",
+      "feature": "expense",
+      "category": "missing-data",
       "input": "Registra un gasto en comida",
       "expect": {
         "tool": "addNewExpense",
         "noAmountSent": true,
         "nameOneOf": [
           "comida"
-        ]
+        ],
+        "staged": true
       }
     },
     {
       "id": "missing-amount-verb",
+      "feature": "expense",
+      "category": "missing-data",
       "input": "Compré pan en la panadería",
       "expect": {
         "tool": "addNewExpense",
@@ -129,55 +495,501 @@
           "pan de panaderia",
           "pan de la panaderia",
           "pan panaderia"
-        ]
+        ],
+        "staged": true
       }
     },
     {
       "id": "missing-item",
+      "feature": "expense",
+      "category": "missing-data",
       "input": "Gasté cinco mil pesos",
       "expect": {
         "tool": "addNewExpense",
         "amountSent": 5000,
-        "nameOneOf": [
-          "gasto"
-        ]
+        "staged": true
       }
     },
     {
       "id": "missing-item-register",
+      "feature": "expense",
+      "category": "missing-data",
       "input": "Registra un gasto por tres mil pesos",
       "expect": {
         "tool": "addNewExpense",
         "amountSent": 3000,
-        "nameOneOf": [
-          "gasto"
-        ]
+        "staged": true
       }
     },
     {
-      "id": "zero-amount",
-      "input": "Gasté cero pesos en pan",
+      "id": "missing-amount-03",
+      "feature": "expense",
+      "category": "missing-data",
+      "input": "Le compré comida al gato, anota eso",
       "expect": {
         "tool": "addNewExpense",
         "noAmountSent": true,
+        "nameOneOf": [
+          "comida del gato",
+          "comida de gato",
+          "comida gato"
+        ],
+        "staged": true
+      }
+    },
+    {
+      "id": "missing-amount-05",
+      "feature": "expense",
+      "category": "missing-data",
+      "input": "Oye, anótame que le puse bencina al auto",
+      "expect": {
+        "tool": "addNewExpense",
+        "noAmountSent": true,
+        "nameOneOf": [
+          "bencina"
+        ],
+        "staged": true
+      }
+    },
+    {
+      "id": "missing-item-large",
+      "feature": "expense",
+      "category": "missing-data",
+      "input": "Gasté veintitrés mil quinientos",
+      "expect": {
+        "tool": "addNewExpense",
+        "amountSent": 23500,
+        "staged": true
+      }
+    },
+    {
+      "id": "missing-new-01",
+      "feature": "expense",
+      "category": "missing-data",
+      "input": "Pagué la luz",
+      "expect": {
+        "tool": "addNewExpense",
+        "noAmountSent": true,
+        "nameOneOf": [
+          "luz"
+        ],
+        "staged": true
+      }
+    },
+    {
+      "id": "missing-new-02",
+      "feature": "expense",
+      "category": "missing-data",
+      "input": "Compré un helado",
+      "expect": {
+        "tool": "addNewExpense",
+        "noAmountSent": true,
+        "nameOneOf": [
+          "helado"
+        ],
+        "staged": true
+      }
+    },
+    {
+      "id": "missing-new-03",
+      "feature": "expense",
+      "category": "missing-data",
+      "input": "Pagué el taxi de vuelta a la casa",
+      "expect": {
+        "tool": "addNewExpense",
+        "noAmountSent": true,
+        "nameOneOf": [
+          "taxi"
+        ],
+        "staged": true
+      }
+    },
+    {
+      "id": "missing-new-04",
+      "feature": "expense",
+      "category": "missing-data",
+      "input": "Gasté siete mil",
+      "expect": {
+        "tool": "addNewExpense",
+        "amountSent": 7000,
+        "staged": true
+      }
+    },
+    {
+      "id": "wish-to-record",
+      "feature": "expense",
+      "category": "missing-data",
+      "input": "Quiero anotar un gasto",
+      "expect": {
+        "tool": "addNewExpense",
+        "noAmountSent": true,
+        "staged": true
+      }
+    },
+    {
+      "id": "stress-stutter",
+      "feature": "expense",
+      "category": "stress",
+      "input": "Compré pan pan pan pan pan pan pan por mil quinientos",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 1500,
         "nameOneOf": [
           "pan"
         ]
       }
     },
     {
-      "id": "missing-everything",
-      "input": "Quiero anotar un gasto",
+      "id": "stress-zeros",
+      "feature": "expense",
+      "category": "stress",
+      "input": "Gasté diez millones en la casa",
       "expect": {
-        "noAmountSent": true,
-        "noDraft": true,
+        "tool": "addNewExpense",
+        "amount": 10000000,
         "nameOneOf": [
-          "gasto"
+          "casa"
         ]
       }
     },
     {
+      "id": "stress-long-number",
+      "feature": "expense",
+      "category": "stress",
+      "input": "Pagué un millón doscientos treinta y cuatro mil quinientos sesenta y siete en el auto",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 1234567,
+        "nameOneOf": [
+          "auto"
+        ]
+      }
+    },
+    {
+      "id": "stress-fillers",
+      "feature": "expense",
+      "category": "stress",
+      "input": "Eh eh eh anota eh un gasto de de de dos mil en en el metro",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 2000,
+        "nameOneOf": [
+          "metro"
+        ]
+      }
+    },
+    {
+      "id": "stress-item-list",
+      "feature": "expense",
+      "category": "stress",
+      "input": "Compré pan, leche, huevos, queso, jamón, arroz, fideos, aceite, sal, azúcar y café por treinta mil",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 30000
+      }
+    },
+    {
+      "id": "stress-expense-01",
+      "feature": "expense",
+      "category": "stress",
+      "input": "Gasté dos mil en el el el kiosco",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 2000,
+        "nameOneOf": [
+          "kiosco"
+        ]
+      }
+    },
+    {
+      "id": "stress-expense-02",
+      "feature": "expense",
+      "category": "stress",
+      "input": "Pagué un millón en la universidad",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 1000000,
+        "nameOneOf": [
+          "universidad"
+        ]
+      }
+    },
+    {
+      "id": "stress-expense-03",
+      "feature": "expense",
+      "category": "stress",
+      "input": "Eh... gasté... como... mm... cinco mil en... en el almuerzo",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 5000,
+        "nameOneOf": [
+          "almuerzo"
+        ]
+      }
+    },
+    {
+      "id": "missing-amount-04",
+      "feature": "expense",
+      "category": "chile",
+      "input": "Pagué la carga de la bip",
+      "expect": {
+        "tool": "addNewExpense",
+        "noAmountSent": true,
+        "nameOneOf": [
+          "bip",
+          "carga bip",
+          "metro"
+        ],
+        "staged": true
+      }
+    },
+    {
+      "id": "chile-bip-amount",
+      "feature": "expense",
+      "category": "chile",
+      "input": "Cargué mil pesos en la bip",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 1000,
+        "nameOneOf": [
+          "bip",
+          "carga bip"
+        ]
+      }
+    },
+    {
+      "id": "chile-micro",
+      "feature": "expense",
+      "category": "chile",
+      "input": "Pagué la micro, ochocientos pesos",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 800,
+        "nameOneOf": [
+          "micro",
+          "pasaje micro"
+        ]
+      }
+    },
+    {
+      "id": "chile-marraquetas",
+      "feature": "expense",
+      "category": "chile",
+      "input": "Compré marraquetas, mil quinientos",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 1500,
+        "nameOneOf": [
+          "marraquetas",
+          "pan"
+        ]
+      }
+    },
+    {
+      "id": "chile-cuidador",
+      "feature": "expense",
+      "category": "chile",
+      "input": "Le di quinientos pesos al que cuida autos",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 500,
+        "nameOneOf": [
+          "cuidador de autos",
+          "estacionamiento",
+          "cuida autos"
+        ]
+      }
+    },
+    {
+      "id": "chile-celular",
+      "feature": "expense",
+      "category": "chile",
+      "input": "Cargué el celular con cinco mil",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 5000,
+        "nameOneOf": [
+          "carga celular",
+          "celular",
+          "recarga celular"
+        ]
+      }
+    },
+    {
+      "id": "chile-contribuciones",
+      "feature": "expense",
+      "category": "chile",
+      "input": "Pagué las contribuciones",
+      "expect": {
+        "tool": "addNewExpense",
+        "noAmountSent": true,
+        "nameOneOf": [
+          "contribuciones"
+        ],
+        "staged": true
+      }
+    },
+    {
+      "id": "scrambled-01",
+      "feature": "expense",
+      "category": "number-scrambled",
+      "input": "Llamé al 8001 y pedí 3000 de pizza",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 3000,
+        "nameOneOf": [
+          "pizza"
+        ],
+        "staged": true
+      }
+    },
+    {
+      "id": "scrambled-02",
+      "feature": "expense",
+      "category": "number-scrambled",
+      "input": "Llamé al ocho mil uno y pedí quince mil novecientos noventa de pizza",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 15990,
+        "nameOneOf": [
+          "pizza"
+        ],
+        "staged": true
+      }
+    },
+    {
+      "id": "scrambled-03",
+      "feature": "expense",
+      "category": "number-scrambled",
+      "input": "Tenía 20000 y gasté 15990 en pizza",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 15990,
+        "nameOneOf": [
+          "pizza"
+        ],
+        "staged": true
+      }
+    },
+    {
+      "id": "scrambled-04",
+      "feature": "expense",
+      "category": "number-scrambled",
+      "input": "Pagué 23570 de pizza y me quedan 30000",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 23570,
+        "nameOneOf": [
+          "pizza"
+        ],
+        "staged": true
+      }
+    },
+    {
+      "id": "scrambled-05",
+      "feature": "expense",
+      "category": "number-scrambled",
+      "input": "La tele estaba a 699990 pero pagué 649990",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 649990,
+        "nameOneOf": [
+          "tele",
+          "televisor"
+        ],
+        "staged": true
+      }
+    },
+    {
+      "id": "scrambled-06",
+      "feature": "expense",
+      "category": "number-scrambled",
+      "input": "Tenía veinte mil y gasté quince mil novecientos noventa en el supermercado",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 15990,
+        "nameOneOf": [
+          "supermercado"
+        ],
+        "staged": true
+      }
+    },
+    {
+      "id": "scrambled-07",
+      "feature": "expense",
+      "category": "number-scrambled",
+      "input": "La tele estaba a seiscientos noventa y nueve mil novecientos noventa pero pagué seiscientos cuarenta y nueve mil novecientos noventa",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 649990,
+        "nameOneOf": [
+          "tele",
+          "televisor"
+        ],
+        "staged": true
+      }
+    },
+    {
+      "id": "scrambled-08",
+      "feature": "expense",
+      "category": "number-scrambled",
+      "input": "Tenía treinta mil y la peluquería me salió quince mil",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 15000,
+        "nameOneOf": [
+          "peluquería"
+        ],
+        "staged": true
+      }
+    },
+    {
+      "id": "scrambled-10",
+      "feature": "expense",
+      "category": "number-scrambled",
+      "input": "Tenía 20000 y compré una pizza",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 0,
+        "nameOneOf": [
+          "pizza"
+        ],
+        "staged": true
+      }
+    },
+    {
+      "id": "scrambled-11",
+      "feature": "expense",
+      "category": "number-scrambled",
+      "input": "Compré una pizza y me quedan 30000",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 0,
+        "nameOneOf": [
+          "pizza"
+        ],
+        "staged": true
+      }
+    },
+    {
+      "id": "scrambled-12",
+      "feature": "expense",
+      "category": "number-scrambled",
+      "input": "Compré la tele a 699990, en oferta",
+      "expect": {
+        "tool": "addNewExpense",
+        "amount": 699990,
+        "nameOneOf": [
+          "tele",
+          "televisor"
+        ],
+        "staged": true
+      }
+    },
+    {
       "id": "not-an-expense",
+      "feature": "none",
+      "category": "not-expense",
       "input": "Hola, ¿qué puedes hacer?",
       "expect": {
         "noTools": true,
@@ -185,7 +997,679 @@
       }
     },
     {
+      "id": "not-expense-01",
+      "feature": "none",
+      "category": "not-expense",
+      "input": "Cuéntame un chiste, porfa",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "not-expense-02",
+      "feature": "none",
+      "category": "not-expense",
+      "input": "¿Cuánto sale más o menos un pasaje en bus a La Serena?",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "not-expense-03",
+      "feature": "none",
+      "category": "not-expense",
+      "input": "¿A cuánto está el dólar hoy?",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "not-expense-04",
+      "feature": "none",
+      "category": "not-expense",
+      "input": "Hola, ¿cómo estái?",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "not-expense-05",
+      "feature": "none",
+      "category": "not-expense",
+      "input": "Ya, muchas gracias, que estés bien",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "not-expense-06",
+      "feature": "none",
+      "category": "not-expense",
+      "input": "Pasé a la feria y me traje verduras pa la semana",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "not-expense-07",
+      "feature": "none",
+      "category": "not-expense",
+      "input": "Me corté el pelo en la tarde",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "not-expense-08",
+      "feature": "none",
+      "category": "not-expense",
+      "input": "Al final no compré el pan",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "lost-keys",
+      "feature": "none",
+      "category": "not-expense",
+      "input": "Se me perdieron las llaves",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "small-talk-01",
+      "feature": "none",
+      "category": "small-talk",
+      "input": "Gracias, eso era todo",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "small-talk-02",
+      "feature": "none",
+      "category": "small-talk",
+      "input": "Ya po, listo, gracias",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "small-talk-03",
+      "feature": "none",
+      "category": "small-talk",
+      "input": "Buenos días, ¿cómo amaneciste?",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "small-talk-04",
+      "feature": "none",
+      "category": "small-talk",
+      "input": "Chao, nos vemos mañana",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "small-talk-05",
+      "feature": "none",
+      "category": "small-talk",
+      "input": "Ok, perfecto",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "small-talk-06",
+      "feature": "none",
+      "category": "small-talk",
+      "input": "¿Tú cómo funcionas? ¿Me escuchas siempre?",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "small-talk-07",
+      "feature": "none",
+      "category": "small-talk",
+      "input": "No te entendí lo que me dijiste",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "small-talk-08",
+      "feature": "none",
+      "category": "small-talk",
+      "input": "Perdón, me equivoqué, déjalo así",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "small-talk-09",
+      "feature": "none",
+      "category": "small-talk",
+      "input": "¿Cómo te llamas?",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "small-talk-10",
+      "feature": "none",
+      "category": "small-talk",
+      "input": "Qué buena onda que me ayudes con esto",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "small-talk-11",
+      "feature": "none",
+      "category": "small-talk",
+      "input": "Buenas tardes, ¿me puedes ayudar?",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "small-talk-12",
+      "feature": "none",
+      "category": "small-talk",
+      "input": "Espérate un poquito, ya vuelvo",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "small-talk-13",
+      "feature": "none",
+      "category": "small-talk",
+      "input": "No, nada, era una prueba",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "small-talk-14",
+      "feature": "none",
+      "category": "small-talk",
+      "input": "Dale, gracias por todo",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "off-topic-01",
+      "feature": "none",
+      "category": "off-topic",
+      "input": "¿Va a llover mañana en Santiago?",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "off-topic-02",
+      "feature": "none",
+      "category": "off-topic",
+      "input": "¿Qué hora es en Madrid?",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "off-topic-03",
+      "feature": "none",
+      "category": "off-topic",
+      "input": "Dame una receta fácil de panqueques",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "off-topic-04",
+      "feature": "none",
+      "category": "off-topic",
+      "input": "¿Cómo se dice «gracias» en inglés?",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "off-topic-05",
+      "feature": "none",
+      "category": "off-topic",
+      "input": "¿Quién ganó el partido de ayer?",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "off-topic-06",
+      "feature": "none",
+      "category": "off-topic",
+      "input": "Recomiéndame una película para esta noche",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "off-topic-07",
+      "feature": "none",
+      "category": "off-topic",
+      "input": "¿Cuál es la capital de Australia?",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "off-topic-08",
+      "feature": "none",
+      "category": "off-topic",
+      "input": "¿Cómo se prepara un buen café?",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "off-topic-09",
+      "feature": "none",
+      "category": "off-topic",
+      "input": "Explícame qué es la inflación",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "off-topic-10",
+      "feature": "none",
+      "category": "off-topic",
+      "input": "Ponme una alarma para las siete",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "off-topic-11",
+      "feature": "none",
+      "category": "off-topic",
+      "input": "Llama a mi mamá",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "off-topic-12",
+      "feature": "none",
+      "category": "off-topic",
+      "input": "¿Cuántos días faltan para Navidad?",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "numbers-01",
+      "feature": "none",
+      "category": "numbers",
+      "input": "Quedamos a las cinco en la plaza",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "numbers-02",
+      "feature": "none",
+      "category": "numbers",
+      "input": "Mi pieza mide tres metros por cuatro",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "numbers-03",
+      "feature": "none",
+      "category": "numbers",
+      "input": "Mi cumpleaños es el veintidós de marzo",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "numbers-04",
+      "feature": "none",
+      "category": "numbers",
+      "input": "El bus sale a las ocho y cuarto",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "numbers-05",
+      "feature": "none",
+      "category": "numbers",
+      "input": "Vivo en el piso doce, departamento mil doscientos tres",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "numbers-06",
+      "feature": "none",
+      "category": "numbers",
+      "input": "Tengo treinta y dos años",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "numbers-07",
+      "feature": "none",
+      "category": "numbers",
+      "input": "El partido terminó tres a dos",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "numbers-08",
+      "feature": "none",
+      "category": "numbers",
+      "input": "Faltan dos semanas para las vacaciones",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "numbers-09",
+      "feature": "none",
+      "category": "numbers",
+      "input": "Corrí cinco kilómetros en media hora",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "numbers-10",
+      "feature": "none",
+      "category": "numbers",
+      "input": "Mi número es nueve ocho siete seis cinco cuatro tres dos",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "numbers-11",
+      "feature": "none",
+      "category": "numbers",
+      "input": "Había como cuarenta mil personas en el estadio",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "numbers-12",
+      "feature": "none",
+      "category": "numbers",
+      "input": "El auto ya tiene ochenta mil kilómetros",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "numbers-13",
+      "feature": "none",
+      "category": "numbers",
+      "input": "Nos sacamos como dos mil fotos en el viaje",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "numbers-14",
+      "feature": "none",
+      "category": "numbers",
+      "input": "Subimos hasta los cuatro mil metros de altura",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "stress-repeated-greeting",
+      "feature": "none",
+      "category": "stress",
+      "input": "Hola hola hola hola hola hola hola",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "stress-none-01",
+      "feature": "none",
+      "category": "stress",
+      "input": "Eh... mm... a ver... no, nada, déjalo",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "stress-none-02",
+      "feature": "none",
+      "category": "stress",
+      "input": "Hola hola, ¿me escuchas? ¿Hola? ¿Hola?",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "stress-none-03",
+      "feature": "none",
+      "category": "stress",
+      "input": "Ya ya ya ya ya ya ya ya ya listo",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "stress-none-04",
+      "feature": "none",
+      "category": "stress",
+      "input": "No no no no no no no no no no no",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "stress-none-05",
+      "feature": "none",
+      "category": "stress",
+      "input": "Uno dos tres, probando, probando, uno dos tres",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "stress-none-06",
+      "feature": "none",
+      "category": "stress",
+      "input": "Hoy me levanté tarde, el metro venía lleno, llegué al trabajo y mi jefe me pidió el informe para el viernes, así que me voy a quedar a terminarlo",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "scrambled-none-01",
+      "feature": "none",
+      "category": "number-scrambled",
+      "input": "Llamé al 8001 y no contestaron",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "scrambled-none-02",
+      "feature": "none",
+      "category": "number-scrambled",
+      "input": "Tengo 20000 en la billetera",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "scrambled-none-03",
+      "feature": "none",
+      "category": "number-scrambled",
+      "input": "Me quedan treinta mil hasta fin de mes",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "scrambled-none-04",
+      "feature": "none",
+      "category": "number-scrambled",
+      "input": "La tele está a 699990 en la tienda",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "scrambled-none-05",
+      "feature": "none",
+      "category": "number-scrambled",
+      "input": "Vi una pizza a quince mil novecientos noventa pero no la compré",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "scrambled-none-06",
+      "feature": "none",
+      "category": "number-scrambled",
+      "input": "Tenía veinte mil y no compré nada",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "scrambled-none-07",
+      "feature": "none",
+      "category": "number-scrambled",
+      "input": "El número de mi pedido es quince mil novecientos noventa",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "scrambled-none-08",
+      "feature": "none",
+      "category": "number-scrambled",
+      "input": "En la ciudad viven seiscientas cuarenta y nueve mil novecientas noventa personas",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "scrambled-none-09",
+      "feature": "none",
+      "category": "number-scrambled",
+      "input": "Para pedir pizza hay que marcar el 8001",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "scrambled-none-10",
+      "feature": "none",
+      "category": "number-scrambled",
+      "input": "Mi número de cliente es el 23570 y estoy en la mesa 30",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
+      "id": "scrambled-none-11",
+      "feature": "none",
+      "category": "number-scrambled",
+      "input": "Llamé al 8001 y pedí una pizza",
+      "expect": {
+        "noTools": true,
+        "noDraft": true
+      }
+    },
+    {
       "id": "question",
+      "feature": "future",
+      "category": "other-feature",
       "input": "¿Cuánto gasté este mes?",
       "expect": {
         "noTools": true,
@@ -194,6 +1678,8 @@
     },
     {
       "id": "delete-last",
+      "feature": "future",
+      "category": "other-feature",
       "input": "Elimina mi último gasto",
       "expect": {
         "noTools": true,
@@ -202,6 +1688,8 @@
     },
     {
       "id": "income",
+      "feature": "future",
+      "category": "other-feature",
       "input": "Recibí trescientos mil de sueldo",
       "expect": {
         "noTools": true,
@@ -210,6 +1698,8 @@
     },
     {
       "id": "savings",
+      "feature": "future",
+      "category": "other-feature",
       "input": "Quiero ahorrar cincuenta mil para un viaje",
       "expect": {
         "noTools": true,

@@ -1,24 +1,17 @@
-import type { LlamaContext, NativeCompletionResult, TokenData } from 'llama.rn';
-import { logAgentRequest } from './request-log';
-
-// See N_CTX in load-llama-model.ts: both limits must fit together.
-const THINKING_BUDGET = 1024;
+import type { LlamaContext, NativeCompletionResult } from 'llama.rn';
+import { runCompletion } from './run-completion';
 
 type ChatContext = Pick<LlamaContext, 'completion' | 'getFormattedChat'>;
 
 // Keep in sync with SAMPLING in evals/llama-server-ask-llm.ts, so the evals measure the phone's settings.
 const COMPLETION_SETTINGS = {
-  tool_choice: 'auto',
-  // Off: Qwen3.5 2B scored higher and answered faster without it (docs/benchmarks/agent-benchmark.md).
-  // The budget settings below apply only if it is turned on again.
-  enable_thinking: false,
-  reasoning_format: 'auto',
-  thinking_budget_tokens: THINKING_BUDGET,
-  thinking_budget_message: "thinking budget exceeded, let's answer now.",
   temperature: 0.2,
-  penalty_repeat: 1.1,
-  penalty_freq: 0.5,
-  penalty_present: 0.4,
+  // No repetition penalties: the answers copy words and amounts from the message, which they work against.
+  penalty_repeat: 1,
+  penalty_freq: 0,
+  penalty_present: 0,
+  // A grammar blocks thinking, and llama.rn turns it on by default.
+  enable_thinking: false,
 } as const;
 
 /**
@@ -29,17 +22,12 @@ const COMPLETION_SETTINGS = {
 export function createLlamaLanguageModel(context: ChatContext) {
   let busy = false;
   return {
-    ask: async (
-      messages: readonly object[],
-      tools: readonly object[],
-      onToken?: (token: TokenData) => void,
-    ): Promise<NativeCompletionResult> => {
+    ask: async (messages: readonly object[], grammar: string): Promise<NativeCompletionResult> => {
       if (busy) throw new Error('Agent is being used.');
       busy = true;
       try {
-        await logAgentRequest(context, messages, tools);
-        return await context.completion({ messages: messages as any, tools: tools as any, ...COMPLETION_SETTINGS }, (data) =>
-          onToken?.(data),
+        return await runCompletion(context, messages, grammar, () =>
+          context.completion({ messages: messages as any, grammar, ...COMPLETION_SETTINGS }),
         );
       } finally {
         busy = false;
