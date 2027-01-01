@@ -28,3 +28,12 @@ The app's two calls, run by `npm run eval:agent` through the agent service: Qwen
 - **Better:** `large-number-02`, `lost-money`, `stolen-money`, `chile-cuidador` (0 to 3 runs each). `scrambled-12` passes 3 of 3, but its sentence changed.
 - **Worse:** `scrambled-02` (3 to 0, amount and name empty for an order placed by phone) and `scrambled-10` (3 to 0, "Tenía 20000 y compré una pizza" filled 20000).
 - **Time (desktop):** median 1.4 s, against 1.1 s; the cause was not checked.
+
+## Iteration 2: money they had, orders and lost things
+
+- **Changed (`src/features/agent/model.ts`, user approved the wording):**
+  - `EXPENSE_PROMPT`, amount: "the money they spent, gave, lost or had stolen, as written" is now "the money they spent, gave, lost or had stolen, or the price of what they ordered, as written"; "or the money they have left, doesn't count" is now "or money they had or have left, doesn't count".
+  - `ROUTER_PROMPT`: added the `other` example `'se me perdió el paraguas'` (`lost a thing, not money`).
+- **Reading the score:** `lost-keys` shares its frame with the new example, so passing it says little. The router change only moves routing and the expense changes only the fields, so a case's answers show which one moved it. The two expense changes aren't separated from each other: all three are in one run (Claude's proposal, approved by the user), against the one-variable rule.
+- **Command:** `npm run eval:agent`; before is iteration 1, compared on shared cases.
+- **Result:** not run yet.

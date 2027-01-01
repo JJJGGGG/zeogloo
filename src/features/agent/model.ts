@@ -79,6 +79,9 @@ Examples of other:
 - 'se me rompió la pantalla del celular'
 Reason: may cost money later, none mentioned yet
 Category: other
+- 'se me perdió el paraguas'
+Reason: lost a thing, not money
+Category: other
 - 'mi tía me mandó un pastel'
 Reason: received it, paid nothing
 Category: other
@@ -108,7 +111,7 @@ export function parseRoute(text: string): Route | null {
 
 // Never copy eval case sentences here either.
 export const EXPENSE_PROMPT = `The user reported money that is gone. Fill in how much and what for.
-- amount: the money they spent, gave, lost or had stolen, as written in the message. Leave it empty if they don't say how much. A count of things, or the money they have left, doesn't count.
+- amount: the money they spent, gave, lost or had stolen, or the price of what they ordered, as written in the message. Leave it empty if they don't say how much. A count of things, or money they had or have left, doesn't count.
 - name: what it went on or who got it, short, in their words. Leave it empty if they don't say.
 
 Examples:
