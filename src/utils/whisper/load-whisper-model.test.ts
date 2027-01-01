@@ -1,9 +1,9 @@
 import { WHISPER_MODEL_SIZE_BYTES } from '@/config/app-config';
 import { downloadFileIfNotExists } from '@/utils/files/file-tools';
-import { initWhisper } from 'whisper.rn';
+import { initParakeet } from 'whisper.rn';
 import { loadWhisperModel } from './load-whisper-model';
 
-jest.mock('whisper.rn', () => ({ initWhisper: jest.fn() }));
+jest.mock('whisper.rn', () => ({ initParakeet: jest.fn() }));
 jest.mock('expo-file-system', () => ({ File: class {}, Paths: {} }));
 // Only the download is faked, so the real size check runs.
 jest.mock('@/utils/files/file-tools', () => ({
@@ -17,7 +17,7 @@ function downloadedFile(size: number) {
   return file;
 }
 
-beforeEach(() => jest.mocked(initWhisper).mockReset());
+beforeEach(() => jest.mocked(initParakeet).mockReset());
 
 describe('loadWhisperModel', () => {
   it('loads a file that has the expected size', async () => {
@@ -25,7 +25,7 @@ describe('loadWhisperModel', () => {
 
     await loadWhisperModel(jest.fn());
 
-    expect(initWhisper).toHaveBeenCalledWith({ filePath: '/docs/model.bin' });
+    expect(initParakeet).toHaveBeenCalledWith({ filePath: '/docs/model.bin' });
   });
 
   it('deletes a file of another size and rejects it before loading', async () => {
@@ -34,6 +34,6 @@ describe('loadWhisperModel', () => {
     await expect(loadWhisperModel(jest.fn())).rejects.toThrow(`expected ${WHISPER_MODEL_SIZE_BYTES}`);
 
     expect(file.delete).toHaveBeenCalled();
-    expect(initWhisper).not.toHaveBeenCalled();
+    expect(initParakeet).not.toHaveBeenCalled();
   });
 });

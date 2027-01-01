@@ -11,9 +11,8 @@ export type Clip = {
   reference: string;
   durationMs: number;
   /**
-   * What the app produced on the phone when the clip was recorded. `language` is the one the phone
-   * decoded with; it can differ from the clip's if the app was set to the wrong language, and then
-   * the clip is left out of the parity check. The phone used whisper.rn's default threads.
+   * What the app produced on the phone when the clip was recorded, with the app's thread count. `language` is the
+   * app's setting then. Clips up to es-018 were recorded with ggml-small.
    */
   phone: { model: string; language: Language; transcript: string; transcribeMs: number };
   recordedAt: string;
