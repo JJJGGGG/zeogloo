@@ -12,39 +12,25 @@ describe('createLiveLog', () => {
   });
   afterEach(() => rmSync(dir, { recursive: true }));
 
-  it('writes one label for each run of pieces of a kind, and again after a new turn', () => {
+  it('writes one label for each answer', () => {
     const log = createLiveLog(file());
 
-    log.delta('thinking', 'uno ');
-    log.delta('thinking', 'dos');
-    log.delta('call', 'addNewExpense ');
-    log.turn([]);
-    log.delta('call', '{}');
+    log.delta('uno ');
+    log.delta('dos');
+    log.next();
+    log.delta('tres');
 
-    expect(readFileSync(file(), 'utf8')).toBe('\nTHINKING: uno dos\nCALL: addNewExpense \nCALL: {}');
+    expect(readFileSync(file(), 'utf8')).toBe('\nANSWER: uno dos\nANSWER: tres');
   });
 
   it('writes a line of its own, and labels the next piece again', () => {
     const log = createLiveLog(file());
 
-    log.delta('call', 'route ');
+    log.delta('expense');
     log.line('PASS (1.0 s)');
-    log.delta('call', 'route');
+    log.delta('other');
 
-    expect(readFileSync(file(), 'utf8')).toBe('\nCALL: route \nPASS (1.0 s)\nCALL: route');
-  });
-
-  it('shows what goes back after the message, with call arguments as written', () => {
-    const log = createLiveLog(file());
-
-    log.turn([
-      { role: 'system', content: 'S' },
-      { role: 'user', content: 'U' },
-      { role: 'assistant', content: '', tool_calls: [{ id: 'c', type: 'function', function: { name: 'addNewExpense', arguments: '{"name":"Pan"}' } }] },
-      { role: 'tool', content: 'error', tool_call_id: 'c' },
-    ]);
-
-    expect(readFileSync(file(), 'utf8')).toBe('\nSENT BACK (assistant):  [calls: addNewExpense {"name":"Pan"}]\nSENT BACK (tool): error');
+    expect(readFileSync(file(), 'utf8')).toBe('\nANSWER: expense\nPASS (1.0 s)\nANSWER: other');
   });
 
   it('ends a run with the reply, the card and why it failed', () => {

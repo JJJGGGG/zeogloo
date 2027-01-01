@@ -24,7 +24,7 @@ function describeError(err: unknown, t: Messages): string {
 function Transcript({ agent }: { agent: VoiceAgent }) {
   const t = useT();
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
-  const { chat, partialAnswer, confirmDraft, discardDraft, changeCard } = agent;
+  const { chat, confirmDraft, discardDraft, changeCard } = agent;
   const visible = chat.filter((item) => item.kind === 'draft' || isDisplayable(item.message));
 
   return (
@@ -56,7 +56,6 @@ function Transcript({ agent }: { agent: VoiceAgent }) {
           />
         ),
       )}
-      {partialAnswer ? <MessageBubble message={{ role: 'assistant', content: partialAnswer }} streaming /> : null}
     </ScrollView>
   );
 }

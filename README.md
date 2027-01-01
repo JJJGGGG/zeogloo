@@ -28,7 +28,7 @@ microphone
 Whisper (whisper.rn)            speech → text
    │  transcript
    ▼
-Qwen (llama.rn)                 text → a tool call that stages a draft expense
+Qwen (llama.rn)                 router: is it an expense? then: amount and name of a draft
    │  draft
    ▼
 Confirmation card               you review, edit and confirm
@@ -87,7 +87,7 @@ Android only for now.
 
 ### Agent evals
 
-The agent evals run the assistant's real prompt and tools against the same Qwen model on your computer and check the tool calls it makes. They need `llama-server` (from [llama.cpp](https://github.com/ggml-org/llama.cpp)) and the model file in `evals/models/`:
+The agent evals run the assistant's real prompts against the same Qwen model on your computer and check the draft it stages. They need `llama-server` (from [llama.cpp](https://github.com/ggml-org/llama.cpp)) and the model file in `evals/models/`:
 
 ```sh
 llama-server -m evals/models/<model>.gguf --jinja -c 4096 --port 8080   # in one terminal

@@ -1,4 +1,4 @@
-import type { AskLLM, Message } from '@/features/agent/model';
+import { type AskLLM, type Message, ROUTER_GRAMMAR } from '@/features/agent/model';
 
 /** The nth request the fake model received; fails the test with a clear message when there was none. */
 export function requestAt<T>(requests: T[], n: number): T {
@@ -7,38 +7,29 @@ export function requestAt<T>(requests: T[], n: number): T {
   return request;
 }
 
-type ScriptedCall = { name: string; arguments: unknown; id?: string };
-export type ScriptedTurn = { text?: string; toolCalls?: ScriptedCall[] };
-
-/**
- * A fake askLLM that replays scripted turns and records every request,
- * so tests can assert on exactly what the model would have been sent.
- */
-export function scriptedLLM(turns: ScriptedTurn[]) {
-  const requests: { messages: Message[]; toolNames: string[] }[] = [];
-  let i = 0;
-
-  const askLLM = jest.fn(async (messages: Message[], tools: readonly any[]) => {
-    requests.push({
-      messages: structuredClone(messages),
-      toolNames: tools.map((t) => t.function.name),
-    });
-    const turn = turns[Math.min(i++, turns.length - 1)];
-    if (!turn) throw new Error('scriptedLLM needs at least one turn');
-    return {
-      text: turn.text ?? '',
-      tool_calls: turn.toolCalls?.map((c) => ({
-        id: c.id,
-        type: 'function' as const,
-        function: { name: c.name, arguments: c.arguments },
-      })),
-    } as any;
+/** A fake askLLM that answers by the request's grammar and records every request. */
+function fakeLLM(answer: (grammar: string) => string) {
+  const requests: { messages: Message[]; grammar: string }[] = [];
+  const askLLM = jest.fn(async (messages: Message[], grammar: string) => {
+    requests.push({ messages: structuredClone(messages), grammar });
+    return { text: answer(grammar) };
   }) as jest.Mock & AskLLM;
-
   return { askLLM, requests };
 }
 
-/** A scripted turn where the model calls addNewExpense with these arguments. */
-export function addNewExpenseTurn(args: object, id = 'c'): ScriptedTurn {
-  return { toolCalls: [{ id, name: 'addNewExpense', arguments: JSON.stringify(args) }] };
+type Filled = { name?: string; amount?: string };
+
+// An empty value has no space after its colon, as the grammar writes it.
+const line = (field: string, value = '') => (value ? `${field}: ${value}` : `${field}:`);
+
+/** Routes every message to the expense agent, which answers with these values. */
+export function expenseLLM({ name, amount }: Filled = {}) {
+  return fakeLLM((grammar) =>
+    grammar === ROUTER_GRAMMAR ? 'Reason: paid\nCategory: expense' : `${line('amount', amount)}\n${line('name', name)}`,
+  );
+}
+
+/** Routes every message away from the expense agent. */
+export function otherLLM() {
+  return fakeLLM(() => 'Reason: a greeting\nCategory: other');
 }

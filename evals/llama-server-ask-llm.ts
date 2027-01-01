@@ -1,18 +1,18 @@
-import type { AskLLM, Message, ToolDefinition } from '@/features/agent/model';
-import { type OnDelta, readStreamedMessage } from './llama-stream';
+// The app's language model on a desktop llama-server, for the evals.
+import type { AskLLM } from '@/features/agent/model';
+import { type OnDelta, readStreamedText } from './llama-stream';
 
-// askLLM backed by llama.cpp's `llama-server --jinja`. llama.rn wraps the same llama.cpp
-// chat-template + tool-call parser, so the model sees the same prompt as on the phone.
-// Keep the sampling settings in sync with COMPLETION_SETTINGS in src/utils/llama/llama-language-model.ts.
+// Keep in sync with COMPLETION_SETTINGS in src/utils/llama/llama-language-model.ts, so the evals measure the
+// phone's settings.
 export const SAMPLING = {
   temperature: 0.2,
-  repeat_penalty: 1.05,
-  frequency_penalty: 0.25,
-  presence_penalty: 0.2,
-};
+  repeat_penalty: 1,
+  frequency_penalty: 0,
+  presence_penalty: 0,
+} as const;
 
 // The three repetition penalties, which the eval can override per run (`--repeat-penalty` and the like).
-export type Penalties = Pick<typeof SAMPLING, 'repeat_penalty' | 'frequency_penalty' | 'presence_penalty'>;
+export type Penalties = Record<'repeat_penalty' | 'frequency_penalty' | 'presence_penalty', number>;
 
 type PenaltyFlags = { repeat?: string; frequency?: string; presence?: string };
 
@@ -42,83 +42,32 @@ export function describePenalties(penalties: Partial<Penalties>): string {
 
 export type AskOptions = {
   seed?: number;
-  thinking?: boolean;
   // Eval-only experiment: values that replace the phone's penalties for this run.
   penalties?: Partial<Penalties>;
-  // Eval-only experiments (Phase 7, thinking on Qwen3); the phone does neither.
-  // `stripThink`: drop earlier steps' <think> blocks from the history before sending.
-  stripThink?: boolean;
-  // `thinkAfterStage: false`: no thinking on the step right after addNewExpense staged a draft.
-  thinkAfterStage?: boolean;
   // Watching a run live: the answer is streamed and each piece handed on. The result is the same.
   onDelta?: OnDelta;
-  // The history as this request sends it, after any stripping.
-  onSend?: (messages: Message[]) => void;
 };
 
-// Keep in sync with NO_PENALTIES in src/utils/llama/llama-language-model.ts.
-export const NO_PENALTIES: Penalties = { repeat_penalty: 1, frequency_penalty: 0, presence_penalty: 0 };
-
-const THINK_BLOCK = /<think>[\s\S]*?<\/think>\s*/g;
-
-function stagedLastStep(messages: Message[]): boolean {
-  const last = messages[messages.length - 1];
-  return last?.role === 'tool' && typeof last.content === 'string' && last.content.includes('pending_user_confirmation');
-}
-
-// `thinking`, or the agent asking for it on one call, goes to the chat template as `enable_thinking`,
-// which is sent as false too, so a thinking model never thinks unless asked. The phone's thinking budget can't be sent per
-// request: llama-server takes it as a server flag (`--reasoning-budget`, see evals/README.md).
-export function llamaServerAskLLM(baseUrl: string, { seed, thinking = false, penalties = {}, stripThink = false, thinkAfterStage = true, onDelta, onSend }: AskOptions = {}): AskLLM {
-  return async (messages: Message[], tools: readonly ToolDefinition[], _onToken, options) => {
-    const sent = stripThink
-      ? messages.map((m) => (m.role === 'assistant' && typeof m.content === 'string' ? { ...m, content: m.content.replace(THINK_BLOCK, '') } : m))
-      : messages;
-    onSend?.(sent);
-    const bound = options?.grammar;
-    const enableThinking = options?.thinking || (thinking && (thinkAfterStage || !stagedLastStep(messages)));
+export function llamaServerAskLLM(baseUrl: string, { seed, penalties = {}, onDelta }: AskOptions = {}): AskLLM {
+  return async (messages, grammar) => {
     const res = await fetch(`${baseUrl}/v1/chat/completions`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        messages: sent.map(toOpenAIMessage),
-        ...(bound ? { grammar: bound } : { tools, tool_choice: 'auto' }),
+        messages,
+        grammar,
         seed,
-        chat_template_kwargs: { enable_thinking: enableThinking },
+        // As on the phone: a grammar blocks thinking.
+        chat_template_kwargs: { enable_thinking: false },
         ...SAMPLING,
-        // As on the phone, a grammar-bound answer has no penalties; a run's own flags still win.
-        ...(bound ? NO_PENALTIES : {}),
         ...penalties,
         stream: onDelta !== undefined,
       }),
     });
     if (!res.ok) throw new Error(`llama-server ${res.status}: ${await res.text()}`);
 
-    const msg = onDelta ? await readStreamedMessage(res.body!, onDelta) : ((await res.json()).choices?.[0]?.message ?? {});
-    const reasoning = msg.reasoning_content ? `<think>${msg.reasoning_content}</think>` : '';
-    return {
-      text: `${reasoning}${msg.content ?? ''}`,
-      tool_calls: msg.tool_calls?.map((c: any) => ({
-        id: c.id,
-        type: 'function',
-        function: { name: c.function.name, arguments: c.function.arguments },
-      })),
-    } as any;
-  };
-}
-
-// The OpenAI API wants tool-call arguments as a JSON string.
-function toOpenAIMessage(m: Message) {
-  if (!m.tool_calls?.length) return m;
-  return {
-    ...m,
-    tool_calls: m.tool_calls.map((c) => ({
-      ...c,
-      function: {
-        name: c.function.name,
-        arguments: typeof c.function.arguments === 'string' ? c.function.arguments : JSON.stringify(c.function.arguments),
-      },
-    })),
+    if (onDelta) return { text: await readStreamedText(res.body!, onDelta) };
+    return { text: (await res.json()).choices?.[0]?.message?.content ?? '' };
   };
 }
 

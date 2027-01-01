@@ -42,7 +42,7 @@ export type MovementDay = { date: string; movements: Movement[] };
 export const MovementFieldsSchema = z.object({
   name: z.string().min(2),
   category: z.string(),
-  // Whole pesos as a number: text is parsed before it gets here (parseAmount, normalizeModelAmount).
+  // Whole pesos as a number: text is parsed before it gets here (parseAmount).
   amount: z.number().int().positive(),
   type: z.enum(MOVEMENT_TYPES),
   date: z.iso.date(),

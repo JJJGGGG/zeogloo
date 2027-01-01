@@ -61,7 +61,7 @@ When the normal app has no adapter to swap, a small seam goes in `src/utils/` fi
 
 ## Variants
 
-- **`bench`:** records clips for the Whisper benchmark (`docs/benchmarks/whisper-benchmark.md`). The transcription tap saves each recording and its transcription, and a stub language model skips the agent: it replies "Bench build: clip saved, agent skipped." with no tool call, so no draft locks the next recording. A failed save shows the normal error banner. Replaced `EXPO_PUBLIC_WHISPER_BENCHMARK_RECORDING`.
-- **`agent-log`:** logs the tool definitions and the full formatted prompt (chat template + tools) of each agent call, with the agent otherwise normal. Replaced `EXPO_PUBLIC_LOG_AGENT_TOOLS` and `EXPO_PUBLIC_LOG_AGENT_PROMPT`. It is separate from `bench` because `bench` skips the agent, so its logs would never print there.
+- **`bench`:** records clips for the Whisper benchmark (`docs/benchmarks/whisper-benchmark.md`). The transcription tap saves each recording and its transcription, and a stub language model skips the agent: every message gets the fixed "not an expense" reply ("No te puedo ayudar con eso."), so no draft locks the next recording. A failed save shows the normal error banner. Replaced `EXPO_PUBLIC_WHISPER_BENCHMARK_RECORDING`.
+- **`agent-log`:** logs the grammar and the full formatted prompt (chat template) of each agent call, with the agent otherwise normal. Replaced `EXPO_PUBLIC_LOG_AGENT_TOOLS` and `EXPO_PUBLIC_LOG_AGENT_PROMPT`. It is separate from `bench` because `bench` skips the agent, so its logs would never print there.
 - **`e2e`** (planned): Maestro fakes.
 - **`storybook`** (planned): a lookbook of the design system, swapping the app entry. Approved as a dev-only view (see `.claude/rules/dev-tooling.md`).

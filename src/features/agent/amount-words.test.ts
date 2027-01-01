@@ -1,52 +1,37 @@
-import { amountFromWords } from './amount-words';
+import { numbersIn } from './amount-words';
 
-describe('amountFromWords', () => {
+const values = (message: string, language: 'es' | 'en' = 'es') => numbersIn(message, language).map((number) => number.value);
+
+describe('numbersIn', () => {
   it.each([
-    ['veinticinco mil novecientos noventa', 25990],
-    ['seiscientos cuarenta y nueve mil novecientos noventa', 649990],
-    ['ochocientos mil', 800000],
-    ['trescientos doce mil', 312000],
-    ['diecisiete mil novecientos cincuenta', 17950],
-    ['un millón doscientos mil', 1200000],
-    ['dos millones quinientos mil', 2500000],
-    ['cien mil', 100000],
-    ['mil', 1000],
-    ['  tres mil quinientos ', 3500],
-  ])('reads %j in Spanish as %d', (text, expected) => {
-    expect(amountFromWords(text, 'es')).toBe(expected);
+    ['compré una polera en doce mil novecientos noventa', [12990]],
+    ['me cobraron un millón doscientos mil', [1200000]],
+    ['tres manzanas por mil quinientos', [3, 1500]],
+    ['pagué 649990 por la tele', [649990]],
+    ['compré un helado', []],
+  ])('finds the numbers of %j', (message, numbers) => {
+    expect(values(message)).toEqual(numbers);
   });
 
   it.each([
-    ['un millón y medio', 1500000],
-    ['millón y medio', 1500000],
-    ['Un Millon y medio', 1500000],
-    ['dos millones y medio', 2500000],
-  ])('adds the half in %j', (text, expected) => {
-    expect(amountFromWords(text, 'es')).toBe(expected);
+    ['compré un helado y una bebida', []],
+    ['me quedó un peso', [1]],
+    ['gasté 23.500 en la feria', [23500]],
+    ['pagué 9,000 por el taxi', [9000]],
+    ['gasté millón y medio', [1500000]],
+  ])('reads %j as %j', (message, numbers) => {
+    expect(values(message)).toEqual(numbers);
+  });
+
+  it('reads English number words', () => {
+    expect(values('I paid eight hundred thousand', 'en')).toEqual([800000]);
   });
 
   it.each([
-    ['six hundred forty-nine thousand nine hundred ninety', 649990],
-    ['eight hundred thousand', 800000],
-    ['a hundred and twenty thousand', 120000],
-    ['one thousand two hundred', 1200],
-  ])('reads %j in English as %d', (text, expected) => {
-    expect(amountFromWords(text, 'en')).toBe(expected);
-  });
-
-  it.each([
-    'tres lucas',
-    'dos mil quinientos con cincuenta',
-    'nueve mil pesos con cincuenta',
-    'compré pan por tres mil',
-    'tres mil y cuatro mil',
-    'pan',
-    '',
-  ])('rejects %j in Spanish', (text) => {
-    expect(amountFromWords(text, 'es')).toBeUndefined();
-  });
-
-  it('rejects a fraction in English', () => {
-    expect(amountFromWords('two and a half million', 'en')).toBeUndefined();
+    ['pagué 396.098 en la tele', '396.098'],
+    ['gasté millón y medio', 'millón y medio'],
+    ['gasté 20 mil', '20 mil'],
+  ])('gives the text the message used for %j', (message, text) => {
+    expect(numbersIn(message, 'es').map((number) => number.text)).toEqual([expect.stringContaining(text)]);
   });
 });

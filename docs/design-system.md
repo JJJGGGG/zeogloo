@@ -162,7 +162,7 @@ Each state change is announced to screen readers (live region or announce).
   - The setting persists in kv-store (`src/utils/settings/mask-setting.ts`, exposed by `useMaskSetting()` in `src/hooks/use-mask-setting.tsx`). The default is off.
 
 ### Confirmation flow
-1. **Draft instead of insert:** when the agent calls `addNewExpense`, the app stages a **draft** instead of inserting it. The chat shows a `ConfirmationCard` (elevation.2, radius.lg) titled "Revisa antes de guardar".
+1. **Draft instead of insert:** when the agent reads an expense, the app stages a **draft** instead of inserting it. The chat shows a `ConfirmationCard` (elevation.2, radius.lg) titled "Revisa antes de guardar".
 2. **Card contents:**
    - The amount in type.display, never masked (the user is reviewing what they just dictated).
    - Name, category chip and a formatted date as rows that can each be edited.

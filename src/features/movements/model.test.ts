@@ -29,7 +29,7 @@ describe('MovementFieldsSchema', () => {
     expect(MovementFieldsSchema.parse(valid)).toEqual(valid);
   });
 
-  // Text is parsed before saving (parseAmount, normalizeModelAmount), so the schema takes numbers only.
+  // Text is parsed before saving (parseAmount), so the schema takes numbers only.
   it.each(['4500', '4.500', '', 0, -0, -4500, -4500.5, NaN, Infinity, null, undefined, true, false, [], ['']])(
     'rejects amount %p',
     (amount) => {

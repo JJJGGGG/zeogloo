@@ -72,7 +72,7 @@ npm run eval:whisper      → whisper-cli with the app's padding and options →
 1. Start the dev server with the `bench` build variant, `npm run start:bench` (see
    `docs/build-variants.md`), and open the debug build already on the phone; no native rebuild is
    needed. Each recording is transcribed and saved in `files/whisper-clips/` on the phone: the
-   transcript shows as your message and the reply is "Bench build: clip saved, agent skipped."
+   transcript shows as your message and the reply is "No te puedo ayudar con eso."
    (the agent is off). A failed save shows the error banner instead.
 2. Choose the language in the drawer, then record each phrase with the normal button.
    Conditions as in real use: phone held normally, quiet room, normal speed.

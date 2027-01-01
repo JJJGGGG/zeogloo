@@ -33,29 +33,24 @@ describe('describePenalties', () => {
 });
 
 describe('llamaServerAskLLM', () => {
-  it('turns thinking on for a call that asks for it', async () => {
-    const fetchSpy = jest.spyOn(globalThis, 'fetch').mockImplementation(async () => ({ ok: true, json: async () => ({ choices: [] }) }) as any);
-    const ask = llamaServerAskLLM('http://server');
+  it('sends the messages and the grammar with the phone settings, and returns the text', async () => {
+    const answer = { choices: [{ message: { content: 'Category: other' } }] };
+    const fetchSpy = jest.spyOn(globalThis, 'fetch').mockImplementation(async () => ({ ok: true, json: async () => answer }) as any);
+    const messages = [{ role: 'user', content: 'hola' }] as const;
 
-    await ask([], [], undefined, { thinking: true });
-    await ask([], []);
+    await expect(llamaServerAskLLM('http://server', { seed: 7 })([...messages], 'root ::= "a"')).resolves.toEqual({ text: 'Category: other' });
 
-    const sent = fetchSpy.mock.calls.map(([, init]) => JSON.parse(init!.body as string).chat_template_kwargs.enable_thinking);
-    expect(sent).toEqual([true, false]);
-    fetchSpy.mockRestore();
-  });
-});
-
-describe('grammar', () => {
-  it('is sent in place of the tools, without repetition penalties', async () => {
-    const fetchSpy = jest.spyOn(globalThis, 'fetch').mockImplementation(async () => ({ ok: true, json: async () => ({ choices: [] }) }) as any);
-
-    await llamaServerAskLLM('http://server')([], [], undefined, { grammar: 'root ::= "a"' });
-
-    const body = JSON.parse(fetchSpy.mock.calls[0]![1]!.body as string);
-    expect(body).toMatchObject({ grammar: 'root ::= "a"', repeat_penalty: 1, frequency_penalty: 0, presence_penalty: 0 });
-    expect(body).not.toHaveProperty('tools');
-    expect(body).not.toHaveProperty('tool_choice');
+    expect(JSON.parse(fetchSpy.mock.calls[0]![1]!.body as string)).toEqual({
+      messages,
+      grammar: 'root ::= "a"',
+      seed: 7,
+      chat_template_kwargs: { enable_thinking: false },
+      temperature: 0.2,
+      repeat_penalty: 1,
+      frequency_penalty: 0,
+      presence_penalty: 0,
+      stream: false,
+    });
     fetchSpy.mockRestore();
   });
 });

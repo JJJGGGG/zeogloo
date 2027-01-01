@@ -10,10 +10,9 @@ export type BusyPhase = Exclude<AgentPhase, 'listening'>;
  */
 function useChatSessionState() {
   const [chat, setChat] = useState<ChatItem[]>([]);
-  const [partialAnswer, setPartialAnswer] = useState('');
   const [busyPhase, setBusyPhase] = useState<BusyPhase>('idle');
   const [error, setError] = useState<unknown>(null);
-  return { chat, setChat, partialAnswer, setPartialAnswer, busyPhase, setBusyPhase, error, setError };
+  return { chat, setChat, busyPhase, setBusyPhase, error, setError };
 }
 
 const ChatSessionContext = createContext<ReturnType<typeof useChatSessionState> | undefined>(undefined);

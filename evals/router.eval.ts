@@ -10,7 +10,7 @@ import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { formatScoreTable, median, scoreRows } from './agent-report';
 import { createLiveLog, type LiveLog } from './live-log';
-import { llamaServerAskLLM, loadedModel, NO_PENALTIES, SAMPLING } from './llama-server-ask-llm';
+import { llamaServerAskLLM, loadedModel, SAMPLING } from './llama-server-ask-llm';
 import { expectedCategory } from './router';
 
 type Case = { id: string; feature: string; category: string; input: string };
@@ -38,7 +38,7 @@ async function route(input: string, seed: number, live?: LiveLog) {
   ] as const;
   const started = Date.now();
   try {
-    const reply = await ask([...messages], [], undefined, { grammar: ROUTER_GRAMMAR });
+    const reply = await ask([...messages], ROUTER_GRAMMAR);
     return { chosen: parseRoute(reply.text), reply, ms: Date.now() - started };
   } catch (err) {
     return { chosen: null, error: err instanceof Error ? err.message : String(err), ms: Date.now() - started };
@@ -78,7 +78,7 @@ async function main() {
 
   const times = report.flatMap((c) => c.results.map((r) => r.ms));
   const file = join(dir, `router-${new Date().toISOString().replace(/[:.]/g, '-')}.json`);
-  writeFileSync(file, JSON.stringify({ model, sampling: { ...SAMPLING, ...NO_PENALTIES }, prompt: ROUTER_PROMPT, grammar: ROUTER_GRAMMAR, runs, cases: report }, null, 2));
+  writeFileSync(file, JSON.stringify({ model, sampling: SAMPLING, prompt: ROUTER_PROMPT, grammar: ROUTER_GRAMMAR, runs, cases: report }, null, 2));
 
   console.log(`\n${formatScoreTable(scoreRows(report))}`);
   console.log(`\nMedian time per choice (desktop): ${median(times)} ms`);

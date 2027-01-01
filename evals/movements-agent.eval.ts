@@ -1,21 +1,15 @@
 /**
- * Real-model eval for the movements agent. Runs each case through the app's own
- * runAgent + prompt + tool functions against llama-server, and scores what the model did.
+ * Real-model eval for the voice agent. Runs each case through the app's own service (router, then the expense
+ * agent) against llama-server, with the case's message in place of Whisper's transcript, and scores the draft.
  *
- *   npm run eval:agent -- [--runs 3] [--only id1,id2] [--thinking] [--strip-think] [--no-think-after-stage] [--live] [--repeat-penalty 1.05] [--frequency-penalty 0.25] [--presence-penalty 0.2] [--url http://127.0.0.1:8080]
+ *   npm run eval:agent -- [--runs 3] [--only id1,id2] [--live] [--repeat-penalty 1.05] [--frequency-penalty 0.25] [--presence-penalty 0.2] [--url http://127.0.0.1:8080]
  */
-import { runAgent } from '@/features/agent/service';
-import {
-  buildMovementsAgentTools,
-  buildMovementsSystemPrompt,
-  createMovementsToolFunctions,
-  DraftValues,
-  visibleContent,
-} from '@/features/agent/model';
+import type { AskLLM, DraftValues } from '@/features/agent/model';
+import { createAgentService } from '@/features/agent/service';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
-import { checkRun, type Expect, runWarnings, type ToolCall } from './agent-checks';
+import { checkRun, type Expect, runWarnings } from './agent-checks';
 import { formatScoreTable, inputExpectHash, median, placementHash, scoreRows } from './agent-report';
 import { createLiveLog, type LiveLog } from './live-log';
 import { describePenalties, llamaServerAskLLM, loadedModel, parsePenaltyFlags, SAMPLING } from './llama-server-ask-llm';
@@ -37,12 +31,9 @@ const { values: args } = parseArgs({
   options: {
     runs: { type: 'string', default: '3' },
     only: { type: 'string' },
-    thinking: { type: 'boolean', default: false },
     'repeat-penalty': { type: 'string' },
     'frequency-penalty': { type: 'string' },
     'presence-penalty': { type: 'string' },
-    'strip-think': { type: 'boolean', default: false },
-    'no-think-after-stage': { type: 'boolean', default: false },
     live: { type: 'boolean', default: false },
     url: { type: 'string', default: process.env.LLAMA_SERVER_URL ?? 'http://127.0.0.1:8080' },
   },
@@ -66,117 +57,48 @@ for (const c of suite.cases) {
   if (!categories.includes(c.category)) throw new Error(`${c.id}: category of ${c.feature} must be one of ${categories.join(', ')}`);
 }
 
-// Same estimate as the budget test in src/features/agent/model.test.ts.
-const estimateTokens = (chars: number) => Math.round(chars / 4);
-
 const short = (text: string, max = 90) => {
   const oneLine = text.replace(/\s+/g, ' ').trim();
   return oneLine.length > max ? `${oneLine.slice(0, max)}…` : oneLine;
 };
 
-// One tool call in plain words: "addNewExpense staged a draft", "addNewExpense REJECTED (amount missing)".
-function describeToolCall({ name, args, result }: ToolCall): string {
-  if (!result.startsWith('threw: ')) return `${name} staged a draft`;
-  const raw = result.slice('threw: '.length);
-  let parsed: any;
-  try {
-    parsed = JSON.parse(raw);
-  } catch {
-    return `${name} FAILED (${short(raw, 60)})`;
-  }
-  if (parsed?.status === 'error' && parsed.errors) {
-    const given = (args ?? {}) as Record<string, unknown>;
-    const fields = Object.keys(parsed.errors).map((f) =>
-      given[f] === undefined ? `${f} missing` : `${f}=${JSON.stringify(given[f])} invalid`);
-    return `${name} REJECTED (${fields.join(', ') || 'invalid arguments'})`;
-  }
-  return `${name} FAILED (${short(raw, 60)})`;
-}
-
-// Wraps each tool function so every call's arguments and result are pushed to `log`.
-function recordToolCalls<F extends Record<string, (args: any) => Promise<string>>>(fns: F, log: ToolCall[]): F {
-  const wrapped: Record<string, (args: any) => Promise<string>> = {};
-  for (const [name, fn] of Object.entries(fns)) {
-    wrapped[name] = async (toolArgs) => {
-      try {
-        const result = await fn(toolArgs);
-        log.push({ name, args: toolArgs, result });
-        return result;
-      } catch (err) {
-        log.push({ name, args: toolArgs, result: `threw: ${err instanceof Error ? err.message : String(err)}` });
-        throw err;
-      }
-    };
-  }
-  return wrapped as F;
-}
-
-// Counts every request the agent loop sends to the model.
-function countingAsk<F extends (...a: any[]) => Promise<any>>(ask: F, onAsk: () => void): F {
-  return ((...a: Parameters<F>) => {
-    onAsk();
-    return ask(...a);
-  }) as F;
+// Keeps every answer the model gave, even if the run fails later.
+function recordingAsk(ask: AskLLM, answers: string[], live?: LiveLog): AskLLM {
+  return async (messages, grammar) => {
+    live?.next();
+    const result = await ask(messages, grammar);
+    answers.push(result.text);
+    return result;
+  };
 }
 
 // One model run for the case's single user message.
 async function runCase(c: Case, seed: number, live?: LiveLog) {
-  const systemPrompt = buildMovementsSystemPrompt(LANGUAGE);
-  const tools = buildMovementsAgentTools(LANGUAGE);
-  const promptTokens = estimateTokens(systemPrompt.length + JSON.stringify(tools).length);
-  const stagedThisRun: DraftValues[] = [];
-  const toolsCalled: string[] = [];
-  // Every call the model made, with its arguments and result, kept even if the run fails
-  // later (e.g. at the step limit). Calls runAgent couldn't parse or route never reach a
-  // tool function, so they show up only in `toolsCalled`.
-  const toolCalls: ToolCall[] = [];
-  const toolFunctions = recordToolCalls(
-    createMovementsToolFunctions({
-      stageDraft: (v) => stagedThisRun.push(v),
-      getToday: () => suite.today,
-      language: LANGUAGE,
-      message: c.input,
-    }),
-    toolCalls,
-  );
+  // The router's answer, then the expense agent's when the router sent the message to it.
+  const answers: string[] = [];
+  const ask = llamaServerAskLLM(args.url!, { seed, penalties, onDelta: live?.delta });
+  const service = createAgentService({
+    speechToText: { transcribe: async (_audio, language) => ({ text: c.input, language, model: 'eval', ms: 0 }) },
+    languageModel: { ask: recordingAsk(ask, answers, live) },
+    today: () => suite.today,
+    language: () => LANGUAGE,
+  });
   live?.start(`${c.feature}/${c.category}  ${c.id}, seed ${seed}`, c.input);
 
   const started = Date.now();
-  let turns = 0; // times the model was asked in this run
-  let text = '';
+  let reply = '';
+  let staged: DraftValues | undefined;
   let error: string | undefined;
   try {
-    const result = await runAgent(
-      { systemPrompt, tools, toolFunctions },
-      c.input,
-      {
-        askLLM: countingAsk(
-          llamaServerAskLLM(args.url!, {
-            seed,
-            thinking: args.thinking,
-            penalties,
-            stripThink: args['strip-think'],
-            thinkAfterStage: !args['no-think-after-stage'],
-            onDelta: live?.delta,
-            onSend: live?.turn,
-          }),
-          () => turns++,
-        ),
-      },
-    );
-    text = result.text;
-    for (const m of result.messages) for (const call of m.tool_calls ?? []) toolsCalled.push(call.function.name);
+    ({ reply, draft: staged } = await service.interpret(new ArrayBuffer(0)));
   } catch (err) {
     error = err instanceof Error ? err.message : String(err);
-    for (const call of toolCalls) toolsCalled.push(call.name);
   }
 
-  const staged = stagedThisRun.at(-1);
-  const reply = visibleContent(text);
-  const checks = checkRun(c.expect, { error, toolsCalled, toolCalls, staged, reply, language: LANGUAGE });
-  const warnings = runWarnings(c.expect, { toolCalls, staged });
+  const checks = checkRun(c.expect, { error, staged, reply });
+  const warnings = runWarnings(c.expect, staged);
   live?.end(checks, { reply, staged, error, seconds: (Date.now() - started) / 1000 });
-  return { pass: checks.every((ch) => ch.pass), checks, warnings, toolsCalled, toolCalls, staged, reply, rawAnswer: text, promptTokens, turns, ms: Date.now() - started };
+  return { pass: checks.every((ch) => ch.pass), checks, warnings, staged, reply, answers, ms: Date.now() - started };
 }
 
 async function main() {
@@ -188,12 +110,11 @@ async function main() {
     console.error(`llama-server is not reachable at ${args.url}. See evals/README.md.`);
     process.exit(1);
   }
-  const thinking = args.thinking ? 'on' : 'on retries only';
-  const settings = `${model}, thinking ${thinking}${describePenalties(penalties)}${args['strip-think'] ? ', strip think' : ''}${args['no-think-after-stage'] ? ', no think after stage' : ''}`;
+  const settings = `${model}${describePenalties(penalties)}`;
 
   console.log(`Running ${cases.length} cases, ${runs} times each, against ${args.url}`);
   console.log(`Model: ${settings}`);
-  console.log('A case passes a run only if every check passes. Failed runs list what the model did and what went wrong.\n');
+  console.log('A case passes a run only if every check passes. Failed runs list what the model answered and what went wrong.\n');
   const dir = join(__dirname, 'results');
   mkdirSync(dir, { recursive: true });
   const live = args.live ? createLiveLog(join(dir, 'live.log')) : undefined;
@@ -209,25 +130,21 @@ async function main() {
     tally.passed += ok;
     tally.total += runs;
     times.push(...results.map((r) => r.ms));
-    const maxTokens = Math.max(...results.map((r) => r.promptTokens));
 
     const mark = ok === runs ? '✓ PASS ' : ok === 0 ? '✗ FAIL ' : '~ FLAKY';
     const avgSeconds = results.reduce((sum, res) => sum + res.ms, 0) / runs / 1000;
-    const avgTurns = results.reduce((sum, res) => sum + res.turns, 0) / runs;
-    console.log(`${mark} ${c.feature}/${c.category}  ${c.id}: ${ok} of ${runs} runs passed (avg ${avgSeconds.toFixed(1)} s, ${avgTurns.toFixed(1)} turns per run)`);
+    console.log(`${mark} ${c.feature}/${c.category}  ${c.id}: ${ok} of ${runs} runs passed (avg ${avgSeconds.toFixed(1)} s)`);
     results.forEach((res, r) => res.warnings.forEach((w) => console.log(`    ⚠ run ${r + 1}: ${w}`)));
     if (ok < runs) {
       console.log(`    user: "${c.input}"`);
       results.forEach((res, r) => {
         if (res.pass) return;
-        const tools = res.toolCalls.length ? res.toolCalls.map(describeToolCall).join(' → ') : res.toolsCalled.join(' → ') || 'no tools called';
         console.log(`    run ${r + 1}`);
-        console.log(`      tools: ${tools}`);
+        console.log(`      answers: ${res.answers.map((answer) => short(answer)).join(' → ') || 'none'}`);
         for (const ch of res.checks.filter((ch) => !ch.pass)) console.log(`      ✗ ${ch.why}`);
-        if (res.reply) console.log(`      reply: "${short(res.reply)}"`);
       });
     }
-    report.push({ ...c, inputExpectHash: inputExpectHash(c), placementHash: placementHash(c), passRate: ok / runs, maxPromptTokens: maxTokens, results });
+    report.push({ ...c, inputExpectHash: inputExpectHash(c), placementHash: placementHash(c), passRate: ok / runs, results });
   }
 
   const pct = tally.total ? `${Math.round((100 * tally.passed) / tally.total)}%` : '-';
@@ -238,13 +155,11 @@ async function main() {
   const allResults = report.flatMap((c) => c.results);
   line('Runs with a name warning:', `${allResults.filter((res) => res.warnings.length).length}`);
   line('Time per run (average, desktop):', `${(times.reduce((a, b) => a + b, 0) / Math.max(1, times.length) / 1000).toFixed(1)} s`);
-  line('Turns per run (average):', `${(allResults.reduce((a, res) => a + res.turns, 0) / Math.max(1, allResults.length)).toFixed(1)}`);
   line('Time per run (median, desktop):', `${(median(times) / 1000).toFixed(1)} s`);
-  line('Prompt:', `~${Math.max(0, ...report.map((r) => r.maxPromptTokens))} tokens (system prompt + tools)`);
 
   const file = join(dir, `movements-${new Date().toISOString().replace(/[:.]/g, '-')}.json`);
-  writeFileSync(file, JSON.stringify({ model, thinking: args.thinking, thinkOnRetry: true, sampling: { ...SAMPLING, ...penalties }, stripThink: args['strip-think'], thinkAfterStage: !args['no-think-after-stage'], today: suite.today, runs, tally, medianMs: median(times), cases: report }, null, 2));
-  line('Full report (every reply and tool call):', file);
+  writeFileSync(file, JSON.stringify({ model, sampling: { ...SAMPLING, ...penalties }, today: suite.today, runs, tally, medianMs: median(times), cases: report }, null, 2));
+  line('Full report (every reply and answer):', file);
 
   console.log(`\n${formatScoreTable(scoreRows(report))}`);
 }

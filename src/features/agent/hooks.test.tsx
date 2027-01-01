@@ -1,14 +1,14 @@
 import { parseNewMovement } from '@/features/movements/model';
 import { queryKeys } from '@/hooks/queryKeys';
 import type { ServicesContext } from '@/hooks/services';
-import { addNewExpenseTurn, requestAt, scriptedLLM, type ScriptedTurn } from '@/test/fake-llm';
+import { expenseLLM, otherLLM, requestAt } from '@/test/fake-llm';
 import { agentWrapper, fakeSpeechToText } from '@/test/agent-providers';
 import { QueryClient } from '@tanstack/react-query';
 import { act, renderHook } from '@testing-library/react-native';
 import type { ContextType } from 'react';
 import { ZodError } from 'zod';
 import { useVoiceAgent } from './hooks';
-import { buildMovementsSystemPrompt, type ChatItem, type DraftValues } from './model';
+import { type ChatItem, type DraftValues, OTHER_REPLY } from './model';
 
 let mockOnRecorded: (audio: ArrayBuffer) => Promise<void>;
 
@@ -35,8 +35,7 @@ const REAL_TIMERS = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval
 
 let queryClient: QueryClient;
 
-async function setup(turns: ScriptedTurn[], transcript = 'gasté 4500 en almuerzo') {
-  const llm = scriptedLLM(turns);
+async function setup(llm = expenseLLM({ name: 'Almuerzo', amount: '4500' }), transcript = 'gasté 4500 en almuerzo') {
   const speechToText = fakeSpeechToText(transcript);
   queryClient = new QueryClient();
   const invalidate = jest.spyOn(queryClient, 'invalidateQueries');
@@ -66,7 +65,7 @@ afterEach(async () => {
 
 describe('useVoiceAgent', () => {
   it('stages a draft (no category, today) without writing to the DB, and shows the exchange', async () => {
-    const { hook, requests } = await setup([addNewExpenseTurn({ name: 'Almuerzo', amount: '4.500' })]);
+    const { hook, requests } = await setup();
 
     await record();
 
@@ -76,13 +75,13 @@ describe('useVoiceAgent', () => {
       { kind: 'draft', draft: expect.objectContaining({ id: 1, status: 'review', values: staged }) },
     ]);
     expect(hook.result.current.phase).toBe('idle');
-    expect(requests).toHaveLength(1);
+    expect(requests).toHaveLength(2);
     expect(register).not.toHaveBeenCalled();
   });
 
   it('never sends the draft or earlier exchanges, and marks the draft open until saved', async () => {
     register.mockResolvedValue({ id: 1, ...values });
-    const { hook, requests } = await setup([addNewExpenseTurn({ name: 'Almuerzo', amount: '4500' }), { text: 'ok' }]);
+    const { hook, requests } = await setup();
 
     expect(hook.result.current.draftOpen).toBe(false);
     await record();
@@ -93,24 +92,25 @@ describe('useVoiceAgent', () => {
     });
     expect(hook.result.current.draftOpen).toBe(false);
     await record();
-    expect(requestAt(requests, 1).messages).toHaveLength(2);
-    expect(requestAt(requests, 1).messages[0]?.content).not.toMatch(/Almuerzo/);
+    // The second recording's router call: nothing of the first exchange goes with it.
+    expect(requestAt(requests, 2).messages).toHaveLength(2);
+    expect(requestAt(requests, 2).messages).toEqual(requestAt(requests, 0).messages);
   });
 
   it('uses the language setting at the moment of each recording', async () => {
-    const { requests, speechToText } = await setup([{ text: 'Hola' }, { text: 'Hi' }]);
+    const { hook, speechToText } = await setup(otherLLM(), 'hola');
 
     await record();
     await require('expo-sqlite/kv-store').default.setItem('language', 'en');
     await record();
 
     expect(speechToText.transcribe).toHaveBeenLastCalledWith(expect.any(ArrayBuffer), 'en');
-    expect(requestAt(requests, 1).messages[0]?.content).toBe(buildMovementsSystemPrompt('en'));
+    expect(messagesIn(hook.result.current.chat).at(-1)).toEqual({ role: 'assistant', content: OTHER_REPLY.en });
   });
 
   it('confirmDraft saves and refreshes the movement list', async () => {
     register.mockResolvedValue({ id: 7, ...values });
-    const { hook, invalidate } = await setup([addNewExpenseTurn(values)]);
+    const { hook, invalidate } = await setup();
     await record();
 
     let result: any;
@@ -126,7 +126,7 @@ describe('useVoiceAgent', () => {
 
   it('confirmDraft returns the field errors of a ZodError and goes back to review', async () => {
     register.mockRejectedValue(new ZodError([{ code: 'custom', path: ['name'], message: 'x', input: 'P' }] as any));
-    const { hook } = await setup([addNewExpenseTurn(values)]);
+    const { hook } = await setup();
     await record();
 
     let result: any;
@@ -141,7 +141,7 @@ describe('useVoiceAgent', () => {
   // record runs the real validation and "saves" only what passes it (service.test.ts checks nothing is stored).
   it.each(['', '.', '  ', null])('confirmDraft never saves an empty amount %p', async (amount) => {
     register.mockImplementation(async (input: unknown) => ({ id: 1, ...parseNewMovement(input) }));
-    const { hook } = await setup([addNewExpenseTurn(values)]);
+    const { hook } = await setup();
     await record();
 
     let result: any;
@@ -158,7 +158,7 @@ describe('useVoiceAgent', () => {
     const log = jest.spyOn(console, 'error').mockImplementation(() => {});
     const err = new Error('disk full');
     register.mockRejectedValue(err);
-    const { hook } = await setup([addNewExpenseTurn(values)]);
+    const { hook } = await setup();
     await record();
 
     let result: any;
@@ -173,8 +173,7 @@ describe('useVoiceAgent', () => {
   });
 
   it('keeps a resolved card where it was and adds the new one below', async () => {
-    const turn = addNewExpenseTurn({ name: 'Almuerzo', amount: '4500' });
-    const { hook } = await setup([turn, turn]);
+    const { hook } = await setup();
     await record();
     await act(async () => hook.result.current.discardDraft(1));
     await record();
@@ -185,7 +184,7 @@ describe('useVoiceAgent', () => {
   });
 
   it('discardDraft marks the draft discarded', async () => {
-    const { hook } = await setup([addNewExpenseTurn(values)]);
+    const { hook } = await setup();
     await record();
 
     await act(async () => hook.result.current.discardDraft(1));
@@ -193,35 +192,9 @@ describe('useVoiceAgent', () => {
     expect(hook.result.current.draftOpen).toBe(false);
   });
 
-  it('streams tokens into partialAnswer and clears it at the end', async () => {
-    let finish!: () => void;
-    const askLLM = jest.fn(async (_m: unknown, _t: unknown, onToken?: (token: { content?: string }) => void) => {
-      onToken?.({ content: 'Ho' });
-      await new Promise<void>((resolve) => (finish = resolve));
-      return { text: 'Hola' };
-    });
-    queryClient = new QueryClient();
-    const hook = await renderHook(() => useVoiceAgent(), {
-      wrapper: agentWrapper({ askLLM: askLLM as any, speechToText: fakeSpeechToText('hola'), queryClient, services }),
-    });
-
-    let pending!: Promise<void>;
-    await act(async () => {
-      pending = mockOnRecorded(new ArrayBuffer(8));
-    });
-    expect(hook.result.current.partialAnswer).toBe('Ho');
-    expect(hook.result.current.phase).toBe('processing');
-
-    await act(async () => {
-      finish();
-      await pending;
-    });
-    expect(hook.result.current.partialAnswer).toBe('');
-  });
-
   it('shows the error when the model fails, keeps the transcript and clears it on dismiss', async () => {
     jest.spyOn(console, 'error').mockImplementation(() => {});
-    const { hook, askLLM } = await setup([{ text: 'ok' }], 'x');
+    const { hook, askLLM } = await setup(otherLLM(), 'x');
     askLLM.mockRejectedValueOnce(new Error('Agent is being used.'));
 
     await record();
@@ -229,7 +202,6 @@ describe('useVoiceAgent', () => {
     expect(hook.result.current.phase).toBe('error');
     expect(hook.result.current.error).toEqual(new Error('Agent is being used.'));
     expect(messagesIn(hook.result.current.chat)).toEqual([{ role: 'user', content: 'x' }]);
-    expect(hook.result.current.partialAnswer).toBe('');
 
     await act(async () => hook.result.current.dismissError());
     expect(hook.result.current.phase).toBe('idle');
@@ -238,7 +210,7 @@ describe('useVoiceAgent', () => {
 
   it('shows a transcription error without calling the model', async () => {
     jest.spyOn(console, 'error').mockImplementation(() => {});
-    const { hook, askLLM, speechToText } = await setup([{ text: 'x' }]);
+    const { hook, askLLM, speechToText } = await setup();
     speechToText.transcribe.mockRejectedValueOnce(new Error('boom'));
 
     await record();
