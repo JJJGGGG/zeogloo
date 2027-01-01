@@ -51,6 +51,9 @@ Category: expense
 - 'el estacionamiento costó cuatro mil'
 Reason: it already cost them, so it was paid
 Category: expense
+- 'me salió tres mil el taxi con mi primo'
+Reason: the taxi cost them that much
+Category: expense
 - 'de los diez mil que traía, dejé tres mil en el almacén'
 Reason: part of their money stayed at a shop
 Category: expense

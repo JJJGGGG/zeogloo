@@ -131,3 +131,11 @@ The app's two calls, run by `npm run eval:agent` through the agent service: Qwen
 - **Reading the score:** `quantity-vs-amount` and `stage-new-08` share their frame with the new sentence, so passing them says little.
 - **Command:** `npm run eval:agent`; before is iteration 11 (`movements-2027-01-01T04-35-25-812Z.json`).
 - **Result** (`movements-2027-01-01T04-51-24-005Z.json`, run on `df3c533`): expense 208 to 210 of 219 (95.9%), none 202 of 204, future 11 of 12, total 423 of 435 (97.2%), median 1.4 s. It equals iteration 2, the best run before it; `quantity-vs-amount` went from 1 to 3 and nothing got worse.
+
+## Iteration 13: a router example for "me salió"
+
+- **Why:** the router read "Me salió ocho mil la once con mi mamá" as money received from a family member (`stage-new-10`, 0 of 3 in every run of this file).
+- **Changed (`ROUTER_PROMPT` in `src/features/agent/model.ts`, user approved the wording):** added the `expense` example `'me salió tres mil el taxi con mi primo'` (`the taxi cost them that much`), 7 `expense` examples in all.
+- **Reading the score:** `stage-new-10` shares its frame with the new example.
+- **Command:** `npm run eval:agent`; before is iteration 12 (`movements-2027-01-01T04-51-24-005Z.json`).
+- **Result:** not run yet.
