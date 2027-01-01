@@ -169,7 +169,7 @@ The app's two calls, run by `npm run eval:agent` through the agent service: Qwen
   - `other: every other message, including:` and its 8 items are now `other: every other message.`
   - The examples and their reasons are unchanged. The `TRANSPORT_CARD` constant, used only by a removed instruction, is gone.
 - **Command:** `npx tsx evals/router.eval.ts`; before is iteration 14 (`router-2027-01-01T16-08-46-490Z.json`, 431 of 435).
-- **Result:** not run yet.
+- **Result** (`router-2027-01-01T17-08-22-018Z.json`): 431 to 432 of 435, median 990 ms (992 before). `not-expense-06` passed 3 of 3 (1 before) and `question` 3 of 3 (2 before). `scrambled-none-09` and `scrambled-none-11`, which dial a pizza number, went from 3 to 2 ("…providing a price for a service"), and `numbers-13` stayed at 2. Every request to record an expense, top-up and "may pay later" case passed. Kept. The full eval has not been run with it.
 
 ## Baseline of the expense agent alone
 
