@@ -1,5 +1,5 @@
 import type { LlamaContext, NativeCompletionResult } from 'llama.rn';
-import { logAgentRequest } from './request-log';
+import { runCompletion } from './run-completion';
 
 type ChatContext = Pick<LlamaContext, 'completion' | 'getFormattedChat'>;
 
@@ -26,8 +26,9 @@ export function createLlamaLanguageModel(context: ChatContext) {
       if (busy) throw new Error('Agent is being used.');
       busy = true;
       try {
-        await logAgentRequest(context, messages, grammar);
-        return await context.completion({ messages: messages as any, grammar, ...COMPLETION_SETTINGS });
+        return await runCompletion(context, messages, grammar, () =>
+          context.completion({ messages: messages as any, grammar, ...COMPLETION_SETTINGS }),
+        );
       } finally {
         busy = false;
       }

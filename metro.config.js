@@ -26,7 +26,7 @@ const swap = createVariantSwap({
 // Without a variant the resolver is left untouched, so the normal build is exactly as before.
 if (swap) {
   config.resolver.resolveRequest = (context, moduleName, platform) =>
-    swap(context.resolveRequest(context, moduleName, platform), context.originModulePath);
+    swap(context.resolveRequest(context, moduleName, platform), context.originModulePath, context.dev);
 }
 
 module.exports = config;

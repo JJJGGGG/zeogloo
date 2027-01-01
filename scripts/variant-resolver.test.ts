@@ -14,15 +14,20 @@ function benchSwap(table: Record<string, string> = swaps.bench, exists: (path: s
 
 describe('createVariantSwap', () => {
   it('swaps a resolved file that is in the variant table', () => {
-    expect(benchSwap()(sourceFile('/project/src/utils/real.ts'), origin)).toEqual(sourceFile('/project/variants/bench/real.ts'));
+    expect(benchSwap()(sourceFile('/project/src/utils/real.ts'), origin, true)).toEqual(sourceFile('/project/variants/bench/real.ts'));
+  });
+
+  it('swaps nothing in a release bundle', () => {
+    const real = sourceFile('/project/src/utils/real.ts');
+    expect(benchSwap()(real, origin, false)).toBe(real);
   });
 
   it('leaves files outside the table and non-source resolutions unchanged', () => {
     const swap = benchSwap();
     const other = sourceFile('/project/src/utils/other.ts');
     const asset = { type: 'assetFiles', filePaths: ['/project/src/utils/real.ts'] };
-    expect(swap(other, origin)).toBe(other);
-    expect(swap(asset, origin)).toBe(asset);
+    expect(swap(other, origin, true)).toBe(other);
+    expect(swap(asset, origin, true)).toBe(asset);
   });
 
   it('throws on an unknown variant, including inherited object keys', () => {
@@ -38,7 +43,7 @@ describe('createVariantSwap', () => {
   });
 
   it('throws when a replacement imports the module it replaces', () => {
-    expect(() => benchSwap()(sourceFile('/project/src/utils/real.ts'), '/project/variants/bench/real.ts')).toThrow(
+    expect(() => benchSwap()(sourceFile('/project/src/utils/real.ts'), '/project/variants/bench/real.ts', true)).toThrow(
       'variants/bench/real.ts imports src/utils/real.ts, the module it replaces',
     );
   });

@@ -1,7 +1,9 @@
 import { createLlamaLanguageModel } from './llama-language-model';
-import { logAgentRequest } from './request-log';
+import { runCompletion } from './run-completion';
 
-jest.mock('./request-log', () => ({ logAgentRequest: jest.fn(async () => {}) }));
+jest.mock('./run-completion', () => ({
+  runCompletion: jest.fn((_context, _messages, _grammar, complete: () => unknown) => complete()),
+}));
 
 const messages = [{ role: 'user', content: 'hola' }];
 const grammar = 'root ::= "a"';
@@ -27,13 +29,12 @@ describe('createLlamaLanguageModel', () => {
     });
   });
 
-  it('passes each request to the request log before the completion', async () => {
+  it('runs each completion through runCompletion, with the request', async () => {
     const context = fakeContext();
 
     await createLlamaLanguageModel(context).ask(messages, grammar);
 
-    expect(logAgentRequest).toHaveBeenCalledWith(context, messages, grammar);
-    expect(jest.mocked(logAgentRequest).mock.invocationCallOrder[0]).toBeLessThan(context.completion.mock.invocationCallOrder[0]);
+    expect(runCompletion).toHaveBeenCalledWith(context, messages, grammar, expect.any(Function));
   });
 
   it('rejects a second call while one is running, and accepts calls again after it ends', async () => {

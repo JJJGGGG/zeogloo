@@ -19,7 +19,7 @@ function checkSwapTable(variant, table, fileExists) {
 }
 
 /**
- * Returns `swap(resolution, originModulePath)`, which maps Metro's normal resolution of a request
+ * Returns `swap(resolution, originModulePath, dev)`, which, in a dev bundle only, maps Metro's normal resolution of a request
  * to the variant's replacement file when the resolved path is in the variant's swap table,
  * or null when no variant is set (the normal build keeps Metro's resolver untouched).
  * `swaps` maps each variant to { 'src/utils/real.ts': 'variants/<name>/real.ts' }, relative to
@@ -34,8 +34,9 @@ function createVariantSwap({ variant, swaps, projectRoot, fileExists }) {
   checkSwapTable(variant, table, fileExists);
   const relative = (filePath) => toPosix(path.relative(projectRoot, filePath));
 
-  return (resolution, originModulePath) => {
-    if (resolution.type !== 'sourceFile') return resolution;
+  return (resolution, originModulePath, dev) => {
+    // A release bundle never gets variant code, even with BUILD_VARIANT set.
+    if (!dev || resolution.type !== 'sourceFile') return resolution;
     const real = relative(resolution.filePath);
     if (!Object.hasOwn(table, real)) return resolution;
     const replacement = table[real];
