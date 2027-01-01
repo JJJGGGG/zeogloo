@@ -138,4 +138,4 @@ The app's two calls, run by `npm run eval:agent` through the agent service: Qwen
 - **Changed (`ROUTER_PROMPT` in `src/features/agent/model.ts`, user approved the wording):** added the `expense` example `'me salió tres mil el taxi con mi primo'` (`the taxi cost them that much`), 7 `expense` examples in all.
 - **Reading the score:** `stage-new-10` shares its frame with the new example.
 - **Command:** `npm run eval:agent`; before is iteration 12 (`movements-2027-01-01T04-51-24-005Z.json`).
-- **Result:** not run yet.
+- **Result** (router alone, `npx tsx evals/router.eval.ts`, `router-2027-01-01T15-29-45-315Z.json`): 429 of 435. `stage-new-10` passed 1 of 3 (0 before); 1 run each failed on `scrambled-02`, `scrambled-11` and `numbers-13`, and on `scrambled-none-11`. The router in iteration 12's full run had failed 7 runs against 6 here, so the difference is too small to count. The full eval has not been run with this example.
