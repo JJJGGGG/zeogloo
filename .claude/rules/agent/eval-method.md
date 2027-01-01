@@ -64,3 +64,8 @@ paths:
   - **Implications:**
     - It runs only the cases of the agent's own feature, today the `expense` ones. (user)
     - Its score doesn't count toward the goal, which is read from the whole chain. (Claude's choice)
+- **Decision (2027-01-01):** A router change is kept only if, on the router's own run (`evals/router.eval.ts`), every expense message is routed `expense` in every run and the other messages are above 95%, both groups with their whole 70% interval over cases above 95%. (user)
+  - **Why:** A lost expense goes unnoticed (Claude's reading), and the interval shows there are enough cases to support the score. (user)
+  - **Implications:**
+    - It must also beat the best earlier version on that run, or that version stays (user); a tie counts as no improvement (Claude's reading).
+    - The goal for the whole chain is unchanged: each feature's whole interval above 95%.
