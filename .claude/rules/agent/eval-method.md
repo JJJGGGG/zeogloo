@@ -69,3 +69,8 @@ paths:
   - **Implications:**
     - It must also beat the best earlier version on that run, or that version stays (user); a tie counts as no improvement (Claude's reading).
     - This stricter rule is only for the router; other agents, such as the expense agent, and the whole chain follow the normal rule: each feature's whole 70% interval over cases above 95%, with no need for every run to pass. (user)
+- **Decision (2027-01-01):** The two-call agent's final baseline is accepted with `expense` one run short of the goal. (user)
+  - **Why:** Its only `expense` failures are two cases with no price. (Claude's reading)
+  - **Implications:**
+    - The goal itself doesn't change.
+

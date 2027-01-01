@@ -42,14 +42,14 @@ description: Decisions that apply to the whole app (on-device processing, React 
     - A router answer that names no category counts as an expense, because a card can be discarded and a lost expense goes unnoticed. (user)
     - The router leans towards `expense`. (user)
     - This replaces the single agent that called `addNewExpense`, its retry for a wrong amount and its thinking on the retry (both the user's, 2026-12-30).
-    - The two-call chain has not been measured on the eval or run on a phone.
+    - The two-call chain passed 426 of 435 eval runs and was tried on a phone (2027-01-01); both are in `docs/benchmarks/agent-benchmark/03-router-and-expense.md`.
 - **Decision (2026-12-31):** Each model call answers by a GBNF grammar, and the expense agent's amount can only be one of the numbers in the message, as written there except for grouping separators, or empty. (user)
   - **Why:** A value that isn't in the message can't be produced, so there is nothing to reject and retry. (Claude's reading)
   - **Implications:**
     - Both answers start with a reason of up to 120 characters; the router's ends with `expense` or `other`, and the expense agent's with the amount and the name.
     - The name is free text of up to 40 characters, and one with none of its words in the message is left empty; this is for now, and other options will be checked later. (user)
     - Two words count as the same when their Levenshtein distance is at most half the longer one, as "arreglo" and "arreglar" (the threshold is Claude's).
-    - llama.rn takes the grammar, but it has not been tried on a phone.
+    - llama.rn takes the grammar, on the test phone too.
 - **Decision (2026-12-31):** Neither call uses repetition penalties, and both prompts' examples are in Spanish for either app language. (Claude's proposal, approved by the user)
   - **Why:** A penalty works against an answer that has to repeat the message's words, and the English prompt with Spanish examples is the one that was measured for the router.
 - **Decision (2026-12-19):** The agent doesn't support slang for amounts such as "lucas" or "palos"; it reads numbers written out in words. (user)
@@ -72,7 +72,7 @@ description: Decisions that apply to the whole app (on-device processing, React 
 - **Decision (2026-12-12):** The agent runs Qwen3.5 2B with thinking off. (user)
   - **Why:** It passes 85% of the agent eval against 48% for Qwen2.5 1.5B, and Qwen2.5 3B scores about the same with a larger file.
   - **Implications:**
-    - The user's target is 5 s per expense for the agent, Whisper not counted; the single tool-calling agent didn't meet it (about 7 s on the test phone, and about 27 s for the first one after opening the app), and the two-call agent is not measured on a phone.
+    - The user's target is 5 s per expense for the agent, Whisper not counted; the single tool-calling agent didn't meet it (about 7 s on the test phone, and about 27 s for the first one after opening the app), and the two-call agent took about 21 to 34 s there, reading both prompts again on every message; caching them is ZEO-46.
     - The file is a third-party quantization (`unsloth/Qwen3.5-2B-GGUF`), pinned as in `security.md`.
     - Installs that had the earlier model keep its file (about 1.1 GB); nothing deletes it.
     - Measures and the other candidates are in `docs/benchmarks/agent-benchmark.md`.

@@ -205,3 +205,19 @@ The app's two calls, run by `npm run eval:agent` through the agent service: Qwen
 - **Version:** the router of iteration 15 and the expense prompt of iteration 12 (user: call it on the best iteration).
 - **Result** (`movements-2027-01-01T17-47-39-059Z.json`): expense 213 of 219 (97.3%, 70% interval bottom about 94.5%), none 201 of 204 (bottom about 96%), future 12 of 12, total 426 of 435 (97.9%), median 1.7 s.
 - **Against the goal:** `none` meets it and `expense` is one run short. All its failures are `scrambled-10` and `scrambled-11`, which have no price.
+- **Accepted (user, 2027-01-01):** the baseline stands with `expense` one run short of the goal.
+
+## Phone check (2027-01-01)
+
+The user ran it on the test phone with the dev build and `EXPO_PUBLIC_DEV_ENABLE_LOG=answers`.
+
+| Said | Result |
+| --- | --- |
+| "me gustaría registrar un gasto" | `expense`, amount and name empty |
+| "pagué ocho mil por un almuerzo" (three times; Whisper once heard "Valle" for "Pagué") | `expense`, "ocho mil", "Almuerzo" |
+| "me gustaría hacer un gasto por favor" (reported by the user) | `other` |
+
+- **Time:** the two calls took 20.8 s, 33.0 s, 32.9 s and 33.6 s in the four logged messages, against a target of 5 s; Whisper took 13 to 14 s more.
+- **Reuse:** in the two messages logged with llama.rn's timings, no call reused any prompt token, and reading the prompts was about 85% of the time. Speed is ZEO-46. (user)
+- **Not measured:** memory.
+
