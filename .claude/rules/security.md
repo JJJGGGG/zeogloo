@@ -35,7 +35,9 @@ The `security-reviewer` agent checks these rules. How to work with secrets is in
     - A file of another size is deleted before it is loaded, and it is downloaded again the next time.
     - The app doesn't check the SHA-256, so a different file of the same size would load; that check is left to SCRUM-75 (priority Low) because it is too expensive for now. (user)
     - The `expo-crypto` page for SDK 58 documents only whole-buffer hashing (`digest`, `digestStringAsync`), with no file or chunked API, so hashing a model in the app needs another approach (not checked on a phone).
-    - `evals/whisper/whisper.eval.ts` builds its URLs with `whisperModelUrl`, so the models it downloads come from the same commit; files already in `evals/models/` are not downloaded again or checked.
+    - `evals/whisper/whisper.eval.ts` builds its URLs with `whisperModelUrl`, so the models it downloads come from the same commit; it checks the SHA-256 of the app's model when it downloads it, and files already in `evals/models/` are not downloaded again or checked.
+    - The speech model is a community conversion (`adebimpe1/parakeet-ultra-ggml`), not an upload by Moondream or NVIDIA; the user accepted it on 2027-01-01 after being told.
+    - `npm install` downloads whisper.rn's prebuilt native libraries from its GitHub release and checks their SHA-256 against a list in the npm package, which the lockfile pins.
     - The manual Qwen download in `evals/README.md` repeats the commit by hand, so a change to the Qwen commit needs that URL updated too.
 
 - **Decision:** A link from outside the app can only open Home; every other link is blocked unless it is added to an allowlist. (user)
