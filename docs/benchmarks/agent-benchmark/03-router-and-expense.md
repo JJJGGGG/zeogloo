@@ -36,4 +36,8 @@ The app's two calls, run by `npm run eval:agent` through the agent service: Qwen
   - `ROUTER_PROMPT`: added the `other` example `'se me perdió el paraguas'` (`lost a thing, not money`).
 - **Reading the score:** `lost-keys` shares its frame with the new example, so passing it says little. The router change only moves routing and the expense changes only the fields, so a case's answers show which one moved it. The two expense changes aren't separated from each other: all three are in one run (Claude's proposal, approved by the user), against the one-variable rule.
 - **Command:** `npm run eval:agent`; before is iteration 1, compared on shared cases.
-- **Result:** not run yet.
+- **Result** (`movements-2027-01-01T01-55-58-251Z.json`, run on `10a1a9a`): expense 208 to 210 of 219 (95.0% to 95.9%), none 199 to 202 of 204 (97.5% to 99.0%), future 11 of 12 unchanged, total 418 to 423 of 435 (96.1% to 97.2%).
+- **Better:** `scrambled-02` and `lost-keys` (0 to 3 runs), `not-expense-06` (1 to 3), `chile-celular` (2 to 3).
+- **Worse:** `scrambled-11` (2 to 0, filled the money left, 30000), `numbers-13` and `scrambled-none-11` (3 to 2, the router called them `expense`).
+- **Not fixed:** `scrambled-10` still fills the money they had, so the "had or have left" clause didn't do its job.
+- **Router:** 7 of 435 runs on the wrong route: `stage-new-10` (3), `scrambled-11`, `numbers-13`, `scrambled-none-11` and `question` (1 each).
