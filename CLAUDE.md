@@ -6,7 +6,7 @@ Stack: Expo SDK v58, expo-router, react-native-paper, Drizzle (SQLite), `whisper
 
 ## Commands
 
-- `npm start`: start the Expo dev server with the `dev` build variant (flags in `.env`; see `docs/build-variants.md`).
+- `npm start`: start the Expo dev server, by default with the `dev` build variant (flags in `.env`; see `docs/build-variants.md`).
 - `npm run android:arm64`: build and run on an arm64 phone (the fast dev build; see `docs/contributing.md`).
 - `npm run android`: build and run for every Android architecture (fallback; see `docs/contributing.md`).
 - `npm run ios`: build and run on iOS.

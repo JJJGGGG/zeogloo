@@ -2,7 +2,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { getDefaultConfig } = require('expo/metro-config');
-const { createVariantSwap } = require('./scripts/variant-resolver');
+const { createVariantSwap, selectVariant } = require('./scripts/variant-resolver');
 const { SWAPS } = require('./scripts/variant-swaps');
 
 /** @type {import('expo/metro-config').MetroConfig} */
@@ -18,7 +18,7 @@ config.resolver.assetExts.push('bin');
 
 // Build variants (docs/build-variants.md); the swap table is in scripts/variant-swaps.js.
 const swap = createVariantSwap({
-  variant: process.env.BUILD_VARIANT,
+  variant: selectVariant(process.env),
   swaps: SWAPS,
   projectRoot: __dirname,
   fileExists: (relativePath) => fs.existsSync(path.join(__dirname, relativePath)),

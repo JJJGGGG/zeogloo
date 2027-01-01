@@ -102,7 +102,7 @@ The Whisper benchmark measures transcription accuracy on recorded phrases. The p
 
 ### Build variants
 
-Dev-only behavior (benchmark recording, agent logs) is in the `dev` build variant, which `npm start` uses. Switch each feature on in `.env` (see `.env.example`). See [docs/build-variants.md](docs/build-variants.md).
+Dev-only behavior (benchmark recording, agent logs) is in the `dev` build variant, the default in development. Switch each feature on in `.env` (see `.env.example`). See [docs/build-variants.md](docs/build-variants.md).
 
 ## Architecture
 

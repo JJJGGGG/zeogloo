@@ -44,4 +44,4 @@ A GitHub ruleset on `main` and `release`, set by the repo owner, enforces:
 
 ## Build variants
 
-- Dev- or test-only behavior is a build variant, not a flag in `src/`: see `docs/build-variants.md`. `npm start`, `npm run android*` and `npm run ios` use the `dev` variant, whose features are switched on in `.env`.
+- Dev- or test-only behavior is a build variant, not a flag in `src/`: see `docs/build-variants.md`. Development builds use the `dev` variant by default, whose features are switched on in `.env`.
