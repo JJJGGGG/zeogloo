@@ -8,6 +8,11 @@ import {
   FIX_AND_RETRY_STEP,
   hasOpenDraft,
   normalizeModelAmount,
+  draftFromAnswer,
+  expenseGrammar,
+  parseRoute,
+  EXPENSE_PROMPT,
+  ROUTER_PROMPT,
   parseToolArgs,
   reopenedDraft,
   retriedTurn,
@@ -553,5 +558,67 @@ describe('normalizeModelAmount', () => {
     [{}],
   ])('%p -> invalid', (value) => {
     expect(normalizeModelAmount(value, 'es')).toEqual({ ok: false, error: 'invalid' });
+  });
+});
+
+describe('parseRoute', () => {
+  it.each([
+    ['Reason: paid for it\nCategory: expense', 'expense'],
+    ['Reason: a greeting\nCategory: other', 'other'],
+    ['', null],
+    ['Reason: other', null],
+    ['Reason: paid\nCategory: income', null],
+  ])('reads "%s" as %s', (answer, route) => {
+    expect(parseRoute(answer)).toBe(route);
+  });
+});
+
+describe('expenseGrammar', () => {
+  it('lets the amount be one of the numbers said, once each, or empty', () => {
+    const said = [{ value: 3000, text: 'tres mil' }, { value: 5000, text: '5000' }, { value: 3000, text: 'tres mil' }];
+
+    expect(expenseGrammar(said)).toContain('amount ::= " tres mil" | " 5000" | ""\n');
+  });
+
+  it('only allows an empty amount when no number was said', () => {
+    expect(expenseGrammar([])).toContain('amount ::= ""\n');
+  });
+});
+
+describe('the router and expense prompts', () => {
+  it.each([
+    ['router', ROUTER_PROMPT],
+    ['expense', EXPENSE_PROMPT],
+  ])('the %s prompt stays within the budget planned for N_CTX, and matches the snapshot', (_, prompt) => {
+    // ~4 chars per token.
+    expect(prompt.length / 4).toBeLessThan(1000);
+    expect(prompt).toMatchSnapshot();
+  });
+});
+
+describe('draftFromAnswer', () => {
+  const context = { message: 'gasté tres mil en pan', said: [{ value: 3000, text: 'tres mil' }], date: '2026-11-25' };
+  const draft = (answer: string) => draftFromAnswer(answer, context);
+
+  it('stages the amount said and the name, dated today, with no category', () => {
+    expect(draft('amount: tres mil\nname: Pan')).toEqual({ name: 'Pan', amount: 3000, type: 'expense', category: '', date: '2026-11-25' });
+  });
+
+  it.each(['amount:\nname:', 'something else', ''])('leaves both empty for "%s"', (answer) => {
+    expect(draft(answer)).toMatchObject({ name: '', amount: 0 });
+  });
+
+  it('leaves the amount empty when it is not one of the numbers said', () => {
+    expect(draft('amount: cinco mil\nname: Pan')).toMatchObject({ name: 'Pan', amount: 0 });
+  });
+
+  it('leaves the amount empty when the number is too long to hold exactly', () => {
+    const said = [{ value: 12345678901234567000, text: '12345678901234567890' }];
+
+    expect(draftFromAnswer('amount: 12345678901234567890\nname:', { ...context, said })).toMatchObject({ amount: 0 });
+  });
+
+  it.each(['P', 'Leche'])('leaves the name empty for "%s", too short or never said', (name) => {
+    expect(draft(`amount: tres mil\nname: ${name}`)).toMatchObject({ name: '', amount: 3000 });
   });
 });

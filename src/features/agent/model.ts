@@ -214,6 +214,149 @@ export const MAX_TURNS_MESSAGE = 'Se alcanzó el límite de pasos del agente sin
 // `category` is '' until the user picks one in the ConfirmationCard.
 export type DraftValues = NewMovement;
 
+// ---- The router: says whether a message is an expense.
+
+export type Route = 'expense' | 'other';
+
+// A country's own name, apart so a country setting can fill it later. The examples aren't covered.
+const TRANSPORT_CARD = 'bip';
+
+// The examples are in Spanish for both app languages. Never copy eval case sentences here.
+export const ROUTER_PROMPT = `Sort each message into one of the categories. Answer with a reason of a few words, then the category.
+
+The categories are: expense / other.
+
+expense:
+- The user spent, paid or lost money, or had money stolen or charged.
+- The user asks to record an expense, even with no item or price.
+- What something cost the user, told in the past tense, is money already spent, even if they don't say they paid.
+- No indirect spending: if something happened that might make the user pay later, but they haven't mentioned spending or losing any money, choose other.
+- Money put where it can't be taken back out, such as a transport card (the ${TRANSPORT_CARD}), phone credit or a gift card, is also an expense.
+
+Examples of expense:
+- 'me compré un jarabe por seis mil'
+Reason: bought something
+Category: expense
+- 'el estacionamiento costó cuatro mil'
+Reason: it already cost them, so it was paid
+Category: expense
+- 'de los diez mil que traía, dejé tres mil en el almacén'
+Reason: part of their money stayed at a shop
+Category: expense
+- 'puse cinco mil para el regalo de la oficina'
+Reason: gave money for something
+Category: expense
+- 'le metí ocho mil de saldo a la tarjeta del metro'
+Reason: the money can't be taken back out
+Category: expense
+- 'anótame un gasto'
+Reason: asks to record one, details can come later
+Category: expense
+
+other: every other message, including:
+- income
+- saving money
+- planned purchases
+- repeating expenses
+- changing or deleting a record
+- questions about their money
+- prices or numbers when nothing was paid
+- greetings, noise and anything else
+
+Examples of other:
+- 'se me rompió la pantalla del celular'
+Reason: may cost money later, none mentioned yet
+Category: other
+- 'mi tía me mandó un pastel'
+Reason: received it, paid nothing
+Category: other
+- 'la mesa pesa cuarenta kilos'
+Reason: the number is a weight, not money
+Category: other
+- 'el libro cuesta doce mil en la librería'
+Reason: a listed price, nothing paid
+Category: other
+- 'quiero juntar plata para un computador'
+Reason: money to keep, not spent
+Category: other
+- 'borra lo último que anoté'
+Reason: about a record, not new spending
+Category: other`;
+
+/** A short reason and then the category: the reason gives the small model room to think. */
+export const ROUTER_GRAMMAR = `root ::= "Reason: " [^\\n]{1,120} "\\nCategory: " ("expense" | "other")`;
+
+/** The category the router's answer ends with, or null when it holds none. */
+export function parseRoute(text: string): Route | null {
+  const match = /(?:^|\nCategory: )(expense|other)$/.exec(text.trim());
+  return (match?.[1] as Route | undefined) ?? null;
+}
+
+// ---- The expense agent: fills the amount and the name of one expense.
+
+// Never copy eval case sentences here either.
+export const EXPENSE_PROMPT = `The user reported an expense. Fill in how much they paid and what for.
+- amount: the price they paid, as written in the message. Leave it empty if there is no price. A count of things, or the money they have left, is not the price.
+- name: what they bought or paid, short, in their words. Leave it empty if they don't say.
+
+Examples:
+'me compré un jarabe por seis mil'
+amount: seis mil
+name: Jarabe
+'de los diez mil que traía, dejé tres mil en el almacén'
+amount: tres mil
+name: Almacén
+'compré dos cuadernos'
+amount:
+name: Cuadernos
+'pagué la peluquería'
+amount:
+name: Peluquería
+'anótame un gasto'
+amount:
+name:`;
+
+/** The amount can only be one of the numbers in the message, as written there, or empty. */
+export function expenseGrammar(said: SaidNumber[]): string {
+  const amounts = [...new Set(said.map((number) => number.text))].map((text) => JSON.stringify(` ${text}`));
+  return [
+    'root ::= "amount:" amount "\\nname:" name',
+    `amount ::= ${[...amounts, '""'].join(' | ')}`,
+    'name ::= (" " [^\\n]{1,40})?',
+  ].join('\n');
+}
+
+// A name too short for a movement, or with none of its words in the message, is left for the user to fill in.
+function usableName(name: string, message: string): string {
+  return MovementFieldsSchema.shape.name.safeParse(name).success && wasSaid(name, message) ? name : '';
+}
+
+// A number too long to hold exactly, or 0, is no amount.
+function usableAmount(value: number | undefined): number {
+  const amount = parseAmount(String(value));
+  return amount.ok ? amount.value : 0;
+}
+
+type ExpenseContext = { message: string; said: SaidNumber[]; date: string };
+
+/** The draft to review from the expense agent's answer; what it didn't give stays empty. */
+export function draftFromAnswer(answer: string, { message, said, date }: ExpenseContext): DraftValues {
+  const [, amount = '', name = ''] = /^amount:(.*)\nname:(.*)$/.exec(answer.trim()) ?? [];
+  return {
+    name: usableName(name.trim(), message),
+    amount: usableAmount(said.find((number) => number.text === amount.trim())?.value),
+    type: 'expense',
+    category: '',
+    date,
+  };
+}
+
+// The reply to a message the router says is not an expense.
+export const OTHER_REPLY: Record<Language, string> = {
+  es: 'No te puedo ayudar con eso.',
+  en: "I can't help you with that.",
+};
+
 const REPLY_LANGUAGE: Record<Language, string> = { es: 'Spanish', en: 'English' };
 
 // The chat reply when a draft is staged (addNewExpense ends the run, see end_in_tool_use).

@@ -46,40 +46,16 @@ describe('llamaServerAskLLM', () => {
   });
 });
 
-describe('tool choice', () => {
-  it('leaves it to the model unless a call is required', async () => {
-    const fetchSpy = jest.spyOn(globalThis, 'fetch').mockImplementation(async () => ({ ok: true, json: async () => ({ choices: [] }) }) as any);
-
-    await llamaServerAskLLM('http://server')([], []);
-    await llamaServerAskLLM('http://server', { toolChoice: 'required' })([], []);
-
-    expect(fetchSpy.mock.calls.map(([, init]) => JSON.parse(init!.body as string).tool_choice)).toEqual(['auto', 'required']);
-    fetchSpy.mockRestore();
-  });
-});
-
 describe('grammar', () => {
-  it('is sent in place of the tools', async () => {
+  it('is sent in place of the tools, without repetition penalties', async () => {
     const fetchSpy = jest.spyOn(globalThis, 'fetch').mockImplementation(async () => ({ ok: true, json: async () => ({ choices: [] }) }) as any);
 
-    await llamaServerAskLLM('http://server', { grammar: 'root ::= "a"' })([], []);
+    await llamaServerAskLLM('http://server')([], [], undefined, { grammar: 'root ::= "a"' });
 
     const body = JSON.parse(fetchSpy.mock.calls[0]![1]!.body as string);
-    expect(body.grammar).toBe('root ::= "a"');
+    expect(body).toMatchObject({ grammar: 'root ::= "a"', repeat_penalty: 1, frequency_penalty: 0, presence_penalty: 0 });
     expect(body).not.toHaveProperty('tools');
     expect(body).not.toHaveProperty('tool_choice');
-    expect(body).toMatchObject({ repeat_penalty: 1, frequency_penalty: 0, presence_penalty: 0 });
-    fetchSpy.mockRestore();
-  });
-});
-
-describe('a grammar for one call', () => {
-  it('replaces the one of the run', async () => {
-    const fetchSpy = jest.spyOn(globalThis, 'fetch').mockImplementation(async () => ({ ok: true, json: async () => ({ choices: [] }) }) as any);
-
-    await llamaServerAskLLM('http://server', { grammar: 'root ::= "run"' })([], [], undefined, { grammar: 'root ::= "call"' });
-
-    expect(JSON.parse(fetchSpy.mock.calls[0]![1]!.body as string).grammar).toBe('root ::= "call"');
     fetchSpy.mockRestore();
   });
 });

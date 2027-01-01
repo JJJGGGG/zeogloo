@@ -57,3 +57,89 @@ exports[`system prompt matches the snapshot (es; review prompt changes deliberat
   ],
 }
 `;
+
+exports[`the router and expense prompts the expense prompt stays within the budget planned for N_CTX, and matches the snapshot 1`] = `
+"The user reported an expense. Fill in how much they paid and what for.
+- amount: the price they paid, as written in the message. Leave it empty if there is no price. A count of things, or the money they have left, is not the price.
+- name: what they bought or paid, short, in their words. Leave it empty if they don't say.
+
+Examples:
+'me compré un jarabe por seis mil'
+amount: seis mil
+name: Jarabe
+'de los diez mil que traía, dejé tres mil en el almacén'
+amount: tres mil
+name: Almacén
+'compré dos cuadernos'
+amount:
+name: Cuadernos
+'pagué la peluquería'
+amount:
+name: Peluquería
+'anótame un gasto'
+amount:
+name:"
+`;
+
+exports[`the router and expense prompts the router prompt stays within the budget planned for N_CTX, and matches the snapshot 1`] = `
+"Sort each message into one of the categories. Answer with a reason of a few words, then the category.
+
+The categories are: expense / other.
+
+expense:
+- The user spent, paid or lost money, or had money stolen or charged.
+- The user asks to record an expense, even with no item or price.
+- What something cost the user, told in the past tense, is money already spent, even if they don't say they paid.
+- No indirect spending: if something happened that might make the user pay later, but they haven't mentioned spending or losing any money, choose other.
+- Money put where it can't be taken back out, such as a transport card (the bip), phone credit or a gift card, is also an expense.
+
+Examples of expense:
+- 'me compré un jarabe por seis mil'
+Reason: bought something
+Category: expense
+- 'el estacionamiento costó cuatro mil'
+Reason: it already cost them, so it was paid
+Category: expense
+- 'de los diez mil que traía, dejé tres mil en el almacén'
+Reason: part of their money stayed at a shop
+Category: expense
+- 'puse cinco mil para el regalo de la oficina'
+Reason: gave money for something
+Category: expense
+- 'le metí ocho mil de saldo a la tarjeta del metro'
+Reason: the money can't be taken back out
+Category: expense
+- 'anótame un gasto'
+Reason: asks to record one, details can come later
+Category: expense
+
+other: every other message, including:
+- income
+- saving money
+- planned purchases
+- repeating expenses
+- changing or deleting a record
+- questions about their money
+- prices or numbers when nothing was paid
+- greetings, noise and anything else
+
+Examples of other:
+- 'se me rompió la pantalla del celular'
+Reason: may cost money later, none mentioned yet
+Category: other
+- 'mi tía me mandó un pastel'
+Reason: received it, paid nothing
+Category: other
+- 'la mesa pesa cuarenta kilos'
+Reason: the number is a weight, not money
+Category: other
+- 'el libro cuesta doce mil en la librería'
+Reason: a listed price, nothing paid
+Category: other
+- 'quiero juntar plata para un computador'
+Reason: money to keep, not spent
+Category: other
+- 'borra lo último que anoté'
+Reason: about a record, not new spending
+Category: other"
+`;
