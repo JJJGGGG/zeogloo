@@ -68,4 +68,4 @@ paths:
   - **Why:** A lost expense goes unnoticed (Claude's reading), and the interval shows there are enough cases to support the score. (user)
   - **Implications:**
     - It must also beat the best earlier version on that run, or that version stays (user); a tie counts as no improvement (Claude's reading).
-    - The goal for the whole chain is unchanged: each feature's whole interval above 95%.
+    - This stricter rule is only for the router; other agents, such as the expense agent, and the whole chain follow the normal rule: each feature's whole 70% interval over cases above 95%, with no need for every run to pass. (user)
