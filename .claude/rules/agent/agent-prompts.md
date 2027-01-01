@@ -1,24 +1,29 @@
 ---
 name: agent-prompts
-description: General guidelines for writing agent system prompts (language, token budget, scope, wording, examples, evals).
+description: General guidelines for writing the agent's prompts (language, token budget, scope, wording, examples, evals).
 paths:
   - "src/features/agent/**"
 ---
 
 # Agent prompts
 
-- **Decision:** Instructions in agent system prompts and tool descriptions are written in English, in short imperative sentences.
+- **Decision:** Instructions in agent system prompts are written in English, in short imperative sentences.
   - **Why:** Small models follow English instructions most reliably.
-- **Decision:** The system prompt plus the tool schemas stay within a token budget, checked by a test.
-  - **Why:** The context also holds the thinking and the answer, and a small model follows a short prompt better.
+- **Decision:** Each agent's system prompt stays within a token budget, checked by a test.
+  - **Why:** The context also holds the answer, and a small model follows a short prompt better.
   - **Implications:** Wording is terse, and every sentence must change the model's behavior.
-- **Decision:** The system prompt holds only behavior shared by all tools; guidance for a single tool lives in that tool's description.
-  - **Why:** Guidance for a single tool is easier to find and keep correct in that tool's description.
+- **Decision:** Each agent has one job, and its prompt holds only what that job needs.
+  - **Why:** Guidance for one job is easier to find and keep correct in one place.
 - **Decision:** Instructions are concrete, stated once, and describe only what the code really does.
   - **Why:** Small models ignore vague instructions ("be as precise as possible"), get confused by repetition, and repeat false claims to the user.
 - **Decision:** Examples show only correct behavior, never a wrong answer to avoid.
   - **Why:** Small models copy example text, so a wrong example gets copied too.
-- **Decision:** Every change to a prompt or tool description is checked with the agent eval before and after, and the Jest snapshot is updated deliberately.
+- **Decision (2026-12-31):** A prompt has 3 to 5 examples for each outcome, a little over being fine, each covering a different hard case, with at most one trivial one. (user)
+  - **Why:** Examples that are all alike leave the difficult cases out, and the model has to generalize from them. (user)
+  - **Implications:**
+    - The router's examples give a short reason for the category, in the form of the answer. (user)
+    - The expense agent's examples show its two answer lines, with no reason, because its answer has none.
+- **Decision:** Every change to a prompt or grammar is checked with the agent eval before and after, and the Jest snapshot is updated deliberately.
   - **Why:** The snapshot only shows that the prompt changed; the eval shows whether the model got better.
   - **Implications:** Eval case sentences are never copied into prompts or descriptions, so the eval keeps measuring generalization.
 - **Decision (2026-12-16):** Agent eval work is recorded in `docs/benchmarks/agent-benchmark/`, one numbered file per piece of work. (user)

@@ -7,7 +7,7 @@
 - **From decision:** No dev flags in `src/` (`architecture.md`).
   - **Implications:**
     - Dev-only behavior runs inside the normal screens through a build variant's replacement files (`docs/build-variants.md`); there are no `EXPO_PUBLIC_*` dev flags.
-    - Current variants: `bench` (Whisper benchmark recording, see `docs/benchmarks/whisper-benchmark.md`) and `agent-log` (agent tool and prompt logs).
+    - Current variants: `bench` (Whisper benchmark recording, see `docs/benchmarks/whisper-benchmark.md`) and `agent-log` (agent grammar and prompt logs).
 - **Decision:** Benchmarks and evaluators run on the computer under `evals/`.
   - **Why:** Desktop tools can be rerun and tweaked without rebuilding the app.
   - **Implications:**

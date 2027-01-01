@@ -20,7 +20,7 @@ paths:
     - When a feature is built, its cases leave `future` for their own feature, with the expected result changed.
     - `none` holds only what the agent should never act on: small talk, off-topic questions, numbers that aren't spending and noise.
     - The `future` row is shown with its mark like the others and its cases count in `TOTAL`, but it is not part of the goal: it only checks that the model doesn't err on those messages, and it is removed as the features are built. The goal is read from the other features.
-- **Decision (2026-12-19):** After every change to a prompt, a tool description or the sampling, the user runs `eval:agent` and compares it with the previous report on the same cases, and the regressions are read case by case before the change is accepted. (user)
+- **Decision (2026-12-19):** After every change to a prompt, a grammar or the sampling, the user runs `eval:agent` and compares it with the previous report on the same cases, and the regressions are read case by case before the change is accepted. (user)
   - **Why:** A total can rise while a category falls, and only the cases both reports share make the comparison fair.
   - **Implications:**
     - `compare:agent` compares two reports on their shared cases only, and lists the improved and the regressed cases.
@@ -54,10 +54,8 @@ paths:
 - **Decision (2026-12-19):** `evals/cases/movements.json` is ordered by feature, then by category, in the order of `FEATURES` in `evals/movements-agent.eval.ts`; a new case goes at the end of its category. (user)
   - **Why:** The run prints cases, and the table lists features and categories, in file order, so an unordered file gives an unordered report.
   - **Implications:** A new category goes into `FEATURES` and the file in the same place.
-- **Decision (2026-12-19):** A run is graded on the model's final tool call: a rejected call that the model then fixes passes, and any call after the one that staged a draft fails the run. (user)
-  - **Why:** A fixed call ends in the right draft for the user, while a second draft after the first is a wrong result.
-  - **Implications:** The arguments checks (`amountSent`, `noAmountSent`) read the last call, and the name warning too.
-
-## Open items
-
-- Grading the final state instead of the process is kept in case the agent moves to several turns; today it has one.
+- **Decision (2026-12-31):** A run is graded on what the agent service returns, the staged draft and the reply, as the app would get them. (Claude's choice, in the approved plan)
+  - **Why:** There are no tool calls left to grade.
+  - **Implications:**
+    - This replaces the 2026-12-19 grading on the model's final tool call (the user's).
+    - The cases keep their field names, so `tool` now means the message is an expense and `noTools` that it isn't.
