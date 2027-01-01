@@ -130,4 +130,4 @@ The app's two calls, run by `npm run eval:agent` through the agent service: Qwen
 - **Changed (`EXPENSE_PROMPT` in `src/features/agent/model.ts`, user's idea and approved wording):** "compré dos cuadernos por cuatro mil" (`cuatro mil`, `Cuadernos`) is now "compré dos lápices por mil doscientos" (`mil doscientos`, `Lápices`), with the matching reason.
 - **Reading the score:** `quantity-vs-amount` and `stage-new-08` share their frame with the new sentence, so passing them says little.
 - **Command:** `npm run eval:agent`; before is iteration 11 (`movements-2027-01-01T04-35-25-812Z.json`).
-- **Result:** not run yet.
+- **Result** (`movements-2027-01-01T04-51-24-005Z.json`, run on `df3c533`): expense 208 to 210 of 219 (95.9%), none 202 of 204, future 11 of 12, total 423 of 435 (97.2%), median 1.4 s. It equals iteration 2, the best run before it; `quantity-vs-amount` went from 1 to 3 and nothing got worse.
