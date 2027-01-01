@@ -161,6 +161,16 @@ The app's two calls, run by `npm run eval:agent` through the agent service: Qwen
 - **Command:** `npx tsx evals/router.eval.ts`; before is `router-2027-01-01T15-29-45-315Z.json` (429 of 435).
 - **Result** (`router-2027-01-01T16-08-46-490Z.json`): 429 to 431 of 435. `stage-new-10` passed 3 of 3 (1 before). Failed runs: `not-expense-06` 2 ("…which implies a purchase"), `numbers-13` 1 and `question` 1. The full eval has not been run with it.
 
+## Iteration 15: the router without its extra instructions
+
+- **Why:** in a five-sentence ablation (5 seeds each, a temporary script), dropping the extra instructions routed "Nos sacamos como dos mil fotos" and a vegetables sentence to `other` in all runs, while both "me salió" and "pedí" sentences stayed `expense`; one question about spending got worse (`expense` 2 of 5 against 1 with the full prompt).
+- **Changed (`ROUTER_PROMPT` in `src/features/agent/model.ts`, user approved):**
+  - Removed four `expense` instructions: a wish to record, what something cost in the past tense, no indirect spending, and money put where it can't be taken back out. `- The user spent, paid or lost money, or had money stolen or charged.` stays.
+  - `other: every other message, including:` and its 8 items are now `other: every other message.`
+  - The examples and their reasons are unchanged. The `TRANSPORT_CARD` constant, used only by a removed instruction, is gone.
+- **Command:** `npx tsx evals/router.eval.ts`; before is iteration 14 (`router-2027-01-01T16-08-46-490Z.json`, 431 of 435).
+- **Result:** not run yet.
+
 ## Baseline of the expense agent alone
 
 - **Command:** `npm run eval:single -- --agent expense` (`single-expense-2027-01-01T15-53-54-267Z.json`), with the expense prompt of iteration 12.

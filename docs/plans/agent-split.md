@@ -26,6 +26,5 @@ Status: built on `feature/zeo-74-agent-accuracy` (ZEO-74). The router and expens
 
 - When an income agent, a savings agent or others are added, each goes into `evals/single-agent.ts`, so it can be run on its own (user).
 - Later: a Jev-style router, wanted for speed (ZEO-89).
-- Where the local words (the bip) come from once there is a country setting.
 - Other ways to get the name than free text with the "was it said?" check.
 - Whether the agent that writes a reply to other messages comes back.

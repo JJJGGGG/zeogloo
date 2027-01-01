@@ -30,9 +30,6 @@ export type DraftValues = NewMovement;
 
 export type Route = 'expense' | 'other';
 
-// A country's own name, apart so a country setting can fill it later. The examples aren't covered.
-const TRANSPORT_CARD = 'bip';
-
 // The examples are in Spanish for both app languages. Never copy eval case sentences here.
 export const ROUTER_PROMPT = `Sort each message into one of the categories. Answer with a reason of a few words, then the category.
 
@@ -40,10 +37,6 @@ The categories are: expense / other.
 
 expense:
 - The user spent, paid or lost money, or had money stolen or charged.
-- The user asks to record an expense, even with no item or price.
-- What something cost the user, told in the past tense, is money already spent, even if they don't say they paid.
-- No indirect spending: if something happened that might make the user pay later, but they haven't mentioned spending or losing any money, choose other.
-- Money put where it can't be taken back out, such as a transport card (the ${TRANSPORT_CARD}), phone credit or a gift card, is also an expense.
 
 Examples of expense:
 - 'me compré un jarabe por seis mil'
@@ -68,15 +61,7 @@ Category: expense
 Reason: the user asks to record one, details can come later
 Category: expense
 
-other: every other message, including:
-- income
-- saving money
-- planned purchases
-- repeating expenses
-- changing or deleting a record
-- questions about their money
-- prices or numbers when nothing was paid
-- greetings, noise and anything else
+other: every other message.
 
 Examples of other:
 - 'se me rompió la pantalla del celular'
