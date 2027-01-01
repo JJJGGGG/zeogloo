@@ -60,3 +60,10 @@ The app's two calls, run by `npm run eval:agent` through the agent service: Qwen
 - **Result** (`movements-2027-01-01T02-51-20-175Z.json`, run on `60a0267`, 7 cases): expense 0 to 5 of 12 runs on the failing cases, none 4 of 6 and future 2 of 3 unchanged.
 - **Better:** `scrambled-10` (0 to 3) and `scrambled-11` (0 to 2, the other run was routed to `other`).
 - **Not fixed:** `chile-cuidador` gives the reason "gave money to someone" and still leaves the amount empty, once naming it "Músico" from an example; `stage-new-10` and the other three are router misses.
+
+## Iteration 5: the músico reason says the money is gone
+
+- **Changed (`EXPENSE_PROMPT` in `src/features/agent/model.ts`):** the músico example's reason went from "gave money to someone" to "the money left them, they gave it to someone" (user's idea, Claude's English wording, approved by the user).
+- **Reading the score:** `chile-cuidador` shares its frame with that example.
+- **Command:** `npm run eval:agent -- --only chile-cuidador`; a full run is still needed to see what else changed.
+- **Result:** not run yet.
