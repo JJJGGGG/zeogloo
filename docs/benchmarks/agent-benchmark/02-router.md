@@ -188,3 +188,8 @@ Run by Claude at the user's request, with iteration 5's prompt: the 11 cases tha
 - **Why (user):** "Pasé a la feria" was read as planning a trip, which may be the English prompt. English was chosen because tool calls failed with Spanish, and a grammar needs no tool call.
 - **Command and before:** `npx tsx evals/router.eval.ts --runs 3`; before is iteration 17 (`router-2026-12-31T23-49-06-536Z.json`: expense 97.7%, none 97.1%, future 91.7%, 0.8 s). Iteration 18 has no full run, so this also measures the 120-character cap.
 - **Result** (`router-2027-01-01T00-28-30-039Z.json`, run by the user): expense 97.7% to 95.9%, none 97.1% to 98.5%, future 91.7% to 100%, median choice 0.8 s to 1.9 s. Still missed on some runs: `stage-new-10`, `stage-new-17`, `chile-cuidador` and `chile-celular` (expense), `not-expense-06`, `scrambled-none-05` and `11`. `lost-keys`, `numbers-13` and `question` now pass. The reasons run much longer than the examples'.
+
+## Back to English
+
+- **Decision (user):** the router keeps the English prompt, because speed matters: Spanish took a median of 1.9 s against 0.8 s, for about the same share of right choices overall.
+- **State (`evals/`):** as before iteration 19, so the `tool` answer format is back and the reason cap stays at 120 characters. No full run has measured the English prompt with that cap.

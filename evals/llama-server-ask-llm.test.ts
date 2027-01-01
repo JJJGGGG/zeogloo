@@ -46,6 +46,18 @@ describe('llamaServerAskLLM', () => {
   });
 });
 
+describe('tool choice', () => {
+  it('leaves it to the model unless a call is required', async () => {
+    const fetchSpy = jest.spyOn(globalThis, 'fetch').mockImplementation(async () => ({ ok: true, json: async () => ({ choices: [] }) }) as any);
+
+    await llamaServerAskLLM('http://server')([], []);
+    await llamaServerAskLLM('http://server', { toolChoice: 'required' })([], []);
+
+    expect(fetchSpy.mock.calls.map(([, init]) => JSON.parse(init!.body as string).tool_choice)).toEqual(['auto', 'required']);
+    fetchSpy.mockRestore();
+  });
+});
+
 describe('grammar', () => {
   it('is sent in place of the tools', async () => {
     const fetchSpy = jest.spyOn(globalThis, 'fetch').mockImplementation(async () => ({ ok: true, json: async () => ({ choices: [] }) }) as any);
