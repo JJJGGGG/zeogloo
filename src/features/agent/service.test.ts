@@ -3,7 +3,7 @@ import { expenseLLM, otherLLM, requestAt } from '@/test/fake-llm';
 import { createLlamaLanguageModel } from '@/utils/llama/llama-language-model';
 import { createWhisperSpeechToText, type Transcription } from '@/utils/whisper/whisper-speech-to-text';
 import { EXPENSE_PROMPT, expenseGrammar, OTHER_REPLY, ROUTER_GRAMMAR, ROUTER_PROMPT, STAGED_REPLY } from './model';
-import { createAgentService, type LanguageModel, type SpeechToText } from './service';
+import { createAgentService, fillDraft, type LanguageModel, type SpeechToText } from './service';
 
 const audio = new ArrayBuffer(8);
 
@@ -121,5 +121,17 @@ describe('createAgentService', () => {
     const speechToText: SpeechToText = createWhisperSpeechToText({} as any);
     expect(typeof languageModel.ask).toBe('function');
     expect(typeof speechToText.transcribe).toBe('function');
+  });
+});
+
+describe('fillDraft', () => {
+  it('asks only the expense agent and returns its draft', async () => {
+    const { askLLM, requests } = expenseLLM({ name: 'Pan', amount: 'tres mil' });
+
+    const draft = await fillDraft({ ask: askLLM }, { message: 'pan por tres mil', language: 'es', date: '2026-11-25' });
+
+    expect(draft).toMatchObject({ name: 'Pan', amount: 3000, date: '2026-11-25' });
+    expect(requests).toHaveLength(1);
+    expect(requestAt(requests, 0).messages[0]?.content).toBe(EXPENSE_PROMPT);
   });
 });

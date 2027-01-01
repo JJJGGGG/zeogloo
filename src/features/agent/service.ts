@@ -49,7 +49,8 @@ async function isExpense({ ask }: LanguageModel, message: string): Promise<boole
 
 type FillContext = { message: string; language: Language; date: string };
 
-async function fillDraft({ ask }: LanguageModel, { message, language, date }: FillContext): Promise<DraftValues> {
+/** The expense agent's step alone; the expense-only eval runs it without the router. */
+export async function fillDraft({ ask }: LanguageModel, { message, language, date }: FillContext): Promise<DraftValues> {
   // A number split over two lines would break the one-line answer the grammar asks for.
   const said = numbersIn(message.replace(/\s+/g, ' '), language);
   const { text } = await ask(startMessages(EXPENSE_PROMPT, message), expenseGrammar(said));

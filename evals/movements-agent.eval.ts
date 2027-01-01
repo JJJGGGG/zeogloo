@@ -4,7 +4,7 @@
  *
  *   npm run eval:agent -- [--runs 3] [--only id1,id2] [--live] [--repeat-penalty 1.05] [--frequency-penalty 0.25] [--presence-penalty 0.2] [--url http://127.0.0.1:8080]
  */
-import type { AskLLM, DraftValues } from '@/features/agent/model';
+import type { DraftValues } from '@/features/agent/model';
 import { createAgentService } from '@/features/agent/service';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -13,6 +13,7 @@ import { checkRun, type Expect, runWarnings } from './agent-checks';
 import { formatScoreTable, inputExpectHash, median, placementHash, scoreRows } from './agent-report';
 import { createLiveLog, type LiveLog } from './live-log';
 import { describePenalties, llamaServerAskLLM, loadedModel, parsePenaltyFlags, SAMPLING } from './llama-server-ask-llm';
+import { recordingAsk, short } from './run-helpers';
 
 // The language the cases are written and graded in.
 const LANGUAGE = 'es' as const;
@@ -55,21 +56,6 @@ for (const c of suite.cases) {
   const categories: readonly string[] | undefined = Object.hasOwn(FEATURES, c.feature) ? FEATURES[c.feature] : undefined;
   if (!categories) throw new Error(`${c.id}: feature must be one of ${Object.keys(FEATURES).join(', ')}`);
   if (!categories.includes(c.category)) throw new Error(`${c.id}: category of ${c.feature} must be one of ${categories.join(', ')}`);
-}
-
-const short = (text: string, max = 90) => {
-  const oneLine = text.replace(/\s+/g, ' ').trim();
-  return oneLine.length > max ? `${oneLine.slice(0, max)}…` : oneLine;
-};
-
-// Keeps every answer the model gave, even if the run fails later.
-function recordingAsk(ask: AskLLM, answers: string[], live?: LiveLog): AskLLM {
-  return async (messages, grammar) => {
-    live?.next();
-    const result = await ask(messages, grammar);
-    answers.push(result.text);
-    return result;
-  };
 }
 
 // One model run for the case's single user message.

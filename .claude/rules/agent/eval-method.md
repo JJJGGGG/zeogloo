@@ -59,3 +59,8 @@ paths:
   - **Implications:**
     - This replaces the 2026-12-19 grading on the model's final tool call (the user's).
     - The cases keep their field names, so `tool` now means the message is an expense and `noTools` that it isn't.
+- **Decision (2027-01-01):** Each agent can be run on the eval on its own, without the router, with `eval:single -- --agent <name>`, and a new agent, such as income or savings, is added to `evals/single-agent.ts`. (user)
+  - **Why:** A router miss hides what the agent does. (Claude's reading)
+  - **Implications:**
+    - It runs only the cases of the agent's own feature, today the `expense` ones. (user)
+    - Its score doesn't count toward the goal, which is read from the whole chain. (Claude's choice)

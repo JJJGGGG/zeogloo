@@ -77,6 +77,15 @@ Each case runs several times (`--runs`, 3 by default), and a run passes only if 
 
 The summary gives the score, the average and median time per run (desktop; only to compare runs with each other) and the number of runs with a name warning. A full JSON report is written to `evals/results/` (gitignored), with every check, staged draft, reply and model answer.
 
+## One agent on its own
+
+```sh
+npm run eval:single -- --agent expense
+npm run eval:single -- --agent expense --live --only scrambled-10,scrambled-11
+```
+
+It runs one agent's code on the cases of its feature, with no router, so a router miss doesn't hide what the agent does. It takes `--runs`, `--only`, `--live` (to `results/single-live.log`) and `--url`, checks each run as the full eval does, and writes `results/single-<agent>-<time>.json`, which `compare:agent` reads when given both files (`npm run compare:agent -- before.json now.json`). Its score doesn't count toward the goal, which is read from the whole chain. The agents are listed in `single-agent.ts`: today only `expense`.
+
 ## Cases
 
 The cases are in `cases/movements.json`. Each one is a single user message (`input`) and an `expect`; nothing is carried between messages, as in the app. `today` is fixed (2026-11-25) and is the date of every staged draft. The cases of the earlier, larger agent (dates, categories, last movement, multi-turn) are archived in `cases/legacy/movements-full-agent.json`.
