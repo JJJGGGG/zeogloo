@@ -12,6 +12,7 @@
   - **Why:** A phone test needs no other command and no recompile. (user)
   - **Implications:**
     - The variables are `EXPO_PUBLIC_DEV_ENABLE_LOG` and `EXPO_PUBLIC_DEV_ENABLE_RECORD`; the prefix is what lets app code read them.
+    - `LOG` is `false`, `answers` or `full`, and `RECORD` is `true` or `false`. (user)
     - Only `variants/dev/` reads them.
     - A release bundle is never swapped, so no variant can run in release mode.
     - `BUILD_VARIANT` may name it in a release, and only the resolver's `dev` check keeps it out. (user)

@@ -6,9 +6,10 @@ jest.mock('./flags', () => ({ devFlags: { log: false, record: false } }));
 describe('dev getBuildLabel', () => {
   it.each([
     [false, false, 'DEV'],
-    [true, false, 'DEV · LOG'],
+    ['answers', false, 'DEV · LOG'],
+    ['full', false, 'DEV · LOG-FULL'],
     [false, true, 'DEV · RECORD'],
-    [true, true, 'DEV · LOG · RECORD'],
+    ['full', true, 'DEV · LOG-FULL · RECORD'],
   ])('names log=%s record=%s as %s', (log, record, label) => {
     Object.assign(devFlags, { log, record });
 

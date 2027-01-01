@@ -32,7 +32,7 @@ dev: { 'src/utils/whisper/transcription-tap.ts': 'variants/dev/transcription-tap
 ## Running a variant
 
 - Development bundles use the `dev` variant by default, including `npm start`, `npm run android`, `npm run android:arm64` and `npm run ios`. Variants are JS-only, so the dev client already on the phone runs them; no native rebuild.
-- The flags go in `.env` (see `.env.example`), and each is on only when it is `true`. With none on, the app behaves as the normal app and only the drawer says `DEV`.
+- The flags go in `.env` (see `.env.example`), and any value not listed below leaves one off. With none on, the app behaves as the normal app and only the drawer says `DEV`.
 - After changing a flag, restart with `npm start`, which clears the Metro cache.
 - `BUILD_VARIANT= npx expo start --clear` runs the normal app.
 
@@ -50,7 +50,7 @@ When the normal app has no adapter to swap, a small seam goes in `src/utils/` fi
 
 - `src/utils/whisper/transcription-tap.ts`: `tapTranscription(audio, transcription)`, called by the Whisper adapter after each transcription. Normal: does nothing.
 - `src/utils/llama/run-completion.ts`: `runCompletion(context, messages, grammar, complete)`, which the llama adapter runs each model call through. Normal: only calls `complete()`.
-- `src/utils/build-label.ts`: `getBuildLabel()`. Normal: `null`. The `dev` variant returns `DEV` and its active flags, such as `DEV · LOG`. `getVersionInfo()` in `src/utils/app-version.ts` adds it to the version and build number (`expo-constants`: `version` and `android.versionCode` in `app.json`); the drawer layout passes that to `DrawerFooter`, which shows "Versión 1.0.0 (1)" and appends " · DEV" in a variant build. The label is a dev-only name, so it isn't translated.
+- `src/utils/build-label.ts`: `getBuildLabel()`. Normal: `null`. The `dev` variant returns `DEV` and its active flags, such as `DEV · LOG` or `DEV · LOG-FULL`. `getVersionInfo()` in `src/utils/app-version.ts` adds it to the version and build number (`expo-constants`: `version` and `android.versionCode` in `app.json`); the drawer layout passes that to `DrawerFooter`, which shows "Versión 1.0.0 (1)" and appends " · DEV" in a variant build. The label is a dev-only name, so it isn't translated.
 
 ## Guardrails
 
@@ -64,7 +64,7 @@ When the normal app has no adapter to swap, a small seam goes in `src/utils/` fi
 ## Variants
 
 - **`dev`:** development behavior inside the normal screens, one flag each:
-  - `EXPO_PUBLIC_DEV_ENABLE_LOG`: logs each model call's grammar, full formatted prompt (chat template), answer and time.
-  - `EXPO_PUBLIC_DEV_ENABLE_RECORD`: records clips for the Whisper benchmark (`docs/benchmarks/whisper-benchmark.md`). The transcription tap saves each recording and its transcription, and the model is skipped: every message gets the fixed "not an expense" reply ("No te puedo ayudar con eso."), so no draft locks the next recording and nothing is logged by `LOG`. A failed save shows the normal error banner.
+  - `EXPO_PUBLIC_DEV_ENABLE_LOG`: `answers` logs each model call's answer and time; `full` also logs its grammar and full formatted prompt (chat template).
+  - `EXPO_PUBLIC_DEV_ENABLE_RECORD`: `true` records clips for the Whisper benchmark (`docs/benchmarks/whisper-benchmark.md`). The transcription tap saves each recording and its transcription, and the model is skipped: every message gets the fixed "not an expense" reply ("No te puedo ayudar con eso."), so no draft locks the next recording and nothing is logged by `LOG`. A failed save shows the normal error banner.
 - **`e2e`** (planned): Maestro fakes.
 - **`storybook`** (planned): a lookbook of the design system, swapping the app entry. Approved as a dev-only view (see `.claude/rules/dev-tooling.md`).

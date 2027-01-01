@@ -17,10 +17,18 @@ describe('devFlags', () => {
     process.env = original;
   });
 
-  it('turns a flag on only when its variable is `true`', () => {
-    expect(loadFlags('true')).toEqual({ log: true, record: true });
+  it('reads the log level, and turns logging off for any other value', () => {
+    expect(loadFlags('answers').log).toBe('answers');
+    expect(loadFlags('full').log).toBe('full');
+    for (const value of [undefined, '', 'false', 'true']) {
+      expect(loadFlags(value).log).toBe(false);
+    }
+  });
+
+  it('records only when its variable is `true`', () => {
+    expect(loadFlags('true').record).toBe(true);
     for (const value of [undefined, '', 'false', '1']) {
-      expect(loadFlags(value)).toEqual({ log: false, record: false });
+      expect(loadFlags(value).record).toBe(false);
     }
   });
 });

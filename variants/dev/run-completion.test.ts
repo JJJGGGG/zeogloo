@@ -23,8 +23,18 @@ describe('dev runCompletion', () => {
     expect(console.log).not.toHaveBeenCalled();
   });
 
-  it('logs the grammar, the prompt and the answer with its time with `log`', async () => {
-    devFlags.log = true;
+  it('logs only the answer with its time at `answers`', async () => {
+    devFlags.log = 'answers';
+
+    await expect(run()).resolves.toBe(answer);
+
+    expect(console.log).toHaveBeenCalledTimes(1);
+    expect(console.log).toHaveBeenCalledWith(expect.stringMatching(/^\[agent\] answer \(\d+ ms\):$/), answer.text);
+    expect(context.getFormattedChat).not.toHaveBeenCalled();
+  });
+
+  it('also logs the grammar and the prompt at `full`', async () => {
+    devFlags.log = 'full';
 
     await expect(run()).resolves.toBe(answer);
 
@@ -34,7 +44,7 @@ describe('dev runCompletion', () => {
   });
 
   it('skips the model with `record` and answers `other`, so no draft is staged', async () => {
-    Object.assign(devFlags, { log: true, record: true });
+    Object.assign(devFlags, { log: 'full', record: true });
 
     const { text } = await run();
 
