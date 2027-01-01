@@ -123,3 +123,11 @@ The app's two calls, run by `npm run eval:agent` through the agent service: Qwen
 - **Result** (`movements-2027-01-01T04-35-25-812Z.json`, run on `a2bdcf9`): expense 208 of 219 (95.0%), none 202 of 204, future 11 of 12, total 421 of 435 (96.8%), median 1.4 s. The best run, iteration 2, had 423.
 - **Against iteration 2:** one case worse, `quantity-vs-amount` (3 to 1, "Compré tres manzanas por mil quinientos" filled `tres`, with the reason "spent tres mil quinientos on manzanas"); none better. The easy cases broken in iteration 7 pass again.
 - **Still failing:** `stage-new-10` (router), `scrambled-10` and `scrambled-11` (fill the money had or left), and in none `numbers-13`, `scrambled-none-11` and `question` (1 run or so each).
+
+## Iteration 12: a count before a price that starts with "mil"
+
+- **Why:** on "Compré tres manzanas por mil quinientos" the model filled `tres`, with the reason "spent tres mil quinientos on manzanas".
+- **Changed (`EXPENSE_PROMPT` in `src/features/agent/model.ts`, user's idea and approved wording):** "compré dos cuadernos por cuatro mil" (`cuatro mil`, `Cuadernos`) is now "compré dos lápices por mil doscientos" (`mil doscientos`, `Lápices`), with the matching reason.
+- **Reading the score:** `quantity-vs-amount` and `stage-new-08` share their frame with the new sentence, so passing them says little.
+- **Command:** `npm run eval:agent`; before is iteration 11 (`movements-2027-01-01T04-35-25-812Z.json`).
+- **Result:** not run yet.

@@ -123,10 +123,10 @@ name: Jarabe
 Reason: spent tres mil at the almacén, diez mil is what they had
 amount: tres mil
 name: Almacén
-'compré dos cuadernos por cuatro mil'
-Reason: spent cuatro mil on cuadernos, dos is how many
-amount: cuatro mil
-name: Cuadernos
+'compré dos lápices por mil doscientos'
+Reason: spent mil doscientos on lápices, dos is how many
+amount: mil doscientos
+name: Lápices
 'compré una linterna por dos mil y me sobraron ocho mil'
 Reason: spent dos mil on a linterna, ocho mil is what they have left
 amount: dos mil
