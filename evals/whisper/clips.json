@@ -475,6 +475,20 @@
         "transcribeMs": 14343
       },
       "recordedAt": "2026-11-26T17:00:18.843Z"
+    },
+    {
+      "id": "es-018",
+      "file": "es-018.wav",
+      "language": "es",
+      "reference": "Almuerzo, quince mil pesos.",
+      "durationMs": 3020,
+      "phone": {
+        "model": "ggml-small.bin",
+        "language": "es",
+        "transcript": " Al muerzo, quince mil pesos.",
+        "transcribeMs": 28714
+      },
+      "recordedAt": "2027-01-01T22:40:49.199Z"
     }
   ]
 }
