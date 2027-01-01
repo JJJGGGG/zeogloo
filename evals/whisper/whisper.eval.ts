@@ -25,7 +25,7 @@ import { basename, join } from 'node:path';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { parseArgs, promisify } from 'node:util';
-import { amountMatches } from './amounts';
+import { amountMatches, numbersAsDigits } from './amounts';
 import { joinChunkTexts, splitPcm } from './chunks';
 import { buildParakeetCliArgs, buildWhisperCliArgs, fitAudioCtx, parseCliOutput, TranscribeOptions } from './cli-args';
 import { Clip, CLIPS_DIR, loadClips } from './clips';
@@ -193,7 +193,7 @@ async function main() {
       const rows: Row[] = [];
       for (const clip of clips) {
         const { text, ms } = await transcribe(modelPath, clip, workDir);
-        const wer = wordErrorRate(clip.reference, text);
+        const wer = wordErrorRate(numbersAsDigits(clip.reference, clip.language), numbersAsDigits(text, clip.language));
         const comparable =
           !args['no-prompt'] &&
           beamSize === undefined &&

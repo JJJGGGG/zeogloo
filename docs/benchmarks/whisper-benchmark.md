@@ -51,7 +51,9 @@ npm run eval:whisper      → whisper-cli with the app's padding and options →
     which changes decoding; with it the desktop scored 0.035 better than the phone.
   - **Reading results:** treat model differences under about 0.03 WER as a tie.
 - **WER** (`evals/whisper/wer.ts`): word-level edit distance divided by the reference length,
-  after lowercasing and removing punctuation. Accents count as errors.
+  after lowercasing and removing punctuation. Accents count as errors. Numbers are first written in
+  digits with the app's amount reader, so "doce mil" and "12.000" are equal; the results dated
+  2026-11-26 were scored without this.
 - **Amounts** (`evals/whisper/amounts.ts`): the largest number in the transcript, read by the app's
   amount reader, equals the largest in the reference, so digits and words count the same. Clips
   with no number are left out.
@@ -176,8 +178,7 @@ report goes to `evals/results/` (gitignored).
 
 Reading the results:
 - Judge Spanish first; it's the default language.
-- Look at the transcripts, not only the WER: a model that writes "4.500" for "cuatro mil
-  quinientos" counts as wrong even though the agent would understand it. Note those in the results.
+- Look at the transcripts, not only the WER.
 - Desktop timings mean nothing for the phone.
 
 ## Check speed and RAM on the phone (by hand)

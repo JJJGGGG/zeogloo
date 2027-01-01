@@ -1,4 +1,4 @@
-import { amountMatches } from './amounts';
+import { amountMatches, numbersAsDigits } from './amounts';
 
 describe('amountMatches', () => {
   it('accepts the same amount written in digits', () => {
@@ -24,5 +24,21 @@ describe('amountMatches', () => {
 
   it('is null when the reference has no amount', () => {
     expect(amountMatches('No, fue el martes', 'No, fue el martes', 'es')).toBeNull();
+  });
+});
+
+describe('numbersAsDigits', () => {
+  it('writes words and grouped digits the same way', () => {
+    expect(numbersAsDigits('Netflix, siete mil cuatrocientos pesos', 'es')).toBe('Netflix, 7400 pesos');
+    expect(numbersAsDigits('Netflix, 7.400 pesos', 'es')).toBe('Netflix, 7400 pesos');
+    expect(numbersAsDigits('nine thousand, or 9,000', 'en')).toBe('9000, or 9000');
+  });
+
+  it('replaces whole words only', () => {
+    expect(numbersAsDigits('Regalo para Camila, mil pesos', 'es')).toBe('Regalo para Camila, 1000 pesos');
+  });
+
+  it('leaves the article "un" as a word', () => {
+    expect(numbersAsDigits('Gasté novecientos pesos en un pan', 'es')).toBe('Gasté 900 pesos en un pan');
   });
 });
