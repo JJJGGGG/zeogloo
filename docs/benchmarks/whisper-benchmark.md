@@ -65,8 +65,9 @@ npm run eval:whisper      → whisper-cli with the app's padding and options →
    git fetch --depth 1 https://github.com/ggml-org/whisper.cpp.git 9f255e3bcee6300e98c70815cb2b6ff95b30135a
    git checkout FETCH_HEAD
    cmake -B build -DCMAKE_BUILD_TYPE=Release
-   cmake --build build -j --config Release --target whisper-cli
+   cmake --build build -j --config Release --target whisper-cli parakeet-cli
    ```
+   `parakeet-cli` is found the same way, with `--parakeet-bin` or `PARAKEET_CLI`.
    Then put `build/bin/whisper-cli` on the `PATH`, or pass `--bin`, or set `WHISPER_CLI`.
 2. `adb` (Android platform tools) and, to listen to clips while importing, `ffplay` (ffmpeg).
 3. A debug build on the phone (`npm run android`). `adb run-as` only works on debug builds.
@@ -118,6 +119,8 @@ npm run eval:whisper -- --language es --only es-001,es-004
 npm run eval:whisper -- --beam 1                       # benchmark only, see below
 npm run eval:whisper -- --threads 2                    # benchmark only, see below
 npm run eval:whisper -- --no-prompt                    # measure what the prompt is worth
+npm run eval:whisper -- --audio-ctx auto               # benchmark only, see below
+npm run eval:whisper -- --models ggml-parakeet-ultra-0.6b-q8_0.bin --parakeet-bin <path>
 npm run eval:whisper -- --mode chunked --chunk-ms 3000 # benchmark only, see below
 ```
 
@@ -129,6 +132,16 @@ shows the threads, beam and mode.
 The app leaves the thread count to whisper.rn (4 on 8-core phones). `maxThreads: 2` was timed on
 the phone on 2026-11-26 (moto g34, `ggml-small`): ~14 s, the same as 4 threads, so the app
 setting was removed. `--threads` stays here to try other counts on the desktop.
+
+### Audio window (benchmark only)
+
+Whisper encodes 30 s even for a short clip. `--audio-ctx auto` fits the window to each clip with the
+formula of whisper.rn's `audioCtx: 'auto'`; the app doesn't pass it yet.
+
+### Parakeet (benchmark only)
+
+A model with "parakeet" in its name runs with parakeet-cli, built from the same commit. It takes no
+language and no prompt. Parakeet Ultra is a community conversion, pinned in `whisper.eval.ts`.
 
 ### Beam size (benchmark only)
 

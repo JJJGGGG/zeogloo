@@ -1,7 +1,22 @@
 import type { buildTranscribeOptions } from '@/utils/whisper/transcribe-options';
 
-/** The app's options, plus the benchmark-only `--threads` (the app uses whisper.rn's default). */
-export type TranscribeOptions = ReturnType<typeof buildTranscribeOptions> & { maxThreads?: number };
+/** The app's options, plus the benchmark-only `--threads` and `--audio-ctx` (the app passes neither). */
+export type TranscribeOptions = ReturnType<typeof buildTranscribeOptions> & { maxThreads?: number; audioCtx?: number };
+
+/**
+ * The audio window whisper.rn picks for `audioCtx: 'auto'`, from the samples it transcribes (padding
+ * included). Copied from its `cpp/jsi/AudioCtx.h`; 1500 is the model's full 30 s.
+ */
+export function fitAudioCtx(samples: number): number {
+  const frames = Math.ceil(samples / 320);
+  const padded = Math.floor((frames + 100 + 63) / 64) * 64;
+  return Math.min(1500, Math.max(256, padded));
+}
+
+/** parakeet-cli arguments. Like whisper.rn, it takes no language or prompt and defaults to the same threads. */
+export function buildParakeetCliArgs(model: string, wavFile: string, threads?: number): string[] {
+  return ['-m', model, '-f', wavFile, '-np', ...(threads ? ['-t', String(threads)] : [])];
+}
 
 /**
  * whisper.rn's settings that the app doesn't pass, so they come from whisper.cpp's
@@ -39,6 +54,7 @@ export function buildWhisperCliArgs(options: TranscribeOptions, model: string, w
   // Without maxThreads both sides use 4 threads (whisper.rn on 8-core phones, whisper-cli's default).
   if (options.maxThreads) args.push('-t', String(options.maxThreads));
   if (options.prompt) args.push('--prompt', options.prompt);
+  if (options.audioCtx) args.push('-ac', String(options.audioCtx));
   return args;
 }
 

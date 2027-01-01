@@ -1,5 +1,5 @@
 import { buildTranscribeOptions } from '@/utils/whisper/transcribe-options';
-import { buildWhisperCliArgs, parseCliOutput } from './cli-args';
+import { buildParakeetCliArgs, buildWhisperCliArgs, fitAudioCtx, parseCliOutput } from './cli-args';
 
 describe('buildWhisperCliArgs', () => {
   it('maps the app options to whisper-cli flags', () => {
@@ -20,8 +20,9 @@ describe('buildWhisperCliArgs', () => {
 
   it('only uses flags whisper-cli at 9f255e3 accepts', () => {
     // Checked against commit 9f255e3's examples/cli/cli.cpp. Update both if a flag is added.
-    const known = ['-m', '-f', '-l', '-bs', '-bo', '-tp', '-tpi', '-et', '-lpt', '-nfa', '-np', '-t', '--prompt'];
-    const flags = buildWhisperCliArgs(buildTranscribeOptions('es'), 'm', 'f').filter((a) => /^-[a-z-]+$/.test(a));
+    const known = ['-m', '-f', '-l', '-bs', '-bo', '-tp', '-tpi', '-et', '-lpt', '-nfa', '-np', '-t', '-ac', '--prompt'];
+    const options = { ...buildTranscribeOptions('es'), audioCtx: 384, maxThreads: 2 };
+    const flags = buildWhisperCliArgs(options, 'm', 'f').filter((a) => /^-[a-z-]+$/.test(a));
     expect(flags.every((f) => known.includes(f))).toBe(true);
   });
 
@@ -34,6 +35,27 @@ describe('buildWhisperCliArgs', () => {
   it('leaves out the prompt when it is empty', () => {
     const args = buildWhisperCliArgs({ ...buildTranscribeOptions('en'), prompt: '' }, 'm', 'f');
     expect(args).not.toContain('--prompt');
+  });
+});
+
+describe('audio window', () => {
+  it('passes -ac only when set', () => {
+    expect(buildWhisperCliArgs(buildTranscribeOptions('es'), 'm', 'f')).not.toContain('-ac');
+    const args = buildWhisperCliArgs({ ...buildTranscribeOptions('es'), audioCtx: 384 }, 'm', 'f');
+    expect(args[args.indexOf('-ac') + 1]).toBe('384');
+  });
+
+  it('fits the window as whisper.rn does', () => {
+    expect(fitAudioCtx(16000)).toBe(256); // 1 s: the minimum
+    expect(fitAudioCtx(5 * 16000)).toBe(384); // 250 frames + 100, up to a multiple of 64
+    expect(fitAudioCtx(60 * 16000)).toBe(1500); // the model's limit
+  });
+});
+
+describe('buildParakeetCliArgs', () => {
+  it('passes the model and the file, and threads only when set', () => {
+    expect(buildParakeetCliArgs('model.bin', 'clip.wav')).toEqual(['-m', 'model.bin', '-f', 'clip.wav', '-np']);
+    expect(buildParakeetCliArgs('m', 'f', 2).slice(-2)).toEqual(['-t', '2']);
   });
 });
 

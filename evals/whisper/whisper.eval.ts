@@ -5,24 +5,29 @@
  *
  *   npm run eval:whisper -- [--models a.bin,b.bin] [--only es-001,en-002] [--language es]
  *                           [--mode end|chunked] [--chunk-ms 3000] [--beam 5] [--threads 4]
- *                           [--no-prompt] [--bin /path/to/whisper-cli]
+ *                           [--no-prompt] [--audio-ctx auto|768] [--bin /path/to/whisper-cli]
+ *                           [--parakeet-bin /path/to/parakeet-cli]
+ *
+ * The binaries can also come from WHISPER_CLI and PARAKEET_CLI.
  *
  * Without flags a run measures what ships: the app's options (`buildTranscribeOptions`, beam 5,
- * default threads). `--beam` and `--threads` override them (benchmark only). `--mode chunked` replays chunked transcription, which the app doesn't have (see ./chunks.ts).
+ * default threads). `--beam`, `--threads` and `--audio-ctx` override them (benchmark only). Models with
+ * "parakeet" in their name run with parakeet-cli, which takes none of the options but the threads. `--mode chunked` replays chunked transcription, which the app doesn't have (see ./chunks.ts).
  */
 import { whisperModelUrl } from '@/config/app-config';
 import { padPcm16 } from '@/utils/audio/pad-pcm';
 import { buildTranscribeOptions } from '@/utils/whisper/transcribe-options';
 import { execFile } from 'node:child_process';
-import { createWriteStream, existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { createReadStream, createWriteStream, existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { parseArgs, promisify } from 'node:util';
 import { amountMatches } from './amounts';
 import { joinChunkTexts, splitPcm } from './chunks';
-import { buildWhisperCliArgs, parseCliOutput, TranscribeOptions } from './cli-args';
+import { buildParakeetCliArgs, buildWhisperCliArgs, fitAudioCtx, parseCliOutput, TranscribeOptions } from './cli-args';
 import { Clip, CLIPS_DIR, loadClips } from './clips';
 import { pcmToWav, SAMPLE_RATE, wavToPcm } from './wav';
 import { normalizeWords, wordErrorRate } from './wer';
@@ -34,6 +39,15 @@ const DEFAULT_MODELS = ['ggml-small.bin', 'ggml-medium-q5_0.bin', 'ggml-large-v3
 const MODELS_DIR = join(__dirname, '..', 'models');
 const RESULTS_DIR = join(__dirname, '..', 'results');
 
+/** Community conversion of Moondream's Parakeet Ultra (CC-BY-4.0), pinned to a commit and checked by SHA-256. */
+const PINNED_MODELS: Record<string, { url: string; sha256: string }> = {
+  'ggml-parakeet-ultra-0.6b-q8_0.bin': {
+    url: 'https://huggingface.co/adebimpe1/parakeet-ultra-ggml/resolve/59d8902bd4bf48af8d30608c45a3eba9d159c048/ggml-parakeet-ultra-0.6b-q8_0.bin',
+    sha256: 'fa28ec8c6afd9893da9829ec9f2fa908a60bc0fbebd37fd60bbd2f0953076fb2',
+  },
+};
+const isParakeet = (model: string) => model.includes('parakeet');
+
 const { values: args } = parseArgs({
   options: {
     models: { type: 'string' },
@@ -44,6 +58,8 @@ const { values: args } = parseArgs({
     beam: { type: 'string' },
     threads: { type: 'string' },
     'no-prompt': { type: 'boolean', default: false },
+    'audio-ctx': { type: 'string' },
+    'parakeet-bin': { type: 'string', default: process.env.PARAKEET_CLI ?? 'parakeet-cli' },
     bin: { type: 'string', default: process.env.WHISPER_CLI ?? 'whisper-cli' },
   },
 });
@@ -64,6 +80,13 @@ const threads = args.threads ? Number(args.threads) : undefined;
 /** Benchmark-only override of the app's fixed beam size; parity is skipped when it's set. */
 const beamSize = args.beam ? Number(args.beam) : undefined;
 
+/** Benchmark-only audio window: 'auto' fits it to each clip, as whisper.rn's `audioCtx: 'auto'` does. */
+const audioCtx = args['audio-ctx'];
+if (audioCtx && audioCtx !== 'auto' && !(Number.isInteger(Number(audioCtx)) && Number(audioCtx) > 0)) {
+  console.error('--audio-ctx must be "auto" or a positive integer.');
+  process.exit(1);
+}
+
 type Row = { clip: Clip; transcript: string; wer: number; amountOk: boolean | null; ms: number; matchesPhone: boolean | null };
 
 async function ensureModel(name: string): Promise<string> {
@@ -72,9 +95,18 @@ async function ensureModel(name: string): Promise<string> {
 
   mkdirSync(MODELS_DIR, { recursive: true });
   console.log(`Downloading ${name}…`);
-  const res = await fetch(whisperModelUrl(name));
+  const pinned = PINNED_MODELS[name];
+  const res = await fetch(pinned?.url ?? whisperModelUrl(name));
   if (!res.ok || !res.body) throw new Error(`Download of ${name} failed: ${res.status}`);
   await pipeline(Readable.fromWeb(res.body as any), createWriteStream(`${path}.part`));
+  if (pinned) {
+    const hash = createHash('sha256');
+    await pipeline(createReadStream(`${path}.part`), hash);
+    if (hash.digest('hex') !== pinned.sha256) {
+      rmSync(`${path}.part`);
+      throw new Error(`${name} doesn't match its pinned SHA-256.`);
+    }
+  }
   renameSync(`${path}.part`, path);
   return path;
 }
@@ -87,10 +119,19 @@ function optionsFor(clip: Clip) {
   return options;
 }
 
-/** One whisper-cli pass, on the audio exactly as the app hands it to Whisper (with its padding). */
-async function runWhisper(modelPath: string, clip: Clip, pcm: Uint8Array, wavFile: string): Promise<string> {
-  writeFileSync(wavFile, pcmToWav(new Uint8Array(padPcm16(pcm, SAMPLE_RATE))));
-  const { stdout } = await run(args.bin!, buildWhisperCliArgs(optionsFor(clip), modelPath, wavFile), { maxBuffer: 1 << 20 });
+function withAudioCtx(options: TranscribeOptions, samples: number): TranscribeOptions {
+  if (!audioCtx) return options;
+  return { ...options, audioCtx: audioCtx === 'auto' ? fitAudioCtx(samples) : Number(audioCtx) };
+}
+
+/** One CLI pass, on the audio exactly as the app hands it to Whisper (with its padding). */
+async function runCli(modelPath: string, clip: Clip, pcm: Uint8Array, wavFile: string): Promise<string> {
+  const padded = new Uint8Array(padPcm16(pcm, SAMPLE_RATE));
+  writeFileSync(wavFile, pcmToWav(padded));
+  const [bin, cliArgs] = isParakeet(basename(modelPath))
+    ? [args['parakeet-bin']!, buildParakeetCliArgs(modelPath, wavFile, threads)]
+    : [args.bin!, buildWhisperCliArgs(withAudioCtx(optionsFor(clip), padded.length / 2), modelPath, wavFile)];
+  const { stdout } = await run(bin, cliArgs, { maxBuffer: 1 << 20 });
   return parseCliOutput(stdout);
 }
 
@@ -98,7 +139,7 @@ async function transcribe(modelPath: string, clip: Clip, workDir: string): Promi
   const pcm = wavToPcm(readFileSync(join(CLIPS_DIR, clip.file)));
   const startedAt = Date.now();
   if (mode === 'end') {
-    const text = await runWhisper(modelPath, clip, pcm, join(workDir, `${clip.id}.wav`));
+    const text = await runCli(modelPath, clip, pcm, join(workDir, `${clip.id}.wav`));
     return { text, ms: Date.now() - startedAt };
   }
 
@@ -106,7 +147,7 @@ async function transcribe(modelPath: string, clip: Clip, workDir: string): Promi
   const chunks = splitPcm(pcm, chunkMs, SAMPLE_RATE);
   const texts: string[] = [];
   for (const [i, chunk] of chunks.entries()) {
-    texts.push(await runWhisper(modelPath, clip, chunk, join(workDir, `${clip.id}-${i}.wav`)));
+    texts.push(await runCli(modelPath, clip, chunk, join(workDir, `${clip.id}-${i}.wav`)));
   }
   return { text: joinChunkTexts(texts), ms: Date.now() - startedAt };
 }
@@ -114,9 +155,9 @@ async function transcribe(modelPath: string, clip: Clip, workDir: string): Promi
 const mean = (values: number[]) => (values.length ? values.reduce((sum, v) => sum + v, 0) / values.length : NaN);
 const sameWords = (a: string, b: string) => normalizeWords(a).join(' ') === normalizeWords(b).join(' ');
 
-async function cliExists(): Promise<boolean> {
+async function cliExists(bin: string): Promise<boolean> {
   try {
-    await run(args.bin!, ['--help']);
+    await run(bin, ['--help']);
     return true;
   } catch (err) {
     // Only a missing binary counts; --help exiting non-zero is fine.
@@ -125,14 +166,18 @@ async function cliExists(): Promise<boolean> {
 }
 
 async function main() {
-  if (!(await cliExists())) {
-    console.error(`whisper-cli not found at "${args.bin}". Build it (docs/benchmarks/whisper-benchmark.md) and pass --bin or WHISPER_CLI.`);
-    process.exit(1);
+  const bins = new Set(models.map((m) => (isParakeet(m) ? args['parakeet-bin']! : args.bin!)));
+  for (const bin of bins) {
+    if (!(await cliExists(bin))) {
+      console.error(`"${bin}" not found. Build it (docs/benchmarks/whisper-benchmark.md) and pass --bin (or WHISPER_CLI) or --parakeet-bin (or PARAKEET_CLI).`);
+      process.exit(1);
+    }
   }
 
   const modeLabel = mode === 'chunked' ? `chunked ${chunkMs} ms` : 'end';
   const beamLabel = beamSize !== undefined ? `beam ${beamSize}` : 'beam 5 (app)';
-  console.log(`Threads: ${threads ?? 'default'}, ${beamLabel}, mode ${modeLabel}${args['no-prompt'] ? ', no prompt' : ''}`);
+  console.log(`Threads: ${threads ?? 'default'}, ${beamLabel}, mode ${modeLabel}${args['no-prompt'] ? ', no prompt' : ''}${audioCtx ? `, audio ctx ${audioCtx}` : ''}`);
+  if (models.some(isParakeet)) console.log('Parakeet models take only --threads: no prompt, beam or audio window.');
   const clips = loadClips().filter((c) => (!only || only.includes(c.id)) && (!args.language || c.language === args.language));
   if (clips.length === 0) {
     console.error('No clips to run. Record some first (docs/benchmarks/whisper-benchmark.md).');
@@ -155,7 +200,8 @@ async function main() {
           mode === 'end' &&
           clip.phone.model === model &&
           clip.phone.language === clip.language &&
-          threads === undefined;
+          threads === undefined &&
+          !audioCtx;
         const matchesPhone = comparable ? sameWords(text, clip.phone.transcript) : null;
         const amountOk = amountMatches(clip.reference, text, clip.language);
         rows.push({ clip, transcript: text, wer, amountOk, ms, matchesPhone });
