@@ -20,6 +20,7 @@ import { join } from 'node:path';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { parseArgs, promisify } from 'node:util';
+import { amountMatches } from './amounts';
 import { joinChunkTexts, splitPcm } from './chunks';
 import { buildWhisperCliArgs, parseCliOutput, TranscribeOptions } from './cli-args';
 import { Clip, CLIPS_DIR, loadClips } from './clips';
@@ -63,7 +64,7 @@ const threads = args.threads ? Number(args.threads) : undefined;
 /** Benchmark-only override of the app's fixed beam size; parity is skipped when it's set. */
 const beamSize = args.beam ? Number(args.beam) : undefined;
 
-type Row = { clip: Clip; transcript: string; wer: number; ms: number; matchesPhone: boolean | null };
+type Row = { clip: Clip; transcript: string; wer: number; amountOk: boolean | null; ms: number; matchesPhone: boolean | null };
 
 async function ensureModel(name: string): Promise<string> {
   const path = join(MODELS_DIR, name);
@@ -156,9 +157,11 @@ async function main() {
           clip.phone.language === clip.language &&
           threads === undefined;
         const matchesPhone = comparable ? sameWords(text, clip.phone.transcript) : null;
-        rows.push({ clip, transcript: text, wer, ms, matchesPhone });
+        const amountOk = amountMatches(clip.reference, text, clip.language);
+        rows.push({ clip, transcript: text, wer, amountOk, ms, matchesPhone });
         const parity = matchesPhone === false ? '  ≠phone' : '';
-        console.log(`  ${wer.toFixed(2)}  ${clip.id}  ${clip.reference}  →  ${text}${parity}`);
+        const amountFlag = amountOk === false ? '  ≠amount' : '';
+        console.log(`  ${wer.toFixed(2)}  ${clip.id}  ${clip.reference}  →  ${text}${amountFlag}${parity}`);
       }
       report.push({ model, rows });
     }
@@ -166,13 +169,15 @@ async function main() {
     rmSync(workDir, { recursive: true, force: true });
   }
 
-  console.log('\nModel                          Lang  Clips  Mean WER  Exact');
+  console.log('\nModel                          Lang  Clips  Mean WER  Exact  Amounts');
   for (const { model, rows } of report) {
     for (const language of [...new Set(rows.map((r) => r.clip.language))]) {
       const subset = rows.filter((r) => r.clip.language === language);
       const exact = subset.filter((r) => r.wer === 0).length;
+      const amounts = subset.filter((r) => r.amountOk !== null);
+      const right = amounts.filter((r) => r.amountOk).length;
       console.log(
-        `${model.padEnd(30)} ${language.padEnd(5)} ${String(subset.length).padStart(5)}  ${mean(subset.map((r) => r.wer)).toFixed(3).padStart(8)}  ${exact}/${subset.length}`,
+        `${model.padEnd(30)} ${language.padEnd(5)} ${String(subset.length).padStart(5)}  ${mean(subset.map((r) => r.wer)).toFixed(3).padStart(8)}  ${`${exact}/${subset.length}`.padEnd(5)}  ${right}/${amounts.length}`,
       );
     }
   }

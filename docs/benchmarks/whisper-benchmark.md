@@ -52,6 +52,9 @@ npm run eval:whisper      → whisper-cli with the app's padding and options →
   - **Reading results:** treat model differences under about 0.03 WER as a tie.
 - **WER** (`evals/whisper/wer.ts`): word-level edit distance divided by the reference length,
   after lowercasing and removing punctuation. Accents count as errors.
+- **Amounts** (`evals/whisper/amounts.ts`): the largest number in the transcript, read by the app's
+  amount reader, equals the largest in the reference, so digits and words count the same. Clips
+  with no number are left out.
 
 ## Setup (once)
 
