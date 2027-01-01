@@ -73,8 +73,8 @@ Category: other
 - 'mi tía me mandó un pastel'
 Reason: the user received it and paid nothing
 Category: other
-- 'la mesa pesa cuarenta kilos'
-Reason: the user gives a weight, not money
+- 'caminamos como seis mil pasos ayer'
+Reason: the user counted steps, not money
 Category: other
 - 'el libro cuesta doce mil en la librería'
 Reason: the user saw a price and paid nothing

@@ -171,6 +171,14 @@ The app's two calls, run by `npm run eval:agent` through the agent service: Qwen
 - **Command:** `npx tsx evals/router.eval.ts`; before is iteration 14 (`router-2027-01-01T16-08-46-490Z.json`, 431 of 435).
 - **Result** (`router-2027-01-01T17-08-22-018Z.json`): 431 to 432 of 435, median 990 ms (992 before). `not-expense-06` passed 3 of 3 (1 before) and `question` 3 of 3 (2 before). `scrambled-none-09` and `scrambled-none-11`, which dial a pizza number, went from 3 to 2 ("…providing a price for a service"), and `numbers-13` stayed at 2. Every request to record an expense, top-up and "may pay later" case passed. Kept. The full eval has not been run with it.
 
+## Iteration 16: a step count instead of the weight example
+
+- **Why:** the router read numbers that are not money as a price or a payment (a dialled number, a count of photos). A second opinion (Opus) advised against an instruction about implied spending and suggested this swap if anything was tried.
+- **Changed (one `other` example of `ROUTER_PROMPT` in `src/features/agent/model.ts`, user approved):** `'la mesa pesa cuarenta kilos'` (`the user gives a weight, not money`) is now `'caminamos como seis mil pasos ayer'` (`the user counted steps, not money`).
+- **Reading the score:** `numbers-13` ("…como dos mil fotos…") has the same form as the new example, so passing it says little.
+- **Command:** `npx tsx evals/router.eval.ts`; before is iteration 15 (`router-2027-01-01T17-08-22-018Z.json`, 432 of 435). If it is not better, the prompt goes back to iteration 15's (user).
+- **Result:** not run yet.
+
 ## Baseline of the expense agent alone
 
 - **Command:** `npm run eval:single -- --agent expense` (`single-expense-2027-01-01T15-53-54-267Z.json`), with the expense prompt of iteration 12.
