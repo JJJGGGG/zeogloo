@@ -34,3 +34,7 @@ paths:
   - **Implications:**
     - Each file starts with its baseline, then one entry per iteration with what changed (files, before and after), the command, the score by group and what moved.
     - Cases added later get their own baseline, apart from the cases the goal is measured on.
+- **Decision (2027-01-01):** Agent model calls use no tools unless a tool is strictly necessary. (user)
+  - **Why:** The model is small. (user)
+- **Decision (2027-01-01):** Each agent model call's output is constrained with a grammar. (user)
+  - **Why:** The model is small. (user)
