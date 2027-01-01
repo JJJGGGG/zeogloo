@@ -1,5 +1,5 @@
 /**
- * Imports clips recorded on the phone in benchmark recording mode (`WHISPER_BENCHMARK_RECORDING`)
+ * Imports clips recorded on the phone in benchmark recording mode (`EXPO_PUBLIC_DEV_ENABLE_RECORD`)
  * into the Whisper benchmark. For each clip: plays it, shows what Whisper heard on the phone, and
  * asks for the exact reference. Imported and discarded clips are deleted from the phone.
  * See docs/benchmarks/whisper-benchmark.md.

@@ -19,7 +19,7 @@ Run it before and after the change, and compare.
 ## How it works
 
 ```
-phone (bench build variant: npm run start:bench)
+phone (dev build variant with EXPO_PUBLIC_DEV_ENABLE_RECORD=true)
   record button → same mic pipeline as the app → Whisper → clip saved, agent skipped
         │  adb
         ▼
@@ -69,7 +69,7 @@ npm run eval:whisper      → whisper-cli with the app's padding and options →
 
 ## Add clips
 
-1. Start the dev server with the `bench` build variant, `npm run start:bench` (see
+1. Set `EXPO_PUBLIC_DEV_ENABLE_RECORD=true` in `.env` and start the dev server with `npm start` (see
    `docs/build-variants.md`), and open the debug build already on the phone; no native rebuild is
    needed. Each recording is transcribed and saved in `files/whisper-clips/` on the phone: the
    transcript shows as your message and the reply is "No te puedo ayudar con eso."
@@ -83,7 +83,7 @@ npm run eval:whisper      → whisper-cli with the app's padding and options →
    - Type **exactly** what was said: accents (`gasté`, `miércoles`) and **numbers in words**
      ("cuatro mil quinientos", not "4.500").
    - Imported clips get ids `es-001`, `en-001`, … and are deleted from the phone.
-4. Restart with `npm start` for the normal app, and commit `clips.json`. The `.wav` files stay on your
+4. Set the flag back to `false`, restart with `npm start`, and commit `clips.json`. The `.wav` files stay on your
    computer: they are recordings of your voice, so they are gitignored.
 
 ## Record your own clips
@@ -100,7 +100,7 @@ The repo has the phrases but not the audio, so a fresh clone needs its own recor
   `ffmpeg -i input.m4a -ar 16000 -ac 1 -c:a pcm_s16le evals/whisper/clips/es-001.wav`.
 - **Partial sets:** a missing file stops the run, so run only the clips you have with
   `--only es-001,es-002`.
-- **Limits:** recording through the `bench` build variant is still the most faithful option (see
+- **Limits:** recording through the app with the `RECORD` flag is still the most faithful option (see
   "How it works"). The parity check compares against the phone transcripts stored in
   `clips.json`, which came from the original recordings, so ignore it for your own clips.
 

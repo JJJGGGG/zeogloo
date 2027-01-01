@@ -38,7 +38,7 @@ Feature-first: each domain lives in src/features/<domain>/. Routes in src/app/ c
   - **Implications:**
     - Unlike the rest of `ui`, they may name routes (`RootStack`'s screen names) and app copy (`SetupGate`'s setup steps), so renaming a route means editing them too.
 - **Decision:** No dev flags in `src/`: dev- or test-only behavior is a build variant; see `docs/build-variants.md`.
-  - **Why:** Dev code never ships, `src/` never knows fakes exist and has no dev branches, and a variant can be a release-like build, which `__DEV__`-gated flags can't.
+  - **Why:** Dev code never ships, `src/` never knows fakes exist and has no dev branches.
 
 ## Inside a feature
 - model.ts: domain types and pure functions. No React, no Drizzle, no expo-*, no I/O.

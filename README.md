@@ -61,7 +61,7 @@ npm run android    # builds the development build, installs it on the connected 
 
 After the first build, `npm start` is enough to start the dev server; rebuild with `npm run android` when native dependencies change.
 
-Optional settings (the database name) go in a `.env` file: copy `.env.example` to `.env` and read the comments there.
+Optional settings (the database name, the dev flags) go in a `.env` file: copy `.env.example` to `.env` and read the comments there.
 
 ### First launch
 
@@ -102,7 +102,7 @@ The Whisper benchmark measures transcription accuracy on recorded phrases. The p
 
 ### Build variants
 
-Dev-only behavior (benchmark recording mode, agent logs) is a build variant: start the dev server with `npm run start:bench` or `npm run start:agent-log`. See [docs/build-variants.md](docs/build-variants.md).
+Dev-only behavior (benchmark recording, agent logs) is in the `dev` build variant, which `npm start` uses. Switch each feature on in `.env` (see `.env.example`). See [docs/build-variants.md](docs/build-variants.md).
 
 ## Architecture
 

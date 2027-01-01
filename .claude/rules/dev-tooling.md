@@ -6,8 +6,16 @@
     - Approved so far: the design-system lookbook, built as the `storybook` build variant (see `docs/build-variants.md`).
 - **From decision:** No dev flags in `src/` (`architecture.md`).
   - **Implications:**
-    - Dev-only behavior runs inside the normal screens through a build variant's replacement files (`docs/build-variants.md`); there are no `EXPO_PUBLIC_*` dev flags.
-    - Current variants: `bench` (Whisper benchmark recording, see `docs/benchmarks/whisper-benchmark.md`) and `agent-log` (agent grammar and prompt logs).
+    - Dev-only behavior runs inside the normal screens through a build variant's replacement files (`docs/build-variants.md`); `src/` reads no dev flags.
+    - The only current variant is `dev`.
+- **Decision (2027-01-01):** One `dev` build variant, set by the npm scripts, holds all current development behavior, and one `.env` variable per feature switches it on, all off by default. (user)
+  - **Why:** A phone test needs no other command and no recompile. (user)
+  - **Implications:**
+    - The variables are `EXPO_PUBLIC_DEV_ENABLE_LOG` and `EXPO_PUBLIC_DEV_ENABLE_RECORD`; the prefix is what lets app code read them.
+    - Only `variants/dev/` reads them.
+    - A release bundle is never swapped, so no variant can run in release mode.
+    - `npm run ios` doesn't set the variant.
+    - Whether the planned `storybook` variant joins `dev` is still open.
 - **Decision:** Benchmarks and evaluators run on the computer under `evals/`.
   - **Why:** Desktop tools can be rerun and tweaked without rebuilding the app.
   - **Implications:**

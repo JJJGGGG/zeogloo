@@ -16,7 +16,7 @@ The `security-reviewer` agent checks these rules. How to work with secrets is in
 
 - **From decision:** Everything runs on the device, and the only network use is the one-time model download (`project-decisions.md`).
   - **Implications:**
-    - In release builds, voice audio, transcripts, names and amounts are never logged and never leave the device; the exceptions are logs behind `__DEV__`, the `agent-log` variant's logs, and the clips the `bench` variant saves for the developer to pull with adb.
+    - In release builds, voice audio, transcripts, names and amounts are never logged and never leave the device; the exceptions are logs behind `__DEV__`, the `dev` variant's logs, and the clips it saves for the developer to pull with adb.
     - `src/` and `variants/` use the network only for the model download, over HTTPS, and include no analytics.
 
 - **From decision:** The agent never saves data (`project-decisions.md`).
