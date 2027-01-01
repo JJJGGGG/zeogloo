@@ -73,3 +73,11 @@ The app's two calls, run by `npm run eval:agent` through the agent service: Qwen
 - **Changed for the run only, not committed:** `chile-cuidador` read "Le di mil pesos al que cuida autos" and expected 1000, on `b4507c4`.
 - **Result:** 1 of 3. The two failed runs left the amount empty and named it "Músico", from the prompt's example.
 - **Reading (Claude's):** "quinientos" isn't the main cause, since "mil" mostly fails too; it may still add to it, which 3 runs can't show.
+
+## Iteration 6: "le di" in the giving example
+
+- **Why:** temporary sentences, not committed, showed the miss follows "le di": with the músico example's verb ("le regalé") the amount was filled (`movements-2027-01-01T03-37-20-041Z.json`), and "Le di 500 pesos a mi mamá" failed 3 of 3 (`movements-2027-01-01T03-38-59-638Z.json`).
+- **Changed (`EXPENSE_PROMPT` in `src/features/agent/model.ts`, user approved the wording):** "le regalé dos mil a un músico en la calle" is now "le di dos mil a un músico en la calle".
+- **Reading the score:** `chile-cuidador` now shares its frame with that example.
+- **Command:** `npm run eval:agent -- --only chile-cuidador,tmp-mama,tmp-regale` (the `tmp-` ones are temporary); a full run is still needed.
+- **Result:** not run yet.

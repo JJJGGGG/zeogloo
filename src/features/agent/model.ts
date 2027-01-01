@@ -131,7 +131,7 @@ name: Linterna
 Reason: two is a count, no price said
 amount:
 name: Cuadernos
-'le regalé dos mil a un músico en la calle'
+'le di dos mil a un músico en la calle'
 Reason: the money left them, they gave it to someone
 amount: dos mil
 name: Músico
