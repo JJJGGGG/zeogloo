@@ -16,7 +16,7 @@ export const WHISPER_RN_DEFAULTS = {
   logprobThold: -1.0,
 };
 
-/** whisper-cli (whisper.cpp v1.9.3) arguments equivalent to the app's `transcribeData` call. */
+/** whisper-cli (whisper.cpp at commit 9f255e3) arguments equivalent to the app's `transcribeData` call. */
 export function buildWhisperCliArgs(options: TranscribeOptions, model: string, wavFile: string): string[] {
   if (options.translate) throw new Error('translate is not supported by the evaluator.');
 
@@ -30,7 +30,7 @@ export function buildWhisperCliArgs(options: TranscribeOptions, model: string, w
     '-tpi', String(WHISPER_RN_DEFAULTS.temperatureInc),
     '-et', String(WHISPER_RN_DEFAULTS.entropyThold),
     '-lpt', String(WHISPER_RN_DEFAULTS.logprobThold),
-    // whisper.rn's initWhisper defaults to useFlashAttn = false; whisper-cli v1.9.3 turns it on.
+    // whisper.rn's initWhisper defaults to useFlashAttn = false; whisper-cli at 9f255e3 turns it on.
     '-nfa',
     // No `-nt`: it sets no_timestamps, which changes decoding (no timestamp tokens). whisper.rn keeps
     // whisper.cpp's default (timestamps on), so the timestamps are stripped from the output instead.

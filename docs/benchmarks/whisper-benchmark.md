@@ -32,8 +32,8 @@ npm run eval:whisper      → whisper-cli with the app's padding and options →
   mic source, sample rate and pre-roll as what the app sends to Whisper.
 - **The evaluator uses the app's code:** `padPcm16` + `buildTranscribeOptions(language)` (prompt,
   entities, beam size, temperature). Changing those files changes both the app and the benchmark.
-- **Same engine version:** whisper-cli is built from whisper.cpp **v1.9.3**, the version inside
-  `whisper.rn` 0.7.4 (`node_modules/whisper.rn/cpp/whisper.cpp` → `whisper_version()`). Options
+- **Same engine version:** whisper-cli is built from whisper.cpp **1.9.6** at commit `9f255e3` (not the `v1.9.6` tag), the one inside
+  `whisper.rn` 0.8.0-rc.4 (`node_modules/whisper.rn/vendor/VERSIONS`). Options
   the app doesn't set come from the same whisper.cpp defaults and are passed explicitly
   (`evals/whisper/cli-args.ts`).
 - **Parity check:** each clip stores what the phone transcribed, and the language it decoded with.
@@ -57,8 +57,10 @@ npm run eval:whisper      → whisper-cli with the app's padding and options →
 
 1. Build whisper-cli at the version whisper.rn bundles:
    ```sh
-   git clone --depth 1 --branch v1.9.3 https://github.com/ggml-org/whisper.cpp.git
+   git init whisper.cpp
    cd whisper.cpp
+   git fetch --depth 1 https://github.com/ggml-org/whisper.cpp.git 9f255e3bcee6300e98c70815cb2b6ff95b30135a
+   git checkout FETCH_HEAD
    cmake -B build -DCMAKE_BUILD_TYPE=Release
    cmake --build build -j --config Release --target whisper-cli
    ```

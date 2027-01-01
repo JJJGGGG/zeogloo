@@ -1,6 +1,6 @@
 /**
  * Whisper accuracy benchmark on the desktop. Runs every recorded clip through whisper-cli
- * (whisper.cpp v1.9.3, the version inside whisper.rn) with the app's own padding and decoding
+ * (whisper.cpp at commit 9f255e3, the version inside whisper.rn) with the app's own padding and decoding
  * options, and scores the transcripts with WER. See docs/benchmarks/whisper-benchmark.md.
  *
  *   npm run eval:whisper -- [--models a.bin,b.bin] [--only es-001,en-002] [--language es]

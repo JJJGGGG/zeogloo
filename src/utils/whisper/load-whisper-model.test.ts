@@ -1,6 +1,5 @@
 import { WHISPER_MODEL_SIZE_BYTES } from '@/config/app-config';
 import { downloadFileIfNotExists } from '@/utils/files/file-tools';
-// @ts-expect-error whisper.rn's exports map gives types only for subpaths, so the bare import has none
 import { initWhisper } from 'whisper.rn';
 import { loadWhisperModel } from './load-whisper-model';
 

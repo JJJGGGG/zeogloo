@@ -18,8 +18,8 @@ describe('buildWhisperCliArgs', () => {
     expect(args).not.toContain('-nt'); // -nt changes decoding, not only the output
   });
 
-  it('only uses flags whisper-cli v1.9.3 accepts', () => {
-    // Checked against `whisper-cli --help` (v1.9.3). Update both if a flag is added.
+  it('only uses flags whisper-cli at 9f255e3 accepts', () => {
+    // Checked against commit 9f255e3's examples/cli/cli.cpp. Update both if a flag is added.
     const known = ['-m', '-f', '-l', '-bs', '-bo', '-tp', '-tpi', '-et', '-lpt', '-nfa', '-np', '-t', '--prompt'];
     const flags = buildWhisperCliArgs(buildTranscribeOptions('es'), 'm', 'f').filter((a) => /^-[a-z-]+$/.test(a));
     expect(flags.every((f) => known.includes(f))).toBe(true);
