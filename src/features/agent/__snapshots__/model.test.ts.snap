@@ -7,31 +7,31 @@ exports[`the router and expense prompts the expense prompt stays within the budg
 
 Examples:
 'anota seis mil del jarabe'
-Reason: paid seis mil for a jarabe
+Reason: seis mil went to a jarabe
 amount: seis mil
 name: Jarabe
 'de los diez mil que traía, dejé tres mil en el almacén'
-Reason: left tres mil at the almacén, the diez mil is what they had
+Reason: tres mil went to the almacén, diez mil is what they carried
 amount: tres mil
 name: Almacén
 'salí con cinco mil y compré una linterna'
-Reason: bought a linterna, no price said, the cinco mil is what they had
+Reason: the sentence only says a linterna was bought, cinco mil is what they carried
 amount:
 name: Linterna
 'compré dos cuadernos'
-Reason: bought cuadernos, no price said, dos is how many
+Reason: the sentence only says cuadernos were bought, dos is how many
 amount:
 name: Cuadernos
 'le di dos mil a un músico en la calle'
-Reason: gave dos mil to a músico
+Reason: dos mil went to a músico
 amount: dos mil
 name: Músico
 'se me cayeron cinco mil en la micro'
-Reason: lost cinco mil, nothing bought
+Reason: cinco mil went on the micro
 amount: cinco mil
 name:
 'anótame un gasto'
-Reason: wants to record an expense, no amount or item said
+Reason: the sentence only asks to record an expense
 amount:
 name:"
 `;

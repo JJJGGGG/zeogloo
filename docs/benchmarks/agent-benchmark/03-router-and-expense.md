@@ -97,4 +97,11 @@ The app's two calls, run by `npm run eval:agent` through the agent service: Qwen
 - **Changed (`EXPENSE_PROMPT` in `src/features/agent/model.ts`, user approved the wording):** "me compré un jarabe por seis mil" is now "anota seis mil del jarabe", with the same reason and fields.
 - **Reading the score:** `words-plain` and `large-number-03` share their frame with the new sentence, so passing them says little.
 - **Command:** `npm run eval:agent`; before is iteration 3's full run, `movements-2027-01-01T02-10-29-367Z.json`, and iteration 7's full run once recorded.
+- **Result** (`movements-2027-01-01T04-02-41-790Z.json`, run on `e757715`, `--only words-plain,large-number-03,missing-amount-03,missing-amount-05,wish-to-record,stress-fillers,missing-item-register`): 19 of 21; `missing-item-register` 1 of 3, the rest 3 of 3.
+
+## Iteration 9: reasons that only say what is there, with "went"
+
+- **Why:** the model copied reasons that said something was missing ("no price said", "no amount or item said") onto sentences where nothing was, and left the amount empty.
+- **Changed (`EXPENSE_PROMPT` in `src/features/agent/model.ts`, user's idea and approved wording):** all seven reasons are now positive. Money leaving is "went to" or "went on", an extra number is "what they carried" or "how many", and the ones with no amount are "the sentence only says …" or "only asks …".
+- **Command:** `npm run eval:agent`; before is iteration 2's full run, the best, and iteration 7's.
 - **Result:** not run yet.
