@@ -58,7 +58,7 @@ When the normal app has no adapter to swap, a small seam goes in `src/utils/` fi
 - **Lint (`eslint.config.js`):**
   - `src/` may not read `BUILD_VARIANT` or import from `variants/`.
   - `variants/` may import types from anywhere in `src/`, but values only from `VARIANT_VALUE_IMPORTS`, an allowlist of pure, non-native modules (today `utils/whisper/benchmark-clip-format` and `utils/audio/pad-pcm`).
-- **Release check:** `npm run check:release` exports the Android release bundle with `BUILD_VARIANT=dev` set (no Hermes bytecode, so strings stay greppable) and fails if any marker string is in it, which proves a release ignores the variant. `bash scripts/check-release-bundle.sh <dir>` checks an existing export instead.
+- **Release check:** `npm run check:release` exports the Android release bundle with `BUILD_VARIANT=dev` set (no Hermes bytecode, so strings stay greppable) and fails if any marker string is in it, which proves a release ignores the variant. CI runs it on pull requests to `main` and `release`. `bash scripts/check-release-bundle.sh <dir>` checks an existing export instead.
 - **Metro cache:** `npm start` clears the Metro cache, so a changed flag and another variant take effect.
 
 ## Variants

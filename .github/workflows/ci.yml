@@ -37,6 +37,7 @@ jobs:
       - run: npm run lint
       - run: npx tsc --noEmit
       - run: npm test -- --silent
+      - run: npm run check:release
       - name: Install gitleaks (pinned version, hardcoded SHA-256)
         run: |
           set -euo pipefail
