@@ -159,7 +159,7 @@ The app's two calls, run by `npm run eval:agent` through the agent service: Qwen
   - `money to keep, not spent` → `the user wants to keep money, not spend it`
   - `about a record, not new spending` → `the user asks about a record, not new spending`
 - **Command:** `npx tsx evals/router.eval.ts`; before is `router-2027-01-01T15-29-45-315Z.json` (429 of 435).
-- **Result:** not run yet.
+- **Result** (`router-2027-01-01T16-08-46-490Z.json`): 429 to 431 of 435. `stage-new-10` passed 3 of 3 (1 before). Failed runs: `not-expense-06` 2 ("…which implies a purchase"), `numbers-13` 1 and `question` 1. The full eval has not been run with it.
 
 ## Baseline of the expense agent alone
 
