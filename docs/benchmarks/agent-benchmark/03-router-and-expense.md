@@ -47,4 +47,6 @@ The app's two calls, run by `npm run eval:agent` through the agent service: Qwen
 - **Changed (`EXPENSE_PROMPT` in `src/features/agent/model.ts`, user approved the wording):** added the example `'salí con cinco mil y compré una linterna'` (amount empty, `Linterna`), 7 examples in all.
 - **Reading the score:** `scrambled-10` and `scrambled-11` share their frame with the new example.
 - **Command:** `npm run eval:agent`; before is iteration 2, compared on shared cases.
-- **Result:** not run yet.
+- **Result** (`movements-2027-01-01T02-10-29-367Z.json`, run on `50d6e49`): expense 210 to 207 of 219 (95.9% to 94.5%), none 202 of 204 and future 11 of 12 unchanged, total 423 to 420 of 435. `none` is ✓ (interval 96.8% to 99.7%); expense is ~ (91.1% to 96.7%).
+- **Worse:** `chile-cuidador` (3 to 0, amount and name empty again).
+- **Not fixed:** `scrambled-10` and `scrambled-11` fill the money had or left, 0 of 3 each.
