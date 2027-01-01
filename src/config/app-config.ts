@@ -4,24 +4,27 @@
 /** SQLite database file name. Set with `EXPO_PUBLIC_DB_NAME`. */
 export const DB_NAME = process.env.EXPO_PUBLIC_DB_NAME || 'voice_ai.db';
 
-// Commit of ggerganov/whisper.cpp the app downloads from, so a change to the repo's `main` can't replace the file.
-export const WHISPER_MODEL_REVISION = '5359861c739e955e79d9a303bcbc70fb988958b1';
+// Commit of adebimpe1/parakeet-ultra-ggml the app downloads from, so a change to the repo's `main` can't replace the file.
+export const WHISPER_MODEL_REVISION = '59d8902bd4bf48af8d30608c45a3eba9d159c048';
 
-/** Downloads a ggml Whisper model from the official whisper.cpp Hugging Face repo, at a fixed commit. */
+/**
+ * Downloads a ggml Parakeet Ultra model, at a fixed commit. The repo is a community conversion of Moondream's
+ * model (CC-BY-4.0), not an official upload.
+ */
 export function whisperModelUrl(fileName: string): string {
-  return `https://huggingface.co/ggerganov/whisper.cpp/resolve/${WHISPER_MODEL_REVISION}/${fileName}?download=true`;
+  return `https://huggingface.co/adebimpe1/parakeet-ultra-ggml/resolve/${WHISPER_MODEL_REVISION}/${fileName}?download=true`;
 }
 
-/** Whisper model the app uses for transcription. */
-// Chosen 2026-11-26: the only benchmarked model fast enough on the phone (docs/benchmarks/whisper-benchmark.md).
-export const WHISPER_MODEL_NAME = 'ggml-small.bin';
+/** Speech-to-text model the app uses. It is a Parakeet model; the `WHISPER_` names are from the earlier one. */
+// Chosen 2027-01-01: see docs/benchmarks/whisper-benchmark.md.
+export const WHISPER_MODEL_NAME = 'ggml-parakeet-ultra-0.6b-q8_0.bin';
 export const WHISPER_MODEL_URL = whisperModelUrl(WHISPER_MODEL_NAME);
 
 // Size and SHA-256 of that file at WHISPER_MODEL_REVISION, as Hugging Face publishes them. The app checks only the
-// size, every time it loads the model. The SHA-256 is read only by `npm run check:models`, which checks the commit,
-// size and SHA-256 against Hugging Face; the constants live here so the model's facts sit in one file.
-export const WHISPER_MODEL_SIZE_BYTES = 487601967;
-export const WHISPER_MODEL_SHA256 = '1be3a9b2063867b937e64e2ec7483364a79917e157fa98c5d94b5c1fffea987b';
+// size, every time it loads the model. The SHA-256 is read by `npm run check:models`, which checks the commit, size
+// and SHA-256 against Hugging Face, and by the speech benchmark when it downloads the file.
+export const WHISPER_MODEL_SIZE_BYTES = 668757119;
+export const WHISPER_MODEL_SHA256 = 'fa28ec8c6afd9893da9829ec9f2fa908a60bc0fbebd37fd60bbd2f0953076fb2';
 
 // Commit of unsloth/Qwen3.5-2B-GGUF the app downloads from, so a change to the repo's `main` can't replace the file.
 export const QWEN_MODEL_REVISION = 'f6d5376be1edb4d416d56da11e5397a961aca8ae';

@@ -25,7 +25,7 @@ Everything happens on the phone:
 microphone
    │  audio
    ▼
-Whisper (whisper.rn)            speech → text
+Parakeet (whisper.rn)           speech → text
    │  transcript
    ▼
 Qwen (llama.rn)                 router: is it an expense? then: amount and name of a draft
@@ -65,7 +65,7 @@ Optional settings (the database name, the dev flags) go in a `.env` file: copy `
 
 ### First launch
 
-On first launch the app downloads its two models from Hugging Face: a Whisper model for speech recognition and a Qwen model for the assistant (the files are set in [src/config/app-config.ts](src/config/app-config.ts)). <!-- MODEL SIZES --> The setup screen shows the progress, and the app opens once both are loaded. Use Wi-Fi for this step.
+On first launch the app downloads its two models from Hugging Face: a Parakeet model for speech recognition and a Qwen model for the assistant (the files are set in [src/config/app-config.ts](src/config/app-config.ts)). <!-- MODEL SIZES --> The setup screen shows the progress, and the app opens once both are loaded. Use Wi-Fi for this step.
 
 ### Supported devices
 
@@ -82,7 +82,7 @@ Android only for now.
 | `npm test` | Run the Claude Code hook tests, then the Jest tests. |
 | `npm run lint` | Run the linter, including the architecture rules. |
 | `npm run eval:agent` | Run the agent evals against a local model server (see below). |
-| `npm run eval:whisper` | Run the Whisper speech-recognition benchmark (see below). |
+| `npm run eval:whisper` | Run the speech-recognition benchmark (see below). |
 | `npm run eval:whisper:add` | Import benchmark clips recorded on the phone. |
 
 ### Agent evals
@@ -96,9 +96,9 @@ npm run eval:agent                                                      # in ano
 
 Setup, options and how to read the output: [evals/README.md](evals/README.md). Results over time and when to rerun them: [docs/benchmarks/agent-benchmark.md](docs/benchmarks/agent-benchmark.md).
 
-### Whisper benchmark
+### Speech benchmark
 
-The Whisper benchmark measures transcription accuracy on recorded phrases. The phrases are in the repo, but the recordings are not, so you need to record your own first: see [Record your own clips](docs/benchmarks/whisper-benchmark.md#record-your-own-clips) in [docs/benchmarks/whisper-benchmark.md](docs/benchmarks/whisper-benchmark.md).
+The speech benchmark measures transcription accuracy on recorded phrases. The phrases are in the repo, but the recordings are not, so you need to record your own first: see [Record your own clips](docs/benchmarks/whisper-benchmark.md#record-your-own-clips) in [docs/benchmarks/whisper-benchmark.md](docs/benchmarks/whisper-benchmark.md).
 
 ### Build variants
 
@@ -125,7 +125,7 @@ src/
 └── container.ts      composition root: builds every repository and service
 __tests__/            screen-level flow tests
 drizzle/              database migrations
-evals/                agent evals and Whisper benchmark (run on the computer)
+evals/                agent evals and speech benchmark (run on the computer)
 ```
 
 - **Layers inside a feature:** `components/ → hooks.ts → service.ts → repository.ts → db/`, with `model.ts` (types and pure functions) usable from all of them. Business rules live in the service; only the repository touches the database.
@@ -167,7 +167,7 @@ Zeogloo downloads these models on first launch. The exact files are set in [src/
 
 | Model | File | Source | License |
 |---|---|---|---|
-| OpenAI Whisper, converted to ggml | `ggml-small.bin` | [ggerganov/whisper.cpp](https://huggingface.co/ggerganov/whisper.cpp) | MIT |
+| [Parakeet Ultra](https://huggingface.co/moondream/parakeet-ultra) by Moondream, from NVIDIA's Parakeet TDT 0.6B v3, converted to ggml and quantized (community conversion) | `ggml-parakeet-ultra-0.6b-q8_0.bin` | [adebimpe1/parakeet-ultra-ggml](https://huggingface.co/adebimpe1/parakeet-ultra-ggml) | [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Qwen3.5 2B, GGUF (quantized by Unsloth) | `Qwen3.5-2B-Q4_K_M.gguf` | [unsloth/Qwen3.5-2B-GGUF](https://huggingface.co/unsloth/Qwen3.5-2B-GGUF) | Apache 2.0 |
 
 On the phone, the models run through [whisper.rn](https://github.com/mybigday/whisper.rn) and [llama.rn](https://github.com/mybigday/llama.rn), the React Native bindings for [whisper.cpp](https://github.com/ggml-org/whisper.cpp) and [llama.cpp](https://github.com/ggml-org/llama.cpp).
