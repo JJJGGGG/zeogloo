@@ -975,10 +975,10 @@
       "id": "scrambled-12",
       "feature": "expense",
       "category": "number-scrambled",
-      "input": "La tele estaba a 699990 y la compré en oferta",
+      "input": "Compré la tele a 699990, en oferta",
       "expect": {
         "tool": "addNewExpense",
-        "amount": 0,
+        "amount": 699990,
         "nameOneOf": [
           "tele",
           "televisor"
