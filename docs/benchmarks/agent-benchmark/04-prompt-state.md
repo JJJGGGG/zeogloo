@@ -34,8 +34,26 @@ Two messages per setting, with the saved states. Times are per token, since answ
 
 The app uses 2 (user, 2027-01-01): about the same time as 4 with less of the phone. 6 is about half a second faster per message. The measurements above "Threads" were taken with 4.
 
+## Context size
+
+One message per size, 2 threads, each from a fresh process (force stop: after a JavaScript reload the app used more memory, up to 4.3 GB). Memory from `adb shell dumpsys meminfo`.
+
+| `n_ctx` | Writing per token | Total PSS | Native heap PSS | Swap PSS |
+|---|---|---|---|---|
+| 4096 | about 130 ms | 3.88 GB | 2.50 GB | 0.01 GB |
+| 2048 | about 124–132 ms | 3.90 GB | 2.39 GB | 0.08–0.10 GB |
+| 1024 | about 125–128 ms | 3.79 GB | 2.40 GB | 0.01 GB |
+
+The app keeps 4096 (user, 2027-01-01): the same speed, and little or no memory gain.
+
+## Also tried
+
+- **GPU** (`n_gpu_layers: 99`, Moto G34, Adreno 619): llama.rn answers `GPU backend is not available`. Its README supports Adreno 700 or newer with `Q4_0` or `Q6_K` files.
+- **Grammar without its length limits:** about 127 ms per token against 132–147 ms with them, on one message, so no clear gain.
+- **Speculative decoding:** not tried. No MTP layers were found in the model file, and llama.rn's separate draft model doesn't support hybrid models.
+
 ## Not measured
 
-- RAM.
+- RAM with and without the saved states.
 - The time of a later app start, which should only hash the prompts.
 - The time to make the states with 2 threads, and what any setting costs in heat or battery.

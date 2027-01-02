@@ -82,7 +82,7 @@ description: Decisions that apply to the whole app (on-device processing, React 
     - Another agent adds its prompt to the list `loadLanguageModel` (`features/agent/provider.tsx`) passes to `prepare`, and one more file of about 25 MB.
     - The file name is a SHA-256 of the model file's pinned SHA-256, the llama.rn build, the context size and the prompt's fixed text, so a change to any of them makes a new state, and the old one is deleted once every state is there. (SHA-256: user; the inputs: Claude's)
     - A state holds only the fixed prompt, never a message.
-    - The setup screen shows each model downloading, then loading, and for the assistant preparing while a state is being saved. (user)
+    - The setup screen shows each model downloading, then loading (with a percentage for the assistant, which llama.rn reports), and for the assistant preparing `1 of 2` while states are being saved; a phase that can't be measured gets a sliding bar. (user)
     - A state that can't be made or loaded is only logged, and the model reads the whole prompt.
     - llama.rn keeps `n_predict` from one call to the next, so every completion sets it.
     - Measures are in `docs/benchmarks/agent-benchmark/04-prompt-state.md`.
