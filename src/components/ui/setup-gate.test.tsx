@@ -34,10 +34,11 @@ describe('SetupGate', () => {
   });
 
   it.each([
-    ['es', 'downloading', { ...loadingModel, downloadProgress: 40 }, '40%'],
+    ['es', 'downloading', { ...loadingModel, downloadProgress: 40 }, 'Descargando 40%'],
     ['es', 'loading', loadingModel, 'Cargando'],
     ['es', 'loading with a measure', { ...loadingModel, loadProgress: 60 }, 'Cargando 60%'],
     ['es', 'preparing', { ...loadingModel, preparing: { current: 1, total: 2 } }, 'Preparando 1 de 2'],
+    ['en', 'downloading', { ...loadingModel, downloadProgress: 40 }, 'Downloading 40%'],
     ['en', 'loading', loadingModel, 'Loading'],
     ['en', 'preparing', { ...loadingModel, preparing: { current: 2, total: 2 } }, 'Preparing 2 of 2'],
   ] as const)('in %s, says a model is %s', async (language, _phase, status, text) => {

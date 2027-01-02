@@ -148,7 +148,7 @@ export const en: Messages = {
     database: 'Database',
     voiceModel: 'Voice model',
     agentModel: 'Assistant model',
-    status: { pending: 'Waiting', active: 'In progress', loading: 'Loading', preparing: (current: number, total: number) => `Preparing ${current} of ${total}`, done: 'Done', error: 'Error' },
+    status: { pending: 'Waiting', active: 'In progress', downloading: 'Downloading', loading: 'Loading', preparing: (current: number, total: number) => `Preparing ${current} of ${total}`, done: 'Done', error: 'Error' },
     failed: "Couldn't set up the assistant. Close and reopen the app.",
     dbFailed: "Couldn't prepare the database. Close and reopen the app.",
   },

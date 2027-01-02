@@ -29,12 +29,12 @@ function failureMessage(t: Messages, { migrations, speech, language }: Omit<Setu
 function modelStep(t: Messages, label: string, model: ModelStatus): SetupStep {
   const { isReady, failed, downloadProgress, loadProgress, preparing } = model;
   const step = { label, isReady, failed };
-  const { loading } = t.setup.status;
+  const { downloading, loading } = t.setup.status;
   if (preparing) {
     return { ...step, detail: t.setup.status.preparing(preparing.current, preparing.total), bar: 'sliding' };
   }
   if (downloadProgress < 100) {
-    return { ...step, detail: `${Math.round(downloadProgress)}%`, bar: downloadProgress };
+    return { ...step, detail: `${downloading} ${Math.round(downloadProgress)}%`, bar: downloadProgress };
   }
   // At 100 there is still work left, so it goes back to the sliding bar.
   if (loadProgress > 0 && loadProgress < 100) return { ...step, detail: `${loading} ${Math.round(loadProgress)}%`, bar: loadProgress };
