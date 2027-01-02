@@ -17,21 +17,23 @@ function downloadedFile(size: number) {
   return file;
 }
 
+const onLoad = jest.fn();
+
 beforeEach(() => jest.mocked(initLlama).mockReset());
 
 describe('loadLlamaModel', () => {
   it('loads a file that has the expected size', async () => {
     downloadedFile(QWEN_MODEL_SIZE_BYTES);
 
-    await loadLlamaModel(jest.fn());
+    await loadLlamaModel(jest.fn(), onLoad);
 
-    expect(initLlama).toHaveBeenCalledWith(expect.objectContaining({ model: '/docs/model.gguf' }));
+    expect(initLlama).toHaveBeenCalledWith(expect.objectContaining({ model: '/docs/model.gguf' }), onLoad);
   });
 
   it('deletes a file of another size and rejects it before loading', async () => {
     const file = downloadedFile(QWEN_MODEL_SIZE_BYTES - 1);
 
-    await expect(loadLlamaModel(jest.fn())).rejects.toThrow(`expected ${QWEN_MODEL_SIZE_BYTES}`);
+    await expect(loadLlamaModel(jest.fn(), onLoad)).rejects.toThrow(`expected ${QWEN_MODEL_SIZE_BYTES}`);
 
     expect(file.delete).toHaveBeenCalled();
     expect(initLlama).not.toHaveBeenCalled();

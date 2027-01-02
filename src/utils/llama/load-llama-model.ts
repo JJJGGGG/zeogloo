@@ -7,13 +7,19 @@ import { initLlama, type LlamaContext } from 'llama.rn';
 export const N_CTX = 4096;
 
 /** Downloads the agent's model on first use, then loads it. The caller releases the context. */
-export async function loadLlamaModel(onProgress: (progress: number) => void): Promise<LlamaContext> {
-  const modelFile = await downloadFileIfNotExists(QWEN_MODEL_NAME, QWEN_MODEL_URL, onProgress, false);
+export async function loadLlamaModel(
+  onDownloadProgress: (progress: number) => void,
+  onLoadProgress: (progress: number) => void,
+): Promise<LlamaContext> {
+  const modelFile = await downloadFileIfNotExists(QWEN_MODEL_NAME, QWEN_MODEL_URL, onDownloadProgress, false);
   assertFileSize(modelFile, QWEN_MODEL_SIZE_BYTES);
-  return initLlama({
-    model: stripFilePrefix(modelFile.uri),
-    n_ctx: N_CTX,
-    n_gpu_layers: 0,
-    n_threads: 2,
-  });
+  return initLlama(
+    {
+      model: stripFilePrefix(modelFile.uri),
+      n_ctx: N_CTX,
+      n_gpu_layers: 0,
+      n_threads: 2,
+    },
+    onLoadProgress,
+  );
 }

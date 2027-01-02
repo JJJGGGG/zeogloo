@@ -69,13 +69,13 @@ describe('createPromptStates', () => {
 
   it('skips the reading when the states are already saved, and reports saving only before it', async () => {
     const onSaving = jest.fn();
-    await createPromptStates(fakeContext()).prepare(['route'], onSaving);
-    expect(onSaving).toHaveBeenCalledTimes(1);
+    await createPromptStates(fakeContext()).prepare(['route', 'fill'], onSaving);
+    expect(onSaving.mock.calls).toEqual([[{ current: 1, total: 2 }], [{ current: 2, total: 2 }]]);
     const context = fakeContext();
 
-    await createPromptStates(context).prepare(['route'], onSaving);
+    await createPromptStates(context).prepare(['route', 'fill'], onSaving);
 
-    expect(onSaving).toHaveBeenCalledTimes(1);
+    expect(onSaving).toHaveBeenCalledTimes(2);
 
     expect(context.completion).not.toHaveBeenCalled();
     expect(context.saveSession).not.toHaveBeenCalled();

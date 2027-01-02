@@ -1,11 +1,11 @@
 import { AppText } from '@/components/ui/app-text';
 import { Card } from '@/components/ui/card';
 import { InlineBanner } from '@/components/ui/inline-banner';
-import { type Messages, useT } from '@/i18n';
+import { useT } from '@/i18n';
 import { color, radius, space } from '@/theme';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useEffect, useState } from 'react';
-import { Animated, StyleSheet, View } from 'react-native';
+import { Animated, Easing, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 type SetupStepStatus = 'pending' | 'active' | 'done' | 'error';
@@ -13,9 +13,10 @@ type SetupStepStatus = 'pending' | 'active' | 'done' | 'error';
 export type SetupStep = {
   label: string;
   isReady: boolean;
-  /** 0–100, only for steps with measurable progress. */
-  progress?: number;
-  isPreparing?: boolean;
+  /** What the step is doing now, shown in place of the generic status. */
+  detail?: string;
+  /** 0–100, or `sliding` while there is nothing to measure. */
+  bar?: number | 'sliding';
   failed: boolean;
 };
 
@@ -26,14 +27,6 @@ function statusOf(step: SetupStep): SetupStepStatus {
 
 export function isSetupDone(steps: SetupStep[]): boolean {
   return steps.every((step) => statusOf(step) === 'done');
-}
-
-// A step with measurable progress downloads first, then loads, and may then prepare.
-function statusText(step: SetupStep, texts: Messages['setup']['status']): string {
-  const status = statusOf(step);
-  if (status !== 'active' || step.progress === undefined) return texts[status];
-  if (step.isPreparing) return texts.preparing;
-  return step.progress < 100 ? `${Math.round(step.progress)}%` : texts.loading;
 }
 
 function ProgressBar({ value }: { value: number }) {
@@ -52,6 +45,32 @@ function ProgressBar({ value }: { value: number }) {
       <Animated.View
         style={[styles.fill, { width: width.interpolate({ inputRange: [0, 100], outputRange: ['0%', '100%'] }) }]}
       />
+    </View>
+  );
+}
+
+// How much of the track the sliding piece covers.
+const SLIDER_SHARE = 0.4;
+
+function SlidingBar() {
+  const [trackWidth, setTrackWidth] = useState(0);
+  const [position] = useState(() => new Animated.Value(0));
+
+  useEffect(() => {
+    const timing = { toValue: 1, duration: 1200, easing: Easing.inOut(Easing.ease), useNativeDriver: true };
+    const loop = Animated.loop(Animated.timing(position, timing));
+    loop.start();
+    return () => loop.stop();
+  }, [position]);
+
+  const translateX = position.interpolate({ inputRange: [0, 1], outputRange: [-SLIDER_SHARE * trackWidth, trackWidth] });
+
+  return (
+    <View
+      style={styles.track}
+      accessibilityRole="progressbar"
+      onLayout={(event) => setTrackWidth(event.nativeEvent.layout.width)}>
+      <Animated.View style={[styles.fill, styles.slider, { transform: [{ translateX }] }]} />
     </View>
   );
 }
@@ -89,7 +108,7 @@ export function SetupProgress({ steps, failureMessage }: SetupProgressProps) {
         {steps.map((setupStep, i) => {
           const step = { ...setupStep, status: statusOf(setupStep) };
           const icon = STATUS_ICON[step.status];
-          const text = statusText(setupStep, t.setup.status);
+          const text = step.status === 'active' && step.detail ? step.detail : t.setup.status[step.status];
           return (
             <View
               key={step.label}
@@ -105,7 +124,8 @@ export function SetupProgress({ steps, failureMessage }: SetupProgressProps) {
                   {text}
                 </AppText>
               </View>
-              {step.status === 'active' && step.progress !== undefined && <ProgressBar value={step.progress} />}
+              {step.status === 'active' && step.bar === 'sliding' && <SlidingBar />}
+              {step.status === 'active' && typeof step.bar === 'number' && <ProgressBar value={step.bar} />}
             </View>
           );
         })}
@@ -126,4 +146,5 @@ const styles = StyleSheet.create({
   // Green fill on an ink-tinted track so the bar reads against white.
   track: { height: 8, borderRadius: radius.full, backgroundColor: 'rgba(17, 24, 39, 0.15)', overflow: 'hidden' },
   fill: { height: '100%', borderRadius: radius.full, backgroundColor: color.action.primary },
+  slider: { width: `${SLIDER_SHARE * 100}%` },
 });

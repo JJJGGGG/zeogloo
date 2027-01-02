@@ -20,17 +20,17 @@ function deferredModel() {
   let reject!: (err: Error) => void;
   const release = jest.fn();
   const loaded = { engine: { name: 'engine' }, release };
-  let startPreparing!: () => void;
+  let report!: Parameters<Parameters<typeof useNativeModel>[1]>[0];
   const load = jest.fn(
-    (onProgress: (progress: number) => void, onPreparing: () => void) =>
+    (given: typeof report) =>
       new Promise<typeof loaded>((res, rej) => {
-        startPreparing = onPreparing;
-        onProgress(40);
+        report = given;
+        report.downloadProgress(40);
         resolve = () => res(loaded);
         reject = rej;
       }),
   );
-  return { load, release, prepare: () => startPreparing(), resolve: () => resolve(), reject: (err: Error) => reject(err) };
+  return { load, release, report: () => report, resolve: () => resolve(), reject: (err: Error) => reject(err) };
 }
 
 describe('useNativeModel', () => {
@@ -38,7 +38,7 @@ describe('useNativeModel', () => {
     const model = deferredModel();
     const hook = await renderHook(() => useNativeModel('Whisper', model.load));
 
-    expect(hook.result.current.status).toEqual({ isReady: false, failed: false, downloadProgress: 40, isPreparing: false });
+    expect(hook.result.current.status).toEqual({ isReady: false, failed: false, downloadProgress: 40, loadProgress: 0, preparing: null });
     expect(hook.result.current.engine).toBeNull();
 
     await act(async () => model.resolve());
@@ -46,16 +46,17 @@ describe('useNativeModel', () => {
     expect(hook.result.current.engine).toEqual({ name: 'engine' });
   });
 
-  it('reports that a loaded model is preparing', async () => {
+  it('reports the load progress, and what a loaded model is preparing until it is ready', async () => {
     const model = deferredModel();
     const hook = await renderHook(() => useNativeModel('Qwen', model.load));
 
-    await act(async () => model.prepare());
-
-    expect(hook.result.current.status).toMatchObject({ isReady: false, isPreparing: true });
+    await act(async () => model.report().loadProgress(60));
+    expect(hook.result.current.status.loadProgress).toBe(60);
+    await act(async () => model.report().preparing({ current: 1, total: 2 }));
+    expect(hook.result.current.status.preparing).toEqual({ current: 1, total: 2 });
 
     await act(async () => model.resolve());
-    expect(hook.result.current.status).toMatchObject({ isReady: true, isPreparing: false });
+    expect(hook.result.current.status).toMatchObject({ isReady: true, preparing: null });
   });
 
   it('reports a load failure without its text and logs it with the step name', async () => {
@@ -66,7 +67,7 @@ describe('useNativeModel', () => {
 
     await act(async () => model.reject(err));
 
-    expect(hook.result.current.status).toEqual({ isReady: false, failed: true, downloadProgress: 40, isPreparing: false });
+    expect(hook.result.current.status).toEqual({ isReady: false, failed: true, downloadProgress: 40, loadProgress: 0, preparing: null });
     expect(log).toHaveBeenCalledWith('Failed to load Whisper:', err);
     jest.restoreAllMocks();
   });

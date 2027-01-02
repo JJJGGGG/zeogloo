@@ -6,8 +6,10 @@ export type ModelStatus = {
   isReady: boolean;
   failed: boolean;
   downloadProgress: number;
-  /** Loaded, and doing the work that comes before it can be used. */
-  isPreparing: boolean;
+  /** 0–100, and 0 for a model that reports none. */
+  loadProgress: number;
+  /** Set while a loaded model saves a prompt's state, before it can be used. */
+  preparing: { current: number; total: number } | null;
 };
 
 export type AgentModelsStatus = { speech: ModelStatus; language: ModelStatus };
