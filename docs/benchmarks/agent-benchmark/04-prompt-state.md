@@ -50,6 +50,7 @@ The app keeps 4096 (user, 2027-01-01): the same speed, and little or no memory g
 
 - **GPU** (`n_gpu_layers: 99`, Moto G34, Adreno 619): llama.rn answers `GPU backend is not available`. Its README supports Adreno 700 or newer with `Q4_0` or `Q6_K` files.
 - **Grammar without its length limits:** about 127 ms per token against 132–147 ms with them, on one message, so no clear gain.
+- **`Q4_0`** (same repo and commit as the app's model, 1.21 GB): about 120–128 ms per token writing and 33 ms reading, against about 130 and 36 with `Q4_K_M`, on two messages. Dropped (user): the eval was stopped partway, when `large-number-08`, which passed 3 of 3 with `Q4_K_M`, had one run routed as `other`.
 - **Speculative decoding:** not tried. No MTP layers were found in the model file, and llama.rn's separate draft model doesn't support hybrid models.
 
 ## Not measured
