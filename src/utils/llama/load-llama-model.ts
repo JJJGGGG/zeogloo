@@ -14,6 +14,6 @@ export async function loadLlamaModel(onProgress: (progress: number) => void): Pr
     model: stripFilePrefix(modelFile.uri),
     n_ctx: N_CTX,
     n_gpu_layers: 0,
-    n_threads: 4,
+    n_threads: 2,
   });
 }

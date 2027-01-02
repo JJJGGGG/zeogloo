@@ -22,7 +22,20 @@ ZEO-46. Each agent's fixed prompt is read once, saved with llama.rn's `saveSessi
 | Loading it before a call | 20–40 ms | 17–25 ms |
 | File size | 26 MB | 25 MB |
 
+## Threads
+
+Two messages per setting, with the saved states. Times are per token, since answers differ in length.
+
+| `n_threads` | Writing | Reading the message |
+|---|---|---|
+| 2 | about 144 ms | about 38 ms |
+| 4 | about 146 ms | about 36 ms |
+| 6 | about 140 ms | about 30 ms |
+
+The app uses 2 (user, 2027-01-01): about the same time as 4 with less of the phone. 6 is about half a second faster per message. The measurements above "Threads" were taken with 4.
+
 ## Not measured
 
 - RAM.
 - The time of a later app start, which should only hash the prompts.
+- The time to make the states with 2 threads, and what any setting costs in heat or battery.

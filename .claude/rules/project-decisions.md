@@ -86,6 +86,11 @@ description: Decisions that apply to the whole app (on-device processing, React 
     - A state that can't be made or loaded is only logged, and the model reads the whole prompt.
     - llama.rn keeps `n_predict` from one call to the next, so every completion sets it.
     - Measures are in `docs/benchmarks/agent-benchmark/04-prompt-state.md`.
+- **Decision (2027-01-01):** The agent's model runs with 2 threads. (user)
+  - **Why:** It takes about the same time as 4 and uses less of the phone. (user; heat and battery were not measured)
+  - **Implications:**
+    - 6 threads was about half a second faster per message.
+    - Measures are in `docs/benchmarks/agent-benchmark/04-prompt-state.md`.
 - **Decision (2026-12-13):** The record screen's history (messages and draft cards) is kept in memory while the app runs and is never saved to disk. (user)
   - **Why:** SCRUM-38 asks for a history that survives closing the record screen but not closing the app.
   - **Implications:**
