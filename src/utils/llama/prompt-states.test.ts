@@ -60,29 +60,33 @@ describe('createPromptStates', () => {
   it("reads each prompt's fixed part, writing nothing, and saves it", async () => {
     const context = fakeContext();
 
-    await createPromptStates(context).prepare(['route', 'fill']);
+    await createPromptStates(context).prepare(['route', 'fill'], jest.fn());
 
     expect(context.completion.mock.calls).toEqual([[{ prompt: 'route|', n_predict: 0 }], [{ prompt: 'fill|', n_predict: 0 }]]);
     expect(mockFiles.size).toBe(2);
     expect([...mockFiles].every((name) => name.endsWith('.state'))).toBe(true);
   });
 
-  it('skips the reading when the states are already saved', async () => {
-    await createPromptStates(fakeContext()).prepare(['route']);
+  it('skips the reading when the states are already saved, and reports saving only before it', async () => {
+    const onSaving = jest.fn();
+    await createPromptStates(fakeContext()).prepare(['route'], onSaving);
+    expect(onSaving).toHaveBeenCalledTimes(1);
     const context = fakeContext();
 
-    await createPromptStates(context).prepare(['route']);
+    await createPromptStates(context).prepare(['route'], onSaving);
+
+    expect(onSaving).toHaveBeenCalledTimes(1);
 
     expect(context.completion).not.toHaveBeenCalled();
     expect(context.saveSession).not.toHaveBeenCalled();
   });
 
   it("saves a new state when a prompt changes, and deletes the old one and any unfinished file", async () => {
-    await createPromptStates(fakeContext()).prepare(['old']);
+    await createPromptStates(fakeContext()).prepare(['old'], jest.fn());
     const [oldState = ''] = mockFiles;
     mockFiles.add('cut.state.unfinished');
 
-    await createPromptStates(fakeContext()).prepare(['new']);
+    await createPromptStates(fakeContext()).prepare(['new'], jest.fn());
 
     expect(mockFiles.size).toBe(1);
     expect(mockFiles.has(oldState)).toBe(false);
@@ -91,7 +95,7 @@ describe('createPromptStates', () => {
   it("loads the state of the messages' system prompt", async () => {
     const context = fakeContext();
     const states = createPromptStates(context);
-    await states.prepare(['route', 'fill']);
+    await states.prepare(['route', 'fill'], jest.fn());
 
     await states.load(messagesFor('fill'));
 
@@ -114,7 +118,7 @@ describe('createPromptStates', () => {
     jest.spyOn(console, 'warn').mockImplementation(() => {});
     const context = { ...fakeContext(), loadSession };
     const states = createPromptStates(context);
-    await states.prepare(['route']);
+    await states.prepare(['route'], jest.fn());
 
     await states.load(messagesFor('route'));
     await states.load(messagesFor('route'));
@@ -127,7 +131,7 @@ describe('createPromptStates', () => {
     const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
     const context = { ...fakeContext(), saveSession: jest.fn().mockRejectedValue(new Error('disk full')) };
 
-    await expect(createPromptStates(context).prepare(['route'])).resolves.toBeUndefined();
+    await expect(createPromptStates(context).prepare(['route'], jest.fn())).resolves.toBeUndefined();
 
     expect(warn).toHaveBeenCalledTimes(1);
   });
@@ -138,7 +142,7 @@ describe('createPromptStates', () => {
     const context = fakeContext();
     context.saveSession.mockRejectedValueOnce(new Error('disk full'));
 
-    await createPromptStates(context).prepare(['route', 'fill']);
+    await createPromptStates(context).prepare(['route', 'fill'], jest.fn());
 
     expect(mockFiles.size).toBe(2);
     expect(mockFiles.has('previous.state')).toBe(true);
@@ -148,7 +152,7 @@ describe('createPromptStates', () => {
     const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
     const context = fakeContext();
     const states = createPromptStates(context);
-    await states.prepare(['route']);
+    await states.prepare(['route'], jest.fn());
     context.loadSession.mockRejectedValue(new Error('gone'));
     jest.spyOn(File.prototype, 'delete').mockImplementation(() => {
       throw new Error('no such file');

@@ -5,8 +5,9 @@ import { Text } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { SetupGate } from './setup-gate';
 
-const ready = { isReady: true, failed: false, downloadProgress: 100 };
-const failedModel = { isReady: false, failed: true, downloadProgress: 40 };
+const ready = { isReady: true, failed: false, downloadProgress: 100, isPreparing: false };
+const failedModel = { isReady: false, failed: true, downloadProgress: 40, isPreparing: false };
+const loadingModel = { isReady: false, failed: false, downloadProgress: 100, isPreparing: false };
 const migrated = { success: true, failed: false };
 
 type Status = Omit<Parameters<typeof SetupGate>[0], 'children'>;
@@ -30,6 +31,20 @@ describe('SetupGate', () => {
   it('shows the app once everything is ready', async () => {
     await renderGate({});
     expect(screen.getByText('app')).toBeTruthy();
+  });
+
+  it.each([
+    ['es', 'downloading', { ...loadingModel, downloadProgress: 40 }, '40%'],
+    ['es', 'loading', loadingModel, 'Cargando'],
+    ['es', 'preparing', { ...loadingModel, isPreparing: true }, 'Preparando'],
+    ['en', 'loading', loadingModel, 'Loading'],
+    ['en', 'preparing', { ...loadingModel, isPreparing: true }, 'Preparing'],
+  ] as const)('in %s, says a model is %s', async (language, _phase, status, text) => {
+    await Storage.setItem('language', language);
+    await renderGate({ language: status });
+
+    expect(screen.getByText(text)).toBeTruthy();
+    expect(screen.queryByText('app')).toBeNull();
   });
 
   it.each([

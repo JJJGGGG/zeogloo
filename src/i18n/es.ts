@@ -146,7 +146,7 @@ export const es = {
     database: 'Base de datos',
     voiceModel: 'Modelo de voz',
     agentModel: 'Modelo del asistente',
-    status: { pending: 'En espera', active: 'En curso', done: 'Listo', error: 'Error' },
+    status: { pending: 'En espera', active: 'En curso', loading: 'Cargando', preparing: 'Preparando', done: 'Listo', error: 'Error' },
     failed: 'No se pudo preparar el asistente. Cierra y vuelve a abrir la app.',
     dbFailed: 'No se pudo preparar la base de datos. Cierra y vuelve a abrir la app.',
   },

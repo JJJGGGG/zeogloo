@@ -11,7 +11,7 @@ import { ContextType, ReactNode } from 'react';
 // Separate from providers.tsx: the agent feature loads native modules (the recorder), which
 // tests that mock them load safely and settings-only tests shouldn't load at all.
 
-const READY = { isReady: true, failed: false, downloadProgress: 100 };
+const READY = { isReady: true, failed: false, downloadProgress: 100, isPreparing: false };
 
 type AgentWrapperOptions = {
   askLLM: AskLLM;

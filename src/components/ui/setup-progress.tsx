@@ -1,7 +1,7 @@
 import { AppText } from '@/components/ui/app-text';
 import { Card } from '@/components/ui/card';
 import { InlineBanner } from '@/components/ui/inline-banner';
-import { useT } from '@/i18n';
+import { type Messages, useT } from '@/i18n';
 import { color, radius, space } from '@/theme';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useEffect, useState } from 'react';
@@ -15,6 +15,7 @@ export type SetupStep = {
   isReady: boolean;
   /** 0–100, only for steps with measurable progress. */
   progress?: number;
+  isPreparing?: boolean;
   failed: boolean;
 };
 
@@ -25,6 +26,14 @@ function statusOf(step: SetupStep): SetupStepStatus {
 
 export function isSetupDone(steps: SetupStep[]): boolean {
   return steps.every((step) => statusOf(step) === 'done');
+}
+
+// A step with measurable progress downloads first, then loads, and may then prepare.
+function statusText(step: SetupStep, texts: Messages['setup']['status']): string {
+  const status = statusOf(step);
+  if (status !== 'active' || step.progress === undefined) return texts[status];
+  if (step.isPreparing) return texts.preparing;
+  return step.progress < 100 ? `${Math.round(step.progress)}%` : texts.loading;
 }
 
 function ProgressBar({ value }: { value: number }) {
@@ -63,7 +72,6 @@ type SetupProgressProps = {
 export function SetupProgress({ steps, failureMessage }: SetupProgressProps) {
   const insets = useSafeAreaInsets();
   const t = useT();
-  const STATUS_TEXT: Record<SetupStepStatus, string> = t.setup.status;
 
   return (
     <View style={[styles.root, { paddingTop: insets.top + space[8], paddingBottom: insets.bottom + space[4] }]}>
@@ -81,23 +89,20 @@ export function SetupProgress({ steps, failureMessage }: SetupProgressProps) {
         {steps.map((setupStep, i) => {
           const step = { ...setupStep, status: statusOf(setupStep) };
           const icon = STATUS_ICON[step.status];
+          const text = statusText(setupStep, t.setup.status);
           return (
             <View
               key={step.label}
               style={[styles.step, i > 0 && styles.stepDivider]}
               accessible
-              accessibilityLabel={`${step.label}: ${STATUS_TEXT[step.status]}${
-                step.progress !== undefined && step.status === 'active' ? `, ${Math.round(step.progress)}%` : ''
-              }`}>
+              accessibilityLabel={`${step.label}: ${text}`}>
               <View style={styles.stepRow}>
                 <MaterialCommunityIcons name={icon.name} size={20} color={icon.color} />
                 <AppText variant="bodyStrong" style={styles.flex}>
                   {step.label}
                 </AppText>
                 <AppText variant="caption" tone={step.status === 'error' ? 'danger' : 'tertiary'}>
-                  {step.status === 'active' && step.progress !== undefined
-                    ? `${Math.round(step.progress)}%`
-                    : STATUS_TEXT[step.status]}
+                  {text}
                 </AppText>
               </View>
               {step.status === 'active' && step.progress !== undefined && <ProgressBar value={step.progress} />}

@@ -1,5 +1,18 @@
-import { act, renderHook } from '@testing-library/react-native';
-import { useNativeModel } from './provider';
+import { act, render, renderHook, screen } from '@testing-library/react-native';
+import { Text } from 'react-native';
+import { useAgentState } from './agent-context';
+import { EXPENSE_PROMPT, ROUTER_PROMPT } from './model';
+import { AgentProvider, useNativeModel } from './provider';
+
+const mockPrepare = jest.fn();
+
+// The native loaders and the llama adapter are the edges; the provider between them runs for real.
+jest.mock('@/utils/whisper/load-whisper-model', () => ({ loadWhisperModel: jest.fn(async () => ({ release: jest.fn() })) }));
+jest.mock('@/utils/whisper/whisper-speech-to-text', () => ({ createWhisperSpeechToText: jest.fn(() => ({})) }));
+jest.mock('@/utils/llama/load-llama-model', () => ({ loadLlamaModel: jest.fn(async () => ({ release: jest.fn() })) }));
+jest.mock('@/utils/llama/llama-language-model', () => ({
+  createLlamaLanguageModel: jest.fn(() => ({ ask: jest.fn(), prepare: mockPrepare })),
+}));
 
 // Releasing native contexts is what this hook is for, so the engines here are plain objects.
 function deferredModel() {
@@ -7,15 +20,17 @@ function deferredModel() {
   let reject!: (err: Error) => void;
   const release = jest.fn();
   const loaded = { engine: { name: 'engine' }, release };
+  let startPreparing!: () => void;
   const load = jest.fn(
-    (onProgress: (progress: number) => void) =>
+    (onProgress: (progress: number) => void, onPreparing: () => void) =>
       new Promise<typeof loaded>((res, rej) => {
+        startPreparing = onPreparing;
         onProgress(40);
         resolve = () => res(loaded);
         reject = rej;
       }),
   );
-  return { load, release, resolve: () => resolve(), reject: (err: Error) => reject(err) };
+  return { load, release, prepare: () => startPreparing(), resolve: () => resolve(), reject: (err: Error) => reject(err) };
 }
 
 describe('useNativeModel', () => {
@@ -23,12 +38,24 @@ describe('useNativeModel', () => {
     const model = deferredModel();
     const hook = await renderHook(() => useNativeModel('Whisper', model.load));
 
-    expect(hook.result.current.status).toEqual({ isReady: false, failed: false, downloadProgress: 40 });
+    expect(hook.result.current.status).toEqual({ isReady: false, failed: false, downloadProgress: 40, isPreparing: false });
     expect(hook.result.current.engine).toBeNull();
 
     await act(async () => model.resolve());
     expect(hook.result.current.status.isReady).toBe(true);
     expect(hook.result.current.engine).toEqual({ name: 'engine' });
+  });
+
+  it('reports that a loaded model is preparing', async () => {
+    const model = deferredModel();
+    const hook = await renderHook(() => useNativeModel('Qwen', model.load));
+
+    await act(async () => model.prepare());
+
+    expect(hook.result.current.status).toMatchObject({ isReady: false, isPreparing: true });
+
+    await act(async () => model.resolve());
+    expect(hook.result.current.status).toMatchObject({ isReady: true, isPreparing: false });
   });
 
   it('reports a load failure without its text and logs it with the step name', async () => {
@@ -39,7 +66,7 @@ describe('useNativeModel', () => {
 
     await act(async () => model.reject(err));
 
-    expect(hook.result.current.status).toEqual({ isReady: false, failed: true, downloadProgress: 40 });
+    expect(hook.result.current.status).toEqual({ isReady: false, failed: true, downloadProgress: 40, isPreparing: false });
     expect(log).toHaveBeenCalledWith('Failed to load Whisper:', err);
     jest.restoreAllMocks();
   });
@@ -63,5 +90,29 @@ describe('useNativeModel', () => {
     await act(async () => model.resolve());
 
     expect(model.release).toHaveBeenCalledTimes(1);
+  });
+});
+
+function LanguageStatus() {
+  const { language } = useAgentState().models;
+  return <Text>{language.isReady ? 'ready' : 'not ready'}</Text>;
+}
+
+describe('AgentProvider', () => {
+  it("prepares both agents' prompts before the language model is ready", async () => {
+    let finish!: () => void;
+    mockPrepare.mockImplementation(() => new Promise<void>((resolve) => (finish = resolve)));
+
+    await render(
+      <AgentProvider>
+        <LanguageStatus />
+      </AgentProvider>,
+    );
+
+    expect(mockPrepare).toHaveBeenCalledWith([ROUTER_PROMPT, EXPENSE_PROMPT], expect.any(Function));
+    expect(screen.getByText('not ready')).toBeTruthy();
+
+    await act(async () => finish());
+    expect(screen.getByText('ready')).toBeTruthy();
   });
 });

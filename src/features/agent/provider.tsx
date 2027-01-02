@@ -7,12 +7,17 @@ import { createWhisperSpeechToText } from '@/utils/whisper/whisper-speech-to-tex
 import { type ReactNode, useEffect, useState } from 'react';
 import { AgentContext, type AgentModelsStatus, type ModelStatus } from './agent-context';
 import { ChatSessionProvider } from './chat-session';
+import { EXPENSE_PROMPT, ROUTER_PROMPT } from './model';
 import { createAgentService, type LanguageModel, type SpeechToText } from './service';
 
 /** A loaded native model: the adapter the service uses, and how to free the native context. */
 export type LoadedModel<T> = { engine: T; release: () => void };
 
-type LoadModel<T> = (onProgress: (progress: number) => void) => Promise<LoadedModel<T>>;
+/** `onPreparing` is for a loaded model that has more to do before it can be used. */
+type LoadModel<T> = (
+  onProgress: (progress: number) => void,
+  onPreparing: () => void,
+) => Promise<LoadedModel<T>>;
 
 /**
  * Loads a native model once on mount and releases it on unmount. `load` must be a stable function.
@@ -22,11 +27,12 @@ export function useNativeModel<T>(step: string, load: LoadModel<T>) {
   const [loaded, setLoaded] = useState<LoadedModel<T> | null>(null);
   const [failed, setFailed] = useState(false);
   const [downloadProgress, setDownloadProgress] = useState(0);
+  const [isPreparing, setIsPreparing] = useState(false);
 
   useEffect(() => {
     let model: LoadedModel<T> | null = null;
     let unmounted = false;
-    load(setDownloadProgress)
+    load(setDownloadProgress, () => setIsPreparing(true))
       .then((m) => {
         model = m;
         if (unmounted) m.release();
@@ -42,7 +48,12 @@ export function useNativeModel<T>(step: string, load: LoadModel<T>) {
     };
   }, [step, load]);
 
-  const status: ModelStatus = { isReady: loaded !== null, failed, downloadProgress };
+  const status: ModelStatus = {
+    isReady: loaded !== null,
+    failed,
+    downloadProgress,
+    isPreparing: isPreparing && loaded === null && !failed,
+  };
   return { engine: loaded?.engine ?? null, status };
 }
 
@@ -53,9 +64,14 @@ async function loadSpeechToText(onProgress: (progress: number) => void): Promise
   return { engine: createWhisperSpeechToText(context), release: () => context.release() };
 }
 
-async function loadLanguageModel(onProgress: (progress: number) => void): Promise<LoadedModel<LanguageModel>> {
+async function loadLanguageModel(
+  onProgress: (progress: number) => void,
+  onPreparing: () => void,
+): Promise<LoadedModel<LanguageModel>> {
   const context = await loadLlamaModel(onProgress);
-  return { engine: createLlamaLanguageModel(context), release: () => context.release() };
+  const model = createLlamaLanguageModel(context);
+  await model.prepare([ROUTER_PROMPT, EXPENSE_PROMPT], onPreparing);
+  return { engine: model, release: () => context.release() };
 }
 
 type AgentServiceProviderProps = {

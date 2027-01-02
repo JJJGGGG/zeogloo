@@ -3,7 +3,7 @@ import { type Messages, useT } from '@/i18n';
 import type { ReactNode } from 'react';
 
 type MigrationsStatus = { success: boolean; failed: boolean };
-type ModelStatus = { isReady: boolean; failed: boolean; downloadProgress: number };
+type ModelStatus = { isReady: boolean; failed: boolean; downloadProgress: number; isPreparing: boolean };
 
 type SetupGateProps = {
   migrations: MigrationsStatus;
@@ -19,6 +19,10 @@ function failureMessage(t: Messages, { migrations, speech, language }: Omit<Setu
   return null;
 }
 
+function modelStep(label: string, { isReady, failed, downloadProgress, isPreparing }: ModelStatus): SetupStep {
+  return { label, isReady, failed, progress: downloadProgress, isPreparing };
+}
+
 /** Shows the setup progress until the database is migrated and both models are loaded. */
 export function SetupGate({ children, ...status }: SetupGateProps) {
   const { migrations, speech, language } = status;
@@ -26,8 +30,8 @@ export function SetupGate({ children, ...status }: SetupGateProps) {
 
   const steps: SetupStep[] = [
     { label: t.setup.database, isReady: migrations.success, failed: migrations.failed },
-    { label: t.setup.voiceModel, isReady: speech.isReady, failed: speech.failed, progress: speech.downloadProgress },
-    { label: t.setup.agentModel, isReady: language.isReady, failed: language.failed, progress: language.downloadProgress },
+    modelStep(t.setup.voiceModel, speech),
+    modelStep(t.setup.agentModel, language),
   ];
 
   if (isSetupDone(steps)) return children;

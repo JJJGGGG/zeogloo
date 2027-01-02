@@ -37,11 +37,16 @@ async function saveState(context: PromptContext, prompt: string, file: File): Pr
   await unfinished.move(file);
 }
 
+type StateRequest = { directory: Directory; systemPrompt: string; onSaving: () => void };
+
 // The prompt's state file, made if it is missing.
-async function currentState(context: PromptContext, directory: Directory, systemPrompt: string): Promise<File> {
+async function currentState(context: PromptContext, { directory, systemPrompt, onSaving }: StateRequest): Promise<File> {
   const prompt = await fixedPart(context, systemPrompt);
   const file = new File(directory, await stateName(prompt));
-  if (!file.exists) await saveState(context, prompt, file);
+  if (!file.exists) {
+    onSaving();
+    await saveState(context, prompt, file);
+  }
   return file;
 }
 
@@ -67,14 +72,17 @@ export function createPromptStates(context: PromptContext) {
   const states = new Map<string, File>();
 
   return {
-    /** Makes the states that are missing and deletes the outdated ones. Replaces what the context holds. */
-    prepare: async (systemPrompts: readonly string[]): Promise<void> => {
+    /**
+     * Makes the states that are missing, calling `onSaving` before each, and deletes the outdated ones.
+     * Replaces what the context holds.
+     */
+    prepare: async (systemPrompts: readonly string[], onSaving: () => void): Promise<void> => {
       try {
         const directory = new Directory(Paths.document, 'prompt-states');
         directory.create({ idempotent: true });
         for (const systemPrompt of systemPrompts) {
           try {
-            states.set(systemPrompt, await currentState(context, directory, systemPrompt));
+            states.set(systemPrompt, await currentState(context, { directory, systemPrompt, onSaving }));
           } catch (err) {
             console.warn('Failed to prepare a prompt state:', err);
           }
