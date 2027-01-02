@@ -4,7 +4,7 @@ import { initLlama, type LlamaContext } from 'llama.rn';
 
 // Each agent's prompt (~500-700 tokens), the message and a short answer must fit. The KV cache is allocated up
 // front, so RAM grows linearly with N_CTX (and depends on the model's KV heads). Revisit it when the model changes.
-const N_CTX = 4096;
+export const N_CTX = 4096;
 
 /** Downloads the agent's model on first use, then loads it. The caller releases the context. */
 export async function loadLlamaModel(onProgress: (progress: number) => void): Promise<LlamaContext> {
