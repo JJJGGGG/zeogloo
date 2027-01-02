@@ -1,13 +1,13 @@
 import { WHISPER_MODEL_NAME } from '@/config/app-config';
 import type { Language } from '@/domain/language';
-import { buildTranscribeOptions } from './transcribe-options';
+import { TRANSCRIBE_OPTIONS } from './transcribe-options';
 import { tapTranscription } from './transcription-tap';
 
 export type Transcription = {
   text: string;
   language: Language;
   model: string;
-  /** Time spent in Whisper, without recording. */
+  /** Time spent transcribing, without recording. */
   ms: number;
 };
 
@@ -15,7 +15,7 @@ export type Transcription = {
 type Transcriber = {
   transcribeData(
     data: ArrayBuffer,
-    options: ReturnType<typeof buildTranscribeOptions>,
+    options: typeof TRANSCRIBE_OPTIONS,
   ): { promise: Promise<{ result: string }> };
 };
 
@@ -27,7 +27,7 @@ export function createWhisperSpeechToText(context: Transcriber, now: () => numbe
   return {
     transcribe: async (audio: ArrayBuffer, language: Language): Promise<Transcription> => {
       const startedAt = now();
-      const { result } = await context.transcribeData(audio, buildTranscribeOptions(language)).promise;
+      const { result } = await context.transcribeData(audio, TRANSCRIBE_OPTIONS).promise;
       const ms = now() - startedAt;
       if (__DEV__) console.log(`[whisper] ${WHISPER_MODEL_NAME} ${language} ${ms} ms: ${result}`);
       const transcription = { text: result, language, model: WHISPER_MODEL_NAME, ms };

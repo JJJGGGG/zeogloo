@@ -32,7 +32,7 @@ describe('whisperModelUrl', () => {
 
   it('downloads from the pinned revision over HTTPS', () => {
     expect(whisperModelUrl('model.bin')).toBe(
-      `https://huggingface.co/ggerganov/whisper.cpp/resolve/${WHISPER_MODEL_REVISION}/model.bin?download=true`,
+      `https://huggingface.co/adebimpe1/parakeet-ultra-ggml/resolve/${WHISPER_MODEL_REVISION}/model.bin?download=true`,
     );
   });
 

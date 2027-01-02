@@ -4,6 +4,9 @@ import { type CardState, MovementFieldsSchema, newCardState, type NewMovement } 
 
 import type { SaidNumber } from './amount-words';
 
+// For the desktop evals, which score a transcript's amount as the app reads it.
+export { numbersIn } from './amount-words';
+
 // The voice agent's pure parts: types, the router's and the expense agent's prompts, grammars and answers, and
 // the record screen's history. No React, I/O or native imports, so it also runs in the desktop evals.
 

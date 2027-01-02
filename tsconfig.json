@@ -8,6 +8,11 @@
     "forceConsistentCasingInFileNames": true,
     "types": ["jest", "node"],
     "paths": {
+      // Type-check whisper.rn against its shipped declarations: its source has a type error. Metro ignores .d.ts targets,
+      // but Jest and tsx don't, so mock whisper.rn with a factory in tests.
+      "whisper.rn": [
+        "./node_modules/whisper.rn/lib/typescript/index.d.ts"
+      ],
       "@/*": [
         "./src/*"
       ],

@@ -53,7 +53,7 @@ description: Decisions that apply to the whole app (on-device processing, React 
 - **Decision (2026-12-31):** Neither call uses repetition penalties, and both prompts' examples are in Spanish for either app language. (Claude's proposal, approved by the user)
   - **Why:** A penalty works against an answer that has to repeat the message's words, and the English prompt with Spanish examples is the one that was measured for the router.
 - **Decision (2026-12-19):** The agent doesn't support slang for amounts such as "lucas" or "palos"; it reads numbers written out in words. (user)
-  - **Why:** The small model added a digit to them (for example "tres lucas" came out as 3500), and Whisper only returns words, so supporting it would take prompt space and cases for little.
+  - **Why:** The small model added a digit to them (for example "tres lucas" came out as 3500), and Whisper, the speech model then, only returned words, so supporting it would take prompt space and cases for little.
   - **Implications:**
     - The prompt and the eval set don't mention it, and a message that uses it may stage a wrong amount, which the user fixes on the card.
     - Supporting it later is a new card with its own cases.
@@ -66,16 +66,31 @@ description: Decisions that apply to the whole app (on-device processing, React 
     - "millón y medio" is spelled out before reading, because the Spanish reader takes it as half a million. (user, 2026-12-29)
     - Dots or commas that group thousands are removed before reading, so "9,000" is read as 9000.
     - The package's `browser` build exports nothing under Metro, so `amount-words.ts` imports its main build by path, typed by `recognizers-umd.d.ts`.
-    - Whisper sometimes writes digits ("396.098"), which are offered as written; handling them is ZEO-88.
+    - The speech model often writes digits ("12.000"), which are read and offered as written; the user counts ZEO-88 as virtually done this way.
 - **Decision (2026-12-30):** Money the user lost is recorded as an expense. (user)
   - **Why:** It is money gone all the same. (Claude's reading)
 - **Decision (2026-12-12):** The agent runs Qwen3.5 2B with thinking off. (user)
   - **Why:** It passes 85% of the agent eval against 48% for Qwen2.5 1.5B, and Qwen2.5 3B scores about the same with a larger file.
   - **Implications:**
-    - The user's target is 5 s per expense for the agent, Whisper not counted; the single tool-calling agent didn't meet it (about 7 s on the test phone, and about 27 s for the first one after opening the app), and the two-call agent took about 21 to 34 s there, reading both prompts again on every message; caching them is ZEO-46.
+    - The user's target is 5 s per expense for the agent, speech recognition not counted; the single tool-calling agent didn't meet it (about 7 s on the test phone, and about 27 s for the first one after opening the app), and the two-call agent took about 21 to 34 s there, reading both prompts again on every message, and about 6 to 7 s with saved prompt states (ZEO-46), which still misses it.
     - The file is a third-party quantization (`unsloth/Qwen3.5-2B-GGUF`), pinned as in `security.md`.
     - Installs that had the earlier model keep its file (about 1.1 GB); nothing deletes it.
     - Measures and the other candidates are in `docs/benchmarks/agent-benchmark.md`.
+- **Decision (2027-01-01):** Each agent's fixed prompt has its own saved model state, made at app startup and loaded before that agent's call. (user)
+  - **Why:** Reading the two prompts was about 85% of the agent's time, and they overwrite each other in the model's memory. (Claude's reading)
+  - **Implications:**
+    - Another agent adds its prompt to the list `loadLanguageModel` (`features/agent/provider.tsx`) passes to `prepare`, and one more file of about 25 MB.
+    - The file name is a SHA-256 of the model file's pinned SHA-256, the llama.rn build, the context size and the prompt's fixed text, so a change to any of them makes a new state, and the old one is deleted once every state is there. (SHA-256: user; the inputs: Claude's)
+    - A state holds only the fixed prompt, never a message.
+    - The setup screen shows each model downloading, then loading (with a percentage for the assistant, which llama.rn reports), and for the assistant preparing `1 of 2` while states are being saved; a phase that can't be measured gets a sliding bar. (user)
+    - A state that can't be made or loaded is only logged, and the model reads the whole prompt.
+    - llama.rn keeps `n_predict` from one call to the next, so every completion sets it.
+    - Measures are in `docs/benchmarks/agent-benchmark/04-prompt-state.md`.
+- **Decision (2027-01-01):** The agent's model runs with 2 threads. (user)
+  - **Why:** It takes about the same time as 4 and uses less of the phone. (user; heat and battery were not measured)
+  - **Implications:**
+    - 6 threads was about half a second faster per message.
+    - Measures are in `docs/benchmarks/agent-benchmark/04-prompt-state.md`.
 - **Decision (2026-12-13):** The record screen's history (messages and draft cards) is kept in memory while the app runs and is never saved to disk. (user)
   - **Why:** SCRUM-38 asks for a history that survives closing the record screen but not closing the app.
   - **Implications:**
@@ -114,3 +129,11 @@ description: Decisions that apply to the whole app (on-device processing, React 
     - Pressing a day selects it and it is saved only on confirming, because closing on the first press makes slips easy. (user)
 - **Decision (2026-12-16):** Settings is in the drawer, grouped into General (language, moved from the drawer footer) and Balance (payday). (user)
   - **Why:** Each setting sits with what it affects, and the payday needs a place to be changed.
+- **Decision (2027-01-01):** Speech recognition runs Parakeet Ultra (q8_0) with 2 threads, in place of Whisper small. (user)
+  - **Why:** It got every amount of the benchmark right with a word error rate of 5–6%, and took about 2 s per phrase on the test phone against 13–14 s before.
+  - **Implications:**
+    - It detects the language itself and takes no prompt, so the language setting and the old list of names don't reach it.
+    - It needs `whisper.rn` 0.8.0-rc.4, a release candidate; code and command names still say "whisper".
+    - Installs that had `ggml-small.bin` keep it (about 488 MB); nothing deletes it.
+    - Building the library with `dotprod` is ZEO-92, and growing the eval set is ZEO-93.
+    - Measures are in `docs/benchmarks/whisper-benchmark.md`.
