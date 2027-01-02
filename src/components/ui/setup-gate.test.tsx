@@ -5,8 +5,9 @@ import { Text } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { SetupGate } from './setup-gate';
 
-const ready = { isReady: true, failed: false, downloadProgress: 100 };
-const failedModel = { isReady: false, failed: true, downloadProgress: 40 };
+const ready = { isReady: true, failed: false, downloadProgress: 100, loadProgress: 100, preparing: null };
+const failedModel = { isReady: false, failed: true, downloadProgress: 40, loadProgress: 0, preparing: null };
+const loadingModel = { isReady: false, failed: false, downloadProgress: 100, loadProgress: 0, preparing: null };
 const migrated = { success: true, failed: false };
 
 type Status = Omit<Parameters<typeof SetupGate>[0], 'children'>;
@@ -30,6 +31,37 @@ describe('SetupGate', () => {
   it('shows the app once everything is ready', async () => {
     await renderGate({});
     expect(screen.getByText('app')).toBeTruthy();
+  });
+
+  it.each([
+    ['es', 'downloading', { ...loadingModel, downloadProgress: 40 }, 'Descargando 40%'],
+    ['es', 'loading', loadingModel, 'Cargando'],
+    ['es', 'loading with a measure', { ...loadingModel, loadProgress: 60 }, 'Cargando 60%'],
+    ['es', 'preparing', { ...loadingModel, preparing: { current: 1, total: 2 } }, 'Preparando 1 de 2'],
+    ['en', 'downloading', { ...loadingModel, downloadProgress: 40 }, 'Downloading 40%'],
+    ['en', 'loading', loadingModel, 'Loading'],
+    ['en', 'preparing', { ...loadingModel, preparing: { current: 2, total: 2 } }, 'Preparing 2 of 2'],
+  ] as const)('in %s, says a model is %s', async (language, _phase, status, text) => {
+    await Storage.setItem('language', language);
+    await renderGate({ language: status });
+
+    expect(screen.getByText(text)).toBeTruthy();
+    expect(screen.queryByText('app')).toBeNull();
+  });
+
+  // The sliding bar reports no value, because there is nothing to measure.
+  it.each([
+    ['downloading', { ...loadingModel, downloadProgress: 40 }, 40],
+    ['loading with a measure', { ...loadingModel, loadProgress: 60 }, 60],
+    ['loading', loadingModel, undefined],
+    ['loaded but not ready', { ...loadingModel, loadProgress: 100 }, undefined],
+    ['preparing', { ...loadingModel, preparing: { current: 1, total: 2 } }, undefined],
+  ] as const)('shows the bar of a model that is %s', async (_phase, status, value) => {
+    await renderGate({ language: status });
+
+    const bars = screen.root!.queryAll((node) => node.props.accessibilityRole === 'progressbar');
+    expect(bars).toHaveLength(1);
+    expect(bars[0]!.props.accessibilityValue?.now).toBe(value);
   });
 
   it.each([
