@@ -1,0 +1,28 @@
+# Saved prompt states: agent time on the phone
+
+ZEO-46. Each agent's fixed prompt is read once, saved with llama.rn's `saveSession` and loaded before that agent's call (`src/utils/llama/prompt-states.ts`). Dev build, 4 threads, `EXPO_PUBLIC_DEV_ENABLE_LOG=answers`, on the test phone, 2027-01-01. Speech recognition is not counted; it took 0.9 to 2.1 s in these runs.
+
+## Agent time per message
+
+| Run | Router | Expense agent | Total | Of which writing |
+|---|---|---|---|---|
+| Before (two messages, ZEO-46 card) | 17.4–17.7 s | 15.2–16.1 s | about 33 s | 3.9–4.2 s |
+| Trial code, message 1 | 2.2 s | 3.6 s | 5.8 s | 4.1 s |
+| Trial code, message 2 | 2.7 s | 4.2 s | 6.9 s | 5.0 s |
+| Built feature, message 1 | 3.1 s | 3.8 s | 6.9 s | 5.0 s |
+
+- Before, no call reused any token. After, each reused its whole fixed prompt (473 and 371 tokens) and read only the message (20 to 22 tokens, 0.7 to 0.8 s).
+- The target is 5 s per expense, so it is not met yet, and most of what is left is writing the answers.
+
+## Cost of the states
+
+| | Router | Expense agent |
+|---|---|---|
+| Reading the prompt to make the state | 15.0 s | 11.8 s |
+| Loading it before a call | 20–40 ms | 17–25 ms |
+| File size | 26 MB | 25 MB |
+
+## Not measured
+
+- RAM.
+- The time of a later app start, which should only hash the prompts.

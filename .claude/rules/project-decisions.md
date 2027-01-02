@@ -72,10 +72,20 @@ description: Decisions that apply to the whole app (on-device processing, React 
 - **Decision (2026-12-12):** The agent runs Qwen3.5 2B with thinking off. (user)
   - **Why:** It passes 85% of the agent eval against 48% for Qwen2.5 1.5B, and Qwen2.5 3B scores about the same with a larger file.
   - **Implications:**
-    - The user's target is 5 s per expense for the agent, speech recognition not counted; the single tool-calling agent didn't meet it (about 7 s on the test phone, and about 27 s for the first one after opening the app), and the two-call agent took about 21 to 34 s there, reading both prompts again on every message; caching them is ZEO-46.
+    - The user's target is 5 s per expense for the agent, speech recognition not counted; the single tool-calling agent didn't meet it (about 7 s on the test phone, and about 27 s for the first one after opening the app), and the two-call agent took about 21 to 34 s there, reading both prompts again on every message, and about 6 to 7 s with saved prompt states (ZEO-46), which still misses it.
     - The file is a third-party quantization (`unsloth/Qwen3.5-2B-GGUF`), pinned as in `security.md`.
     - Installs that had the earlier model keep its file (about 1.1 GB); nothing deletes it.
     - Measures and the other candidates are in `docs/benchmarks/agent-benchmark.md`.
+- **Decision (2027-01-01):** Each agent's fixed prompt has its own saved model state, made at app startup and loaded before that agent's call. (user)
+  - **Why:** Reading the two prompts was about 85% of the agent's time, and they overwrite each other in the model's memory. (Claude's reading)
+  - **Implications:**
+    - Another agent adds its prompt to the list `loadLanguageModel` (`features/agent/provider.tsx`) passes to `prepare`, and one more file of about 25 MB.
+    - The file name is a SHA-256 of the model file's pinned SHA-256, the llama.rn build, the context size and the prompt's fixed text, so a change to any of them makes a new state, and the old one is deleted once every state is there. (SHA-256: user; the inputs: Claude's)
+    - A state holds only the fixed prompt, never a message.
+    - The setup screen shows each model downloading, then loading, and for the assistant preparing while a state is being saved. (user)
+    - A state that can't be made or loaded is only logged, and the model reads the whole prompt.
+    - llama.rn keeps `n_predict` from one call to the next, so every completion sets it.
+    - Measures are in `docs/benchmarks/agent-benchmark/04-prompt-state.md`.
 - **Decision (2026-12-13):** The record screen's history (messages and draft cards) is kept in memory while the app runs and is never saved to disk. (user)
   - **Why:** SCRUM-38 asks for a history that survives closing the record screen but not closing the app.
   - **Implications:**
